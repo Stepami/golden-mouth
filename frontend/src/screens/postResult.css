@@ -206,8 +206,8 @@
 .booster-offer .booster-comparison :is(th, td):nth-child(n+2) { text-align: center; }
 .booster-offer .booster-comparison :is(th, td):last-child {
   background: transparent;
-  color: color-mix(in srgb, var(--boost-ink) 72%, var(--text));
-  font-weight: 550;
+  color: color-mix(in srgb, var(--boost-ink) 16%, var(--muted2));
+  font-weight: 500;
   font-size: 12px;
   animation: none;
 }
