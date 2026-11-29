@@ -506,9 +506,9 @@ function ResultBoosterOffer({ offer, result, player, onOpenChange }: {
         <div className="small muted">{viral ? 'Виральные карты закончились' : 'Флоп-гарды закончились'}</div></div>
     </div>
     <table className="booster-comparison" aria-label="Итог поста и результат с картой">
-      <thead><tr><td></td><th scope="col">Твой итог</th><th scope="col">С картой, примерно</th></tr></thead>
+      <thead><tr><td></td><th scope="col">Твой итог</th><th scope="col">Было бы с картой</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Подписчики</th><td>{resultChange.format(result.delta)}</td><td>{offer.delta === undefined ? 'Прирост' : `≈ ${resultChange.format(offer.delta)}`}</td></tr>
+        <tr><th scope="row">Подписчики</th><td>{resultChange.format(result.delta)}</td><td>{offer.delta === undefined ? 'Прирост' : resultChange.format(offer.delta)}</td></tr>
         <tr><th scope="row">Просмотры</th><td>{resultNumber.format(result.views)}</td><td>{resultNumber.format(offer.views)}</td></tr>
       </tbody>
     </table>
