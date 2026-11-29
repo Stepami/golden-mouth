@@ -282,7 +282,7 @@ export async function prepareCrowd({ ctx, delta, world, avatarStyle, offset }: {
     ctx.globalAlpha = 1
   }
 
-  return (still: boolean, pulse: (cue: CrowdCue) => void) => {
+  return (still: boolean, pulse: (cue: CrowdCue) => void, onSettled?: () => void) => {
     const cues: [number, CrowdCue][] = loss
       ? [[550, 'crowd-open'], [2000, 'crowd-wave'], [3050, 'crowd-settle']]
       : [[245, 'crowd-open'], [1320, 'crowd-wave'], [amount < 12 ? 2060 : amount <= 38 ? 3420 : 5450, 'crowd-settle']]
@@ -310,6 +310,7 @@ export async function prepareCrowd({ ctx, delta, world, avatarStyle, offset }: {
         if (cue) pulse(cue)
       }
       if (time < end) frame = requestAnimationFrame(tick)
+      else onSettled?.()
     }
     if (!still) frame = requestAnimationFrame(tick)
     return (settle = false) => {

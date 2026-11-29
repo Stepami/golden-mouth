@@ -13,13 +13,13 @@ import { ResultCrowd } from '../ui/ResultCrowd'
 import { DailyTasks } from '../ui/DailyTasks'
 import { DailyTaskResult, dailyTaskBaseline, type DailyTaskBaseline } from '../ui/DailyTaskResult'
 import { useResultHaptics } from '../ui/resultHaptics'
-import { Resources } from '../ui/Resources'
+import { BoosterOfferShop, Resources } from '../ui/Resources'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { shareStory, shareURL } from '@tma.js/sdk'
 import { api, ApiError } from '../api/client'
 import { firstPost, results } from '../api/mock'
-import type { BoosterStock, CommentT, Post, PostResult, UsedBooster } from '../api/types'
+import type { BoosterOffer, BoosterStock, CommentT, Player, Post, PostResult, UsedBooster } from '../api/types'
 import { useNav } from '../app/nav'
 import { usePlayer, useStore } from '../app/store'
 import { inTelegram } from '../telegram'
@@ -199,7 +199,10 @@ export function Live() {
       if (!latest) patch({ postsLeft: Math.max(0, p.postsLeft - 1), subs: Math.max(0, p.subs + created.result.delta) })
       setViews(created.post.views)
       const { virality } = created.result
-      if (virality === 'viralCard' || virality === 'flopGuard') setUsedBooster(virality)
+      if (virality === 'viralCard' || virality === 'flopGuard') {
+        setUsedBooster(virality)
+        tap('booster_used', { kind: virality })
+      }
       setPhase('reacting')
       setFloats(created.post.likes > 0 ? [{ id: 0, emoji: '♡', x: 45 }] : [])
       const star = contentOf(p.world).stars.find(item => `Star_${item.id}` === created.predictedAuthorId)
@@ -224,7 +227,7 @@ export function Live() {
         none: '02-3_result', viral: '02-5_viral', flop: '02-4_flop',
         viralCard: '02-5_viral', flopGuard: '02-3_result',
       }[result.virality]
-      nav.replace(screen, { result, post: created.post, boosterStock: latest?.boosterStock, dailyBaseline, dailyAfterPost, dailyAfterStar, commentPromise, predictedAuthorId: created.predictedAuthorId })
+      nav.replace(screen, { result, post: created.post, boosterStock: latest?.boosterStock, subscriberCountBeforePost: p.subs, dailyBaseline, dailyAfterPost, dailyAfterStar, commentPromise, predictedAuthorId: created.predictedAuthorId })
     })() }, 0)
     return () => { active = false; clearTimeout(start) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -280,6 +283,12 @@ function PublishError() {
 const resultNumber = new Intl.NumberFormat('ru-RU')
 const resultChange = new Intl.NumberFormat('ru-RU', { signDisplay: 'exceptZero' })
 const viewedResults = new Set<string>()
+const shownBoosterOffers = new Set<string>()
+function firstBoosterOfferView(postId: string) {
+  if (shownBoosterOffers.has(postId)) return false
+  shownBoosterOffers.add(postId)
+  return true
+}
 
 function ResultDelta({ delta }: { delta: number }) {
   const total = Math.abs(delta)
@@ -337,6 +346,8 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
   const onboarding = useGameOnboarding()
   const [post, setPost] = useState(initialPost)
   const [commentFailed, setCommentFailed] = useState(false)
+  const [offerShopOpen, setOfferShopOpen] = useState(false)
+  const [offerPurchased, setOfferPurchased] = useState(false)
   const commentPromise = nav.params.commentPromise as Promise<Post | null> | undefined
   useEffect(() => {
     if (guest) return
@@ -352,6 +363,7 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
   useEffect(() => {
     closeButton.current?.focus({ preventScroll: true })
     const keyboard = (event: KeyboardEvent) => {
+      if (document.querySelector('[data-crystal-shop]')) return
       if (event.key === 'Escape') nav.replace('03-5_stage')
       if (event.key !== 'Tab') return
       const items = dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled),summary,a[href]')
@@ -424,6 +436,13 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
   const explainsDelta = additive.length > 0 && additive.reduce((sum, why) => sum + Number(why.value.replace('−', '-').replace(',', '.')), 0) === r.delta
   const boosterStock = nav.params.boosterStock as BoosterStock | undefined
   const boosted = r.virality === 'viralCard' || r.virality === 'flopGuard'
+  const before = typeof nav.params.subscriberCountBeforePost === 'number' ? nav.params.subscriberCountBeforePost : undefined
+  // The server consumes an eligible card automatically and reports its own outcome.
+  const offer = realPost && store.player?.energyWallet && !post.repostId && (!offerPurchased || offerShopOpen)
+    ? estimateBoosterOffer(r, store.player.drama, before) : undefined
+  useEffect(() => {
+    if (offer && firstBoosterOfferView(post.id)) tap('booster_offer_view', { kind: offer.kind })
+  }, [offer, post.id])
   const awards = boosted ? r.ribbons.filter(award => award.title !== 'залёт') : r.ribbons
   const crowd = r.delta !== 0 && <ResultCrowd key={post.id} delta={r.delta} publication={guest ? `guest:${player.world}:${player.handle}` : post.id}
     world={player.world} avatarStyle={guest?.world.avatarStyle ?? store?.player?.avatarStyle} onPulse={guest || realPost ? pulse : undefined} />
@@ -432,7 +451,7 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
       <ChannelHead />
       <div className="pad" style={{ opacity: .45 }}><div className="card"><div className="small muted">только что</div>{post.text}{!guest && <QuotedPost repostId={post.repostId} />}<div style={{ marginTop: 8 }}><span className="small muted">♡ {fmt(post.likes)}</span><span className="small muted" style={{ float: 'right' }}>👁 {fmt(r.views)}</span></div></div></div>
       <div className="sheet-bg post-result-backdrop" style={{ background: 'rgba(8,8,12,.55)' }}>
-        <div ref={dialog} role="dialog" aria-modal="true" aria-label="Пост опубликован" className={`sheet post-result${viral ? ' post-result--viral' : ''}${boosted ? ' post-result--boosted' : ''}`}>
+        <div ref={dialog} role="dialog" aria-modal={offerShopOpen ? undefined : true} aria-hidden={offerShopOpen || undefined} inert={offerShopOpen} aria-label="Пост опубликован" className={`sheet post-result${viral ? ' post-result--viral' : ''}${boosted || offer ? ' post-result--boosted' : ''}`}>
           <button ref={closeButton} className="result-close" aria-label="Закрыть итог и вернуться в канал" onClick={() => nav.replace('03-5_stage')} />
           <div className="post-result-title"><span className="post-result-check" aria-hidden="true">✓</span><span>Пост опубликован</span></div>
           <div className="post-result-content">
@@ -440,13 +459,13 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
             <div className="post-result-overview">
               {!boosted && <ResultDelta key={post.id} delta={r.delta} />}
               {boosted && <ResultBooster result={r} stock={boosterStock} />}
-              {!boosted && crowd}
-              {(!boosted || r.boosterEffect?.viewsWithoutBooster === undefined) && <dl className="post-result-stats small muted">
-                <div><dt>Просмотры</dt><dd>{resultNumber.format(r.views)}</dd></div>
+              {offer && store.player && <ResultBoosterOffer offer={offer} result={r} player={store.player} onOpenChange={setOfferShopOpen} onPurchased={() => setOfferPurchased(true)} />}
+              <dl className="post-result-stats small muted">
+                {!offer && <div><dt>Просмотры</dt><dd>{resultNumber.format(r.views)}</dd></div>}
                 {!boosted && <div><dt>Лайки</dt><dd>{resultNumber.format(post.likes)}</dd></div>}
-              </dl>}
+              </dl>
             </div>
-            {boosted && crowd}
+            {crowd}
             <div className="post-result-followup">
               {realPost && dailyBaseline && <DailyTaskResult key={post.id} baseline={dailyBaseline}
                 afterPost={dailyAfterPost} afterStar={dailyAfterStar} postId={post.id} onPulse={pulse} />}
@@ -466,7 +485,7 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
           <div className="post-result-actions">
             {guest?.hint}
             <span data-game-onboarding-post={comment ? post.id : undefined}><Button onClick={openConversation} disabled={waitingForReply}>
-              {guest ? guestSignupLabel : waitingForReply ? 'Ждём ответ героя…' : commentText ? (!boosted && speaker ? `Ответить · ${speaker}` : 'Ответить') : 'Комментировать'}
+              {guest ? guestSignupLabel : waitingForReply ? 'Ждём ответ героя…' : commentText ? (!boosted && !offer && speaker ? `Ответить · ${speaker}` : 'Ответить') : 'Комментировать'}
             </Button></span>
             {!guest && !gameOnboardingActive(onboarding) && <Button secondary onClick={() => { tap('result_open_next_post'); nav.replace('02-1_compose') }}>Новый пост</Button>}
           </div>
@@ -476,32 +495,51 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
   )
 }
 
+function ResultBoosterOffer({ offer, result, player, onOpenChange, onPurchased }: {
+  offer: BoosterOffer; result: PostResult; player: Player; onOpenChange: (open: boolean) => void; onPurchased: () => void
+}) {
+  const viral = offer.kind === 'viralCard'
+  return <section className={`post-result-booster booster-offer${viral ? '' : ' post-result-booster--guard'}`}>
+    <div className="booster-offer-head">
+      <span className="booster-result-mark" aria-hidden="true">{viral ? '↗' : '✦'}</span>
+      <div><strong>{viral ? 'Что дала бы виральная карта' : 'Что дал бы флоп-гард'}</strong>
+        <div className="small muted">{viral ? 'Виральные карты закончились' : 'Флоп-гарды закончились'}</div></div>
+    </div>
+    <table className="booster-comparison" aria-label="Итог поста и результат с картой">
+      <thead><tr><td></td><th scope="col">Твой итог</th><th scope="col">С картой</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Подписчики</th><td>{resultChange.format(result.delta)}</td><td>{offer.delta === undefined ? 'Прирост' : resultChange.format(offer.delta)}</td></tr>
+        <tr><th scope="row">Просмотры</th><td>{resultNumber.format(result.views)}</td><td>{resultNumber.format(offer.views)}</td></tr>
+      </tbody>
+    </table>
+    <BoosterOfferShop player={player} kind={offer.kind} onOpenChange={onOpenChange} onPurchased={onPurchased} />
+  </section>
+}
+
+function estimateBoosterOffer(result: PostResult, drama: Player['drama'], before?: number): BoosterOffer | undefined {
+  // Published pack settings. Subscriber growth before rounding and the current server tuning can differ.
+  if (result.virality === 'none') {
+    return { kind: 'viralCard', delta: result.delta * 9, views: result.views * 9 }
+  }
+  if (result.virality === 'flop') {
+    const loss = Math.abs(result.delta)
+    const dramaMultiplier = { off: 1, soft: 1.1, mid: 1.25, hot: 1.5 }[drama]
+    const delta = before !== undefined && loss > 1 && loss < before && dramaMultiplier
+      ? Math.max(1, Math.round(loss / dramaMultiplier)) : undefined
+    return { kind: 'flopGuard', delta, views: result.views + 5 }
+  }
+}
+
 function ResultBooster({ result, stock }: { result: PostResult; stock?: BoosterStock }) {
   const viral = result.virality === 'viralCard'
-  const { multiplier, extraViews, subscriberDeltaWithoutBooster, viewsWithoutBooster } = result.boosterEffect ?? {}
-  const hasComparison = subscriberDeltaWithoutBooster !== undefined && viewsWithoutBooster !== undefined
   const remaining = stock && (viral ? stock.viralCharges : stock.flopGuardCharges)
-  const viralEffect = multiplier == null
-    ? 'Карта применила множитель к просмотрам и приросту подписчиков.'
-    : `Просмотры и прирост подписчиков ×${resultNumber.format(multiplier)}.`
-  const guardEffect = extraViews == null
-    ? 'Карта добавила просмотры.'
-    : `+${resultNumber.format(extraViews)} ${plural(extraViews, 'просмотр', 'просмотра', 'просмотров')}.`
   return <section className={`post-result-booster${viral ? '' : ' post-result-booster--guard'}`}>
     <div className="post-result-booster-head">
       <span className="booster-result-mark" aria-hidden="true">{viral ? '↗' : '✦'}</span>
       <strong>{boosterTitles[viral ? 'viralCard' : 'flopGuard']}</strong>
       {remaining !== undefined && <span className="post-result-booster-stock">Осталось {resultNumber.format(remaining)}</span>}
     </div>
-    {hasComparison ? <table className="booster-comparison" aria-label="Результат этого поста без карты и с картой">
-      <thead><tr><td></td><th scope="col">Без карты</th><th scope="col">С картой</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Подписчики</th><td>{resultChange.format(subscriberDeltaWithoutBooster)}</td><td>{resultChange.format(result.delta)}</td></tr>
-        <tr><th scope="row">Просмотры</th><td>{resultNumber.format(viewsWithoutBooster)}</td><td>{resultNumber.format(result.views)}</td></tr>
-      </tbody>
-    </table> : <p className="small">{viral
-      ? `Пост залетел. ${viralEffect}`
-      : `Карта защитила от отписок и дала прирост подписчиков. ${guardEffect}`}</p>}
+    <p className="small">{viral ? 'Карта дала посту залёт.' : 'Карта превратила отписки в прирост и добавила просмотры.'}</p>
   </section>
 }
 

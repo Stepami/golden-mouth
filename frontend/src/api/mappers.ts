@@ -39,14 +39,8 @@ export function energyWallet(value: Input<Wire.EnergyWalletResponse>): Wire.Ener
 export const comment = (value: Input<Wire.CommentResponse>): Ui.CommentT => ({ ...value, depth: number(value.depth) })
 export const post = (value: Input<Wire.PostDetailResponse>): Ui.PostDetailResponse => ({ ...value, views: number(value.views), likes: number(value.likes), likedBy: value.likedBy, comments: value.comments.map(comment) })
 export function result(value: Input<Wire.PostResultResponse>): Ui.PostResult {
-  const effect: Input<Ui.BoosterEffect> | null | undefined = value.boosterEffect
-  return { ...value, delta: number(value.delta), views: number(value.views), bestComment: value.bestComment ?? undefined, ribbons: value.ribbons.map(ribbon => ({ ...ribbon, sub: ribbon.sub ?? undefined })),
-    boosterEffect: effect == null ? undefined : {
-      multiplier: effect.multiplier == null ? undefined : number(effect.multiplier),
-      extraViews: effect.extraViews == null ? undefined : number(effect.extraViews),
-      subscriberDeltaWithoutBooster: effect.subscriberDeltaWithoutBooster == null ? undefined : number(effect.subscriberDeltaWithoutBooster),
-      viewsWithoutBooster: effect.viewsWithoutBooster == null ? undefined : number(effect.viewsWithoutBooster),
-    },
+  return { ...value, delta: number(value.delta), views: number(value.views), bestComment: value.bestComment ?? undefined,
+    ribbons: value.ribbons.map(ribbon => ({ ...ribbon, sub: ribbon.sub ?? undefined })),
   }
 }
 export function friend(value: Input<Wire.FriendResponse>): Ui.Friend {
