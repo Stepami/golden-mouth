@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Reki.Domain.Posts;
 
 namespace Reki.Application.Posts.Responses.PostResult;
@@ -11,5 +12,6 @@ public sealed record PostResultResponse(
     BestCommentResponse? BestComment,
     PostViralityStatus Virality,
     long Views,
-    BoosterEffectResponse? BoosterEffect = null);
+    BoosterEffectResponse? BoosterEffect = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BoosterOfferResponse? BoosterOffer = null);
 

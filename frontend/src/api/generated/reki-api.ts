@@ -1870,6 +1870,16 @@ export interface BoosterEffectResponse {
     [key: string]: any;
 }
 
+export type BoosterOfferKind = "viralCard" | "flopGuard";
+
+export interface BoosterOfferResponse {
+    kind: BoosterOfferKind;
+    delta: number;
+    views: number;
+
+    [key: string]: any;
+}
+
 export interface BoosterStockResponse {
     viralCharges: number;
     flopGuardCharges: number;
@@ -2219,6 +2229,7 @@ export interface PostResultResponse {
     virality: PostViralityStatus;
     views: number;
     boosterEffect?: BoosterEffectResponse | null;
+    boosterOffer?: BoosterOfferResponse | null;
 
     [key: string]: any;
 }

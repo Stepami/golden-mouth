@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Reki.Application.Balance;
 using Reki.Application.Posts.CreatePostCommand.Progression.Score;
 using Reki.Application.Posts.ML;
+using Reki.Application.Posts.Responses.PostResult;
 using Reki.Domain.Player;
 using Reki.Domain.Posts;
 using Reki.Domain.Worlds;
@@ -16,7 +17,7 @@ internal sealed class PostProgressionCalculator(
     IStarVectorStore stars,
     IOptionsMonitor<GameBalance> balance)
 {
-    public async Task<PostProgression> CalculateAsync(
+    public async Task<(PostProgression Progression, BoosterOfferResponse? BoosterOffer)> CalculateAsync(
         PlayerProfile player,
         World gameWorld,
         GamePost post,
@@ -29,7 +30,7 @@ internal sealed class PostProgressionCalculator(
             ownWords);
 
         var starId = await stars.GetRelevantCommenterAsync(gameWorld, post);
-        var result = await viralityCalculator.CalculateAsync(post, turn, gameWorld, cancellationToken);
+        var (result, withBooster) = await viralityCalculator.CalculateAsync(post, turn, gameWorld, cancellationToken);
         var (views, likes, baseViews) = postNumbersCalculator.Calculate(gameWorld, result);
         var subscriberDelta = subscriberDeltaCalculator.GetDelta(gameWorld, post, turn, ownWords, result);
         var effect = result.Virality switch
@@ -44,12 +45,19 @@ internal sealed class PostProgressionCalculator(
                 ExtraViews: result.ViewsAdder),
             _ => null,
         };
+        var offerKind = result.Virality == PostViralityStatus.Flop ? BoosterOfferKind.FlopGuard : BoosterOfferKind.ViralCard;
+        var boosterOffer = withBooster is null
+            ? null
+            : new BoosterOfferResponse(
+                offerKind,
+                subscriberDeltaCalculator.GetDelta(gameWorld, post, turn, ownWords, withBooster),
+                withBooster.ApplyToViews(baseViews));
         var skills = AddSkillExperience(player, post, turn, ownWords);
         var levelChange = skills.ToDictionary(
             item => item.Key,
             item => item.Value.Level > player.Skills[item.Key].Level);
 
-        return new PostProgression(
+        var progression = new PostProgression(
             subscriberDelta,
             turn.Quality,
             result.Virality,
@@ -60,6 +68,7 @@ internal sealed class PostProgressionCalculator(
             starId,
             turn,
             effect);
+        return (progression, boosterOffer);
     }
 
     private IReadOnlyDictionary<SkillId, SkillProgress> AddSkillExperience(

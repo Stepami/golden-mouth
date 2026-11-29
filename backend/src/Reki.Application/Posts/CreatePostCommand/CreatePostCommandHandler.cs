@@ -79,31 +79,45 @@ internal sealed class CreatePostCommandHandler(
                 .Select(item => item.Id),
         ];
 
-        var progression = await unitOfWork.ExecuteAsync(
+        var (progression, boosterOffer) = await unitOfWork.ExecuteAsync(
             async token =>
             {
-                var progression = await progressionCalculator.CalculateAsync(player, world, post, command.OwnWords, token);
-                post.ApplyProgress(progression);
-                world.PublishPost(progression);
+                var calculation = await progressionCalculator.CalculateAsync(player, world, post, command.OwnWords, token);
+                var postProgression = calculation.Progression;
+                post.ApplyProgress(postProgression);
+                world.PublishPost(postProgression);
 
                 var hitOwnMilestone = player.HitOwnWorldMilestone || world.Player.Subscribers >= currentBalance.OwnWorldSubscribers;
-                player.SpendPost(progression.Skills, currentBalance.PostEnergyCost, now, hitOwnMilestone);
+                player.SpendPost(postProgression.Skills, currentBalance.PostEnergyCost, now, hitOwnMilestone);
 
                 await worlds.ReplaceWorldAsync(world, token);
                 await posts.InsertPostAsync(post, token);
 
                 var publicationNumber = await posts.CountPostsAsync(player.Id, token);
-                var crystals = postCrystalsCalculator.GetBonus(post, publicationNumber, progression.LevelChange);
+                var crystals = postCrystalsCalculator.GetBonus(post, publicationNumber, postProgression.LevelChange);
                 player.ReplenishCrystals(crystals);
                 await players.ReplacePlayerAsync(player, token);
 
-                return progression;
+                return calculation;
             },
             _ => worldCache.UpdateWorld(world),
             cancellationToken);
 
         telemetry.TrackWorldAudience(world);
         TrackProgression(previousSkillLevels, previousAchievements, player, world, post, progression.Score, telemetry);
+        if (post.Virality is PostViralityStatus.ViralCard or PostViralityStatus.FlopGuard)
+        {
+            telemetry.TrackPlayer(
+                player,
+                "booster_used",
+                new Dictionary<string, string>
+                {
+                    ["kind"] = post.Virality == PostViralityStatus.ViralCard ? "viralCard" : "flopGuard",
+                    ["id"] = post.Id.Value.ToString("N"),
+                },
+                world.Id);
+        }
+
         await feedScheduler.ScheduleFeedAsync(new ScheduleFromPostRequest(player.Id, world.Id, post.Id));
 
         var reason = progression.Score.FlopReason switch
@@ -147,7 +161,8 @@ internal sealed class CreatePostCommandHandler(
                     effect.ExtraViews,
                     effect.SubscriberDeltaWithoutBooster,
                     effect.ViewsWithoutBooster)
-                : null);
+                : null,
+            boosterOffer);
 
         return new CreatePostResponse(
             post.MapPost(world, player.Id),
