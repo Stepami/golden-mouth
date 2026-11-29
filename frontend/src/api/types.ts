@@ -18,13 +18,7 @@ export type Skill = { [K in keyof Wire.SkillResponse]: number }
 export type CollectionCard = Wire.CollectionCardResponse
 export type UsedBooster = Extract<Wire.PostViralityStatus, 'viralCard' | 'flopGuard'>
 export type BoosterStock = { viralCharges: number; flopGuardCharges: number }
-export type BoosterOffer = { kind: UsedBooster; delta: number; views: number }
-export type BoosterEffect = {
-  multiplier?: number | null
-  extraViews?: number | null
-  subscriberDeltaWithoutBooster?: number
-  viewsWithoutBooster?: number
-}
+export type BoosterOffer = { kind: UsedBooster; delta?: number; views: number }
 export type PlayerDocument = Omit<Fields<Wire.PlayerResponse>, 'energy' | 'skills' | 'streak' | 'ageBand' | 'boosterStock'> & {
   energy: number; skills: Record<SkillId, Skill>
   boosterStock?: BoosterStock
@@ -47,10 +41,8 @@ export type PostDetailResponse = Omit<Fields<Wire.PostDetailResponse>, 'views' |
 }
 export type Post = Omit<PostDetailResponse, 'postId'> & { id: string; inRivers?: boolean; at?: string }
 export type Why = Wire.WhyResponse
-export type PostResult = Omit<Fields<Wire.PostResultResponse>, 'delta' | 'views' | 'ribbons' | 'bestComment' | 'boosterEffect' | 'boosterOffer'> & {
+export type PostResult = Omit<Fields<Wire.PostResultResponse>, 'delta' | 'views' | 'ribbons' | 'bestComment'> & {
   delta: number; views: number
-  boosterEffect?: BoosterEffect
-  boosterOffer?: BoosterOffer
   ribbons: (Omit<Fields<Wire.RibbonResponse>, 'sub'> & { sub?: string })[]
   bestComment?: Wire.BestCommentResponse
 }

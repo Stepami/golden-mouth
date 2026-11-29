@@ -199,7 +199,10 @@ export function Live() {
       if (!latest) patch({ postsLeft: Math.max(0, p.postsLeft - 1), subs: Math.max(0, p.subs + created.result.delta) })
       setViews(created.post.views)
       const { virality } = created.result
-      if (virality === 'viralCard' || virality === 'flopGuard') setUsedBooster(virality)
+      if (virality === 'viralCard' || virality === 'flopGuard') {
+        setUsedBooster(virality)
+        tap('booster_used', { kind: virality })
+      }
       setPhase('reacting')
       setFloats(created.post.likes > 0 ? [{ id: 0, emoji: '♡', x: 45 }] : [])
       const star = contentOf(p.world).stars.find(item => `Star_${item.id}` === created.predictedAuthorId)
@@ -224,7 +227,7 @@ export function Live() {
         none: '02-3_result', viral: '02-5_viral', flop: '02-4_flop',
         viralCard: '02-5_viral', flopGuard: '02-3_result',
       }[result.virality]
-      nav.replace(screen, { result, post: created.post, boosterStock: latest?.boosterStock, dailyBaseline, dailyAfterPost, dailyAfterStar, commentPromise, predictedAuthorId: created.predictedAuthorId })
+      nav.replace(screen, { result, post: created.post, boosterStock: latest?.boosterStock, subscriberCountBeforePost: p.subs, dailyBaseline, dailyAfterPost, dailyAfterStar, commentPromise, predictedAuthorId: created.predictedAuthorId })
     })() }, 0)
     return () => { active = false; clearTimeout(start) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -433,9 +436,9 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
   const boosterStock = nav.params.boosterStock as BoosterStock | undefined
   const boosted = r.virality === 'viralCard' || r.virality === 'flopGuard'
   const offerStock = offerShopOpen ? boosterStock : store.player?.boosterStock ?? boosterStock
-  const offer = !guest && player.energyWallet && r.boosterOffer && offerStock &&
-    (r.boosterOffer.kind === 'viralCard' ? offerStock.viralCharges === 0 : offerStock.flopGuardCharges === 0)
-    ? r.boosterOffer : undefined
+  const before = typeof nav.params.subscriberCountBeforePost === 'number' ? nav.params.subscriberCountBeforePost : undefined
+  const offer = realPost && store.player?.energyWallet && offerStock && !post.repostId
+    ? estimateBoosterOffer(r, offerStock, store.player.drama, before) : undefined
   useEffect(() => {
     if (offer && firstBoosterOfferView(post.id)) tap('booster_offer_view', { kind: offer.kind })
   }, [offer, post.id])
@@ -456,13 +459,13 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
               {!boosted && <ResultDelta key={post.id} delta={r.delta} />}
               {boosted && <ResultBooster result={r} stock={boosterStock} />}
               {offer && store.player && <ResultBoosterOffer offer={offer} result={r} player={store.player} onOpenChange={setOfferShopOpen} />}
-              {!boosted && crowd}
-              {(!boosted || r.boosterEffect?.viewsWithoutBooster === undefined) && <dl className="post-result-stats small muted">
+              {!boosted && !offer && crowd}
+              <dl className="post-result-stats small muted">
                 <div><dt>Просмотры</dt><dd>{resultNumber.format(r.views)}</dd></div>
                 {!boosted && <div><dt>Лайки</dt><dd>{resultNumber.format(post.likes)}</dd></div>}
-              </dl>}
+              </dl>
             </div>
-            {boosted && crowd}
+            {(boosted || offer) && crowd}
             <div className="post-result-followup">
               {realPost && dailyBaseline && <DailyTaskResult key={post.id} baseline={dailyBaseline}
                 afterPost={dailyAfterPost} afterStar={dailyAfterStar} postId={post.id} onPulse={pulse} />}
@@ -503,9 +506,9 @@ function ResultBoosterOffer({ offer, result, player, onOpenChange }: {
         <div className="small muted">{viral ? 'Виральные карты закончились' : 'Флоп-гарды закончились'}</div></div>
     </div>
     <table className="booster-comparison" aria-label="Итог поста и результат с картой">
-      <thead><tr><td></td><th scope="col">Твой итог</th><th scope="col">Было бы с картой</th></tr></thead>
+      <thead><tr><td></td><th scope="col">Твой итог</th><th scope="col">С картой, примерно</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Подписчики</th><td>{resultChange.format(result.delta)}</td><td>{resultChange.format(offer.delta)}</td></tr>
+        <tr><th scope="row">Подписчики</th><td>{resultChange.format(result.delta)}</td><td>{offer.delta === undefined ? 'Прирост' : `≈ ${resultChange.format(offer.delta)}`}</td></tr>
         <tr><th scope="row">Просмотры</th><td>{resultNumber.format(result.views)}</td><td>{resultNumber.format(offer.views)}</td></tr>
       </tbody>
     </table>
@@ -513,32 +516,30 @@ function ResultBoosterOffer({ offer, result, player, onOpenChange }: {
   </section>
 }
 
+function estimateBoosterOffer(result: PostResult, stock: BoosterStock, drama: Player['drama'], before?: number): BoosterOffer | undefined {
+  // Published pack settings. Subscriber growth before rounding and the current server tuning can differ.
+  if (result.virality === 'none' && stock.viralCharges === 0) {
+    return { kind: 'viralCard', delta: result.delta * 9, views: result.views * 9 }
+  }
+  if (result.virality === 'flop' && stock.flopGuardCharges === 0) {
+    const loss = Math.abs(result.delta)
+    const dramaMultiplier = { off: 1, soft: 1.1, mid: 1.25, hot: 1.5 }[drama]
+    const delta = before !== undefined && loss > 1 && loss < before && dramaMultiplier
+      ? Math.max(1, Math.round(loss / dramaMultiplier)) : undefined
+    return { kind: 'flopGuard', delta, views: result.views + 5 }
+  }
+}
+
 function ResultBooster({ result, stock }: { result: PostResult; stock?: BoosterStock }) {
   const viral = result.virality === 'viralCard'
-  const { multiplier, extraViews, subscriberDeltaWithoutBooster, viewsWithoutBooster } = result.boosterEffect ?? {}
-  const hasComparison = subscriberDeltaWithoutBooster !== undefined && viewsWithoutBooster !== undefined
   const remaining = stock && (viral ? stock.viralCharges : stock.flopGuardCharges)
-  const viralEffect = multiplier == null
-    ? 'Карта применила множитель к просмотрам и приросту подписчиков.'
-    : `Просмотры и прирост подписчиков ×${resultNumber.format(multiplier)}.`
-  const guardEffect = extraViews == null
-    ? 'Карта добавила просмотры.'
-    : `+${resultNumber.format(extraViews)} ${plural(extraViews, 'просмотр', 'просмотра', 'просмотров')}.`
   return <section className={`post-result-booster${viral ? '' : ' post-result-booster--guard'}`}>
     <div className="post-result-booster-head">
       <span className="booster-result-mark" aria-hidden="true">{viral ? '↗' : '✦'}</span>
       <strong>{boosterTitles[viral ? 'viralCard' : 'flopGuard']}</strong>
       {remaining !== undefined && <span className="post-result-booster-stock">Осталось {resultNumber.format(remaining)}</span>}
     </div>
-    {hasComparison ? <table className="booster-comparison" aria-label="Результат этого поста без карты и с картой">
-      <thead><tr><td></td><th scope="col">Без карты</th><th scope="col">С картой</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Подписчики</th><td>{resultChange.format(subscriberDeltaWithoutBooster)}</td><td>{resultChange.format(result.delta)}</td></tr>
-        <tr><th scope="row">Просмотры</th><td>{resultNumber.format(viewsWithoutBooster)}</td><td>{resultNumber.format(result.views)}</td></tr>
-      </tbody>
-    </table> : <p className="small">{viral
-      ? `Пост залетел. ${viralEffect}`
-      : `Карта защитила от отписок и дала прирост подписчиков. ${guardEffect}`}</p>}
+    <p className="small">{viral ? 'Карта дала посту залёт.' : 'Карта превратила отписки в прирост и добавила просмотры.'}</p>
   </section>
 }
 
