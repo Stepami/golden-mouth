@@ -35,14 +35,16 @@ type ShopView = 'shop' | 'stock'
 type PurchaseRecovery = 'purchase-confirmed' | 'purchase-unknown'
 type ShopNotice = { text: string; refresh?: PurchaseRecovery }
 
-export function BoosterOfferShop({ player, kind, onOpenChange }: { player: Player; kind: UsedBooster; onOpenChange: (open: boolean) => void }) {
+export function BoosterOfferShop({ player, kind, onOpenChange, onPurchased }: {
+  player: Player; kind: UsedBooster; onOpenChange: (open: boolean) => void; onPurchased: () => void
+}) {
   const wallet = player.energyWallet
-  return wallet ? <CrystalShop playerId={player.id} wallet={wallet} stock={player.boosterStock} offer={kind} onOpenChange={onOpenChange} /> : null
+  return wallet ? <CrystalShop playerId={player.id} wallet={wallet} stock={player.boosterStock} offer={kind} onOpenChange={onOpenChange} onPurchased={onPurchased} /> : null
 }
 
-function CrystalShop({ playerId, wallet, stock, spentBooster, offer, onOpenChange }: {
+function CrystalShop({ playerId, wallet, stock, spentBooster, offer, onOpenChange, onPurchased }: {
   playerId: string; wallet: NonNullable<Player['energyWallet']>; stock?: BoosterStock; spentBooster?: UsedBooster;
-  offer?: UsedBooster; onOpenChange?: (open: boolean) => void
+  offer?: UsedBooster; onOpenChange?: (open: boolean) => void; onPurchased?: () => void
 }) {
   const { patch, refresh } = useStore()
   const learning = useGameOnboarding()?.crystalShopIntroPending === true
@@ -166,6 +168,7 @@ function CrystalShop({ playerId, wallet, stock, spentBooster, offer, onOpenChang
         if (bought === true) {
           recovery = 'purchase-confirmed'
           setBoughtPack(true)
+          onPurchased?.()
           tap('booster_pack_buy_confirmed', { to: shopSource.current, kind: offer ?? 'pack' })
         }
       } catch (cause) {

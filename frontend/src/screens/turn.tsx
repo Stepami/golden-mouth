@@ -347,6 +347,7 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
   const [post, setPost] = useState(initialPost)
   const [commentFailed, setCommentFailed] = useState(false)
   const [offerShopOpen, setOfferShopOpen] = useState(false)
+  const [offerPurchased, setOfferPurchased] = useState(false)
   const commentPromise = nav.params.commentPromise as Promise<Post | null> | undefined
   useEffect(() => {
     if (guest) return
@@ -435,10 +436,10 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
   const explainsDelta = additive.length > 0 && additive.reduce((sum, why) => sum + Number(why.value.replace('−', '-').replace(',', '.')), 0) === r.delta
   const boosterStock = nav.params.boosterStock as BoosterStock | undefined
   const boosted = r.virality === 'viralCard' || r.virality === 'flopGuard'
-  const offerStock = offerShopOpen ? boosterStock : store.player?.boosterStock ?? boosterStock
   const before = typeof nav.params.subscriberCountBeforePost === 'number' ? nav.params.subscriberCountBeforePost : undefined
-  const offer = realPost && store.player?.energyWallet && offerStock && !post.repostId
-    ? estimateBoosterOffer(r, offerStock, store.player.drama, before) : undefined
+  // The server consumes an eligible card automatically and reports its own outcome.
+  const offer = realPost && store.player?.energyWallet && !post.repostId && (!offerPurchased || offerShopOpen)
+    ? estimateBoosterOffer(r, store.player.drama, before) : undefined
   useEffect(() => {
     if (offer && firstBoosterOfferView(post.id)) tap('booster_offer_view', { kind: offer.kind })
   }, [offer, post.id])
@@ -458,7 +459,7 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
             <div className="post-result-overview">
               {!boosted && <ResultDelta key={post.id} delta={r.delta} />}
               {boosted && <ResultBooster result={r} stock={boosterStock} />}
-              {offer && store.player && <ResultBoosterOffer offer={offer} result={r} player={store.player} onOpenChange={setOfferShopOpen} />}
+              {offer && store.player && <ResultBoosterOffer offer={offer} result={r} player={store.player} onOpenChange={setOfferShopOpen} onPurchased={() => setOfferPurchased(true)} />}
               <dl className="post-result-stats small muted">
                 {!offer && <div><dt>Просмотры</dt><dd>{resultNumber.format(r.views)}</dd></div>}
                 {!boosted && <div><dt>Лайки</dt><dd>{resultNumber.format(post.likes)}</dd></div>}
@@ -494,8 +495,8 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
   )
 }
 
-function ResultBoosterOffer({ offer, result, player, onOpenChange }: {
-  offer: BoosterOffer; result: PostResult; player: Player; onOpenChange: (open: boolean) => void
+function ResultBoosterOffer({ offer, result, player, onOpenChange, onPurchased }: {
+  offer: BoosterOffer; result: PostResult; player: Player; onOpenChange: (open: boolean) => void; onPurchased: () => void
 }) {
   const viral = offer.kind === 'viralCard'
   return <section className={`post-result-booster booster-offer${viral ? '' : ' post-result-booster--guard'}`}>
@@ -511,16 +512,16 @@ function ResultBoosterOffer({ offer, result, player, onOpenChange }: {
         <tr><th scope="row">Просмотры</th><td>{resultNumber.format(result.views)}</td><td>{resultNumber.format(offer.views)}</td></tr>
       </tbody>
     </table>
-    <BoosterOfferShop player={player} kind={offer.kind} onOpenChange={onOpenChange} />
+    <BoosterOfferShop player={player} kind={offer.kind} onOpenChange={onOpenChange} onPurchased={onPurchased} />
   </section>
 }
 
-function estimateBoosterOffer(result: PostResult, stock: BoosterStock, drama: Player['drama'], before?: number): BoosterOffer | undefined {
+function estimateBoosterOffer(result: PostResult, drama: Player['drama'], before?: number): BoosterOffer | undefined {
   // Published pack settings. Subscriber growth before rounding and the current server tuning can differ.
-  if (result.virality === 'none' && stock.viralCharges === 0) {
+  if (result.virality === 'none') {
     return { kind: 'viralCard', delta: result.delta * 9, views: result.views * 9 }
   }
-  if (result.virality === 'flop' && stock.flopGuardCharges === 0) {
+  if (result.virality === 'flop') {
     const loss = Math.abs(result.delta)
     const dramaMultiplier = { off: 1, soft: 1.1, mid: 1.25, hot: 1.5 }[drama]
     const delta = before !== undefined && loss > 1 && loss < before && dramaMultiplier
