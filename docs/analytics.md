@@ -54,11 +54,6 @@
 
 `player_created` (группа возраста; событие создаётся до появления мира), `player_deleted` (после удаления данных и профиля; служебное событие), `world_created` (после сохранения мира: внутренний `world_id`, `template_id` = UUID шаблона (null для мира с нуля), `difficulty` = easy/normal/hard, возраст), `invite_converted`, `post_scored` (три шкалы и quality), `level_up`, `card_earned`, `stage_reached`, `hate_wave`, `challenge_started`, `challenge_finished`, `notification_sent`, `notification_opened`, `plus_shown`. Сервер видит то, чего не видит фронт: оценки модели, конверсию приглашений, уведомления.
 
-- `booster_pack_purchased` — подтверждённая покупка пака за кристаллы, `prop_kind=pack`.
-- `booster_used` — после сохранения поста и списания карты, `prop_kind=viralCard|flopGuard`, `world_id` и ID поста в `prop_id`.
-
-Оба события сервер связывает с `player_id` после коммита. У них `activity_kind=booster`, поэтому они не учитываются в DAU. Клиентский batch эти события не принимает.
-
 ## Метрики теста
 
 D1 ≥ 40%, D7 ≥ 15%; K (честный: приглашённый дожил до D1) ≥ 0,3; постов за сессию; доля своих слов к 3-му дню; конверсия лимит → приглашение; `plus_interest` на показ 04-2.

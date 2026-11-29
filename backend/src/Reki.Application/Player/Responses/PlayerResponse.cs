@@ -11,5 +11,4 @@ public sealed record PlayerResponse(
     int BirthYear,
     DailyChallengeResponse DailyChallenge,
     bool HitOwnWorldMilestone = false,
-    EnergyWalletResponse? EnergyWallet = null,
-    BoosterStockResponse? BoosterStock = null);
+    EnergyWalletResponse? EnergyWallet = null);

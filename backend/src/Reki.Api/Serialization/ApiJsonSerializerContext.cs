@@ -15,7 +15,6 @@ using Reki.Application.Posts.AI.Feed;
 using Reki.Application.Posts.Responses;
 using Reki.Application.Posts.Responses.FeedItem;
 using Reki.Application.Posts.Responses.PostDetail;
-using Reki.Application.Posts.Responses.PostResult;
 using Reki.Application.Posts.Responses.Reply;
 using Reki.Application.Posts.Responses.Reply.Generation;
 using Reki.Application.Responses;
@@ -72,6 +71,7 @@ namespace Reki.Api.Serialization;
 [JsonSerializable(typeof(Stream))]
 [JsonSerializable(typeof(object))]
 [JsonSerializable(typeof(PlayerResponse))]
+[JsonSerializable(typeof(BoosterStockResponse))]
 [JsonSerializable(typeof(PlayerStreakResponse))]
 [JsonSerializable(typeof(ReferralResponse))]
 [JsonSerializable(typeof(OnboardingRequest))]
@@ -115,7 +115,6 @@ namespace Reki.Api.Serialization;
     [
         typeof(JsonStringEnumConverter<AddressType>),
         typeof(CamelCaseEnumConverter<PostViralityStatus>),
-        typeof(CamelCaseEnumConverter<BoosterOfferKind>),
         typeof(CamelCaseEnumConverter<WorldDrama>),
         typeof(CamelCaseEnumConverter<WorldDifficulty>),
         typeof(CamelCaseEnumConverter<FeedItemKind>),
