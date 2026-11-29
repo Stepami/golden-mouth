@@ -182,10 +182,10 @@ function CrystalShop({ playerId, wallet, stock, spentBooster, offer, onOpenChang
     } finally { finish() }
   }
   return <>
-    {offer ? <button type="button" className="btn secondary booster-offer-action" aria-haspopup="dialog" onClick={event => {
+    {offer ? <button type="button" className="btn booster-offer-action" aria-haspopup="dialog" onClick={event => {
       tap('booster_offer_click', { kind: offer })
       openView('shop', event.currentTarget)
-    }}>Взять бонус <span>{boosterCost} 💎</span></button> : <>
+    }}>Взять бонус <span>{boosterCost} 💎 <span aria-hidden="true">›</span></span></button> : <>
     <button type="button" className="energy-badge crystal-button" data-onboarding-crystal-counter data-crystal-shop-trigger
       onClick={event => openView('shop', event.currentTarget)} aria-label={`Кристаллы: ${wallet.crystals}. Открыть магазин`} aria-haspopup="dialog">
       <span className="onboarding-crystal-icon" aria-hidden="true">💎</span>

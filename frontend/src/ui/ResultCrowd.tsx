@@ -49,7 +49,7 @@ export function ResultCrowd({ delta, publication, world, avatarStyle, onPulse }:
   const [lossFinished, setLossFinished] = useState(false)
   const [place, setPlace] = useState<(typeof comparisonPlaces)[number]>()
   useEffect(() => {
-    setPlace(delta > 0 ? comparisonPlace(publication, delta) : undefined)
+    setPlace(delta ? comparisonPlace(publication, Math.abs(delta)) : undefined)
   }, [publication, delta])
 
   useEffect(() => {
@@ -98,10 +98,11 @@ export function ResultCrowd({ delta, publication, world, avatarStyle, onPulse }:
     }
   }, [delta, publication, world, avatarStyle, onPulse])
 
-  const percent = place ? delta / place.population * 100 : 0
-  if (!delta || lossFinished || (unavailable && !place)) return null
-  return <div className="post-result-crowd">
-    {!unavailable && <canvas ref={canvas} aria-hidden="true" />}
-    {place && <p className="post-result-fact">Это примерно <b>{percent < 10 ? fractionLabel.format(percent) : Math.round(percent)}% населения {place.name}</b>.</p>}
+  const percent = place ? Math.abs(delta) / place.population * 100 : 0
+  const showCanvas = !unavailable && !lossFinished
+  if (!delta || (!showCanvas && !place)) return null
+  return <div className={`post-result-crowd${showCanvas ? '' : ' post-result-crowd--fact-only'}`}>
+    {showCanvas && <canvas ref={canvas} aria-hidden="true" />}
+    {place && <p className="post-result-fact">Это как <b>{percent < 10 ? fractionLabel.format(percent) : Math.round(percent)}% населения {place.name}</b>.</p>}
   </div>
 }
