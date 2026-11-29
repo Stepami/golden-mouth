@@ -16,8 +16,12 @@ export interface World {
 export type Star = Omit<Fields<Wire.StarResponse>, 'relation'>
 export type Skill = { [K in keyof Wire.SkillResponse]: number }
 export type CollectionCard = Wire.CollectionCardResponse
-export type PlayerDocument = Omit<Fields<Wire.PlayerResponse>, 'energy' | 'skills' | 'streak' | 'ageBand'> & {
+export type UsedBooster = Extract<Wire.PostViralityStatus, 'viralCard' | 'flopGuard'>
+export type BoosterStock = { viralCharges: number; flopGuardCharges: number }
+export type BoosterOffer = { kind: UsedBooster; delta?: number; views: number }
+export type PlayerDocument = Omit<Fields<Wire.PlayerResponse>, 'energy' | 'skills' | 'streak' | 'ageBand' | 'boosterStock'> & {
   energy: number; skills: Record<SkillId, Skill>
+  boosterStock?: BoosterStock
   streak: { days: number; week: boolean[]; nextReward: string }
   ageBand?: import('../app/ageBand').AgeBand
 }

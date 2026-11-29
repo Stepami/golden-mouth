@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Reki.Api.Requests.Player;
+using Reki.Application.Player;
 using Reki.Application.Player.ExchangeEnergyCommand;
 using Reki.Application.Player.GetBoosterCommand;
 using Reki.Application.Player.Responses;
@@ -48,6 +49,14 @@ public sealed class BonusController(ISender sender) : ControllerBase
         CancellationToken cancellationToken) =>
         TypedResults.Ok(await sender.Send(
             new ClaimOnboardingBonus(await rekiContext.Player, postId), cancellationToken));
+
+    [HttpGet("booster-stock", Name = "GetBoosterStock")]
+    [ActionName("GetBoosterStock")]
+    public async Task<Ok<BoosterStockResponse>> GetBoosterStockAsync(
+        [FromServices] IRekiContext rekiContext,
+        [FromServices] IBonusRepository bonuses,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await bonuses.GetBoosterStockAsync(rekiContext.PlayerId, cancellationToken));
 
     [HttpGet("booster", Name = "ClaimBooster")]
     [ActionName("ClaimBooster")]
