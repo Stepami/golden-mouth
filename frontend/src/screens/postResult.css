@@ -191,3 +191,34 @@
     font: 600 14px/1 system-ui, sans-serif;
   }
 }
+
+.booster-offer-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line2);
+}
+.booster-offer .booster-comparison :is(th, td):last-child {
+  background: transparent;
+  color: var(--muted2);
+  font-weight: 550;
+  font-size: 12px;
+  animation: none;
+}
+.booster-offer .booster-comparison :is(th, td):nth-child(2) { background: #3b2e50; color: var(--text); }
+.booster-offer .booster-comparison thead th:nth-child(2) { border-radius: 8px 8px 0 0; }
+.booster-offer .booster-comparison tbody tr:last-child td:nth-child(2) { border-radius: 0 0 8px 8px; }
+.booster-offer .booster-comparison tbody td:nth-child(2) { font-size: 16px; font-weight: 750; }
+.booster-offer-action.btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(100% - 20px);
+  min-height: 44px;
+  margin: 5px 10px 10px;
+  padding: 9px 12px;
+  background: #372b49;
+  color: #f0deff;
+  font-size: 14px;
+}

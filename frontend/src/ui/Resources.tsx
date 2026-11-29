@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { api, ApiError } from '../api/client'
 import type { BoosterStock, Player, UsedBooster } from '../api/types'
 import { acknowledgeCrystalShopOnboarding, useGameOnboarding } from '../app/GameOnboardingState'
+import { tap } from '../app/analytics'
 import { useStore } from '../app/store'
 import { Button, Sheet } from '.'
 
@@ -34,7 +35,15 @@ type ShopView = 'shop' | 'stock'
 type PurchaseRecovery = 'purchase-confirmed' | 'purchase-unknown'
 type ShopNotice = { text: string; refresh?: PurchaseRecovery }
 
-function CrystalShop({ playerId, wallet, stock, spentBooster }: { playerId: string; wallet: NonNullable<Player['energyWallet']>; stock?: BoosterStock; spentBooster?: UsedBooster }) {
+export function BoosterOfferShop({ player, kind, onOpenChange }: { player: Player; kind: UsedBooster; onOpenChange: (open: boolean) => void }) {
+  const wallet = player.energyWallet
+  return wallet ? <CrystalShop playerId={player.id} wallet={wallet} stock={player.boosterStock} offer={kind} onOpenChange={onOpenChange} /> : null
+}
+
+function CrystalShop({ playerId, wallet, stock, spentBooster, offer, onOpenChange }: {
+  playerId: string; wallet: NonNullable<Player['energyWallet']>; stock?: BoosterStock; spentBooster?: UsedBooster;
+  offer?: UsedBooster; onOpenChange?: (open: boolean) => void
+}) {
   const { patch, refresh } = useStore()
   const learning = useGameOnboarding()?.crystalShopIntroPending === true
   const [view, setView] = useState<ShopView | null>(null)
@@ -42,6 +51,7 @@ function CrystalShop({ playerId, wallet, stock, spentBooster }: { playerId: stri
   const [notice, setNotice] = useState<ShopNotice | null>(null)
   const [boughtPack, setBoughtPack] = useState(false)
   const pending = useRef(false)
+  const shopSource = useRef<'header' | 'inventory' | 'post_result'>('header')
   const trigger = useRef<HTMLButtonElement | null>(null)
   const dialog = useRef<HTMLDivElement>(null)
   const titleId = useId()
@@ -87,16 +97,23 @@ function CrystalShop({ playerId, wallet, stock, spentBooster }: { playerId: stri
 
   function openView(next: ShopView, button: HTMLButtonElement) {
     trigger.current = button
+    shopSource.current = offer ? 'post_result' : 'header'
+    tap(next === 'shop' ? 'crystal_shop_open' : 'booster_stock_open', { to: shopSource.current })
     if (!notice?.refresh) setNotice(null)
     setView(next)
+    onOpenChange?.(true)
   }
   function switchView(next: ShopView) {
     if (pending.current) return
     dialog.current?.focus()
+    if (!offer && next === 'shop') shopSource.current = 'inventory'
+    tap(next === 'shop' ? 'crystal_shop_open' : 'booster_stock_open', { to: offer ? 'post_result' : next === 'shop' ? 'inventory' : 'shop' })
     setView(next)
   }
   const close = () => {
-    if (!pending.current) setView(null)
+    if (pending.current) return
+    setView(null)
+    onOpenChange?.(false)
   }
   function handleKeys(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === 'Escape') { event.stopPropagation(); close(); return }
@@ -123,6 +140,7 @@ function CrystalShop({ playerId, wallet, stock, spentBooster }: { playerId: stri
   }
   async function exchange() {
     if (!quote.available || notice?.refresh || !start('energy')) return
+    tap('energy_exchange_click', { to: shopSource.current })
     setNotice(null)
     try {
       const result = await api.exchangeEnergy()
@@ -134,6 +152,7 @@ function CrystalShop({ playerId, wallet, stock, spentBooster }: { playerId: stri
   }
   async function buyBooster() {
     if (wallet.crystals < boosterCost || notice?.refresh || !start('booster')) return
+    tap('booster_pack_buy_click', { to: shopSource.current, kind: offer ?? 'pack' })
     setNotice(null)
     try {
       let recovery: PurchaseRecovery = 'purchase-unknown'
@@ -147,6 +166,7 @@ function CrystalShop({ playerId, wallet, stock, spentBooster }: { playerId: stri
         if (bought === true) {
           recovery = 'purchase-confirmed'
           setBoughtPack(true)
+          tap('booster_pack_buy_confirmed', { to: shopSource.current, kind: offer ?? 'pack' })
         }
       } catch (cause) {
         if (api.playerId() !== playerId) return
@@ -162,6 +182,10 @@ function CrystalShop({ playerId, wallet, stock, spentBooster }: { playerId: stri
     } finally { finish() }
   }
   return <>
+    {offer ? <button type="button" className="btn secondary booster-offer-action" aria-haspopup="dialog" onClick={event => {
+      tap('booster_offer_click', { kind: offer })
+      openView('shop', event.currentTarget)
+    }}>Взять бонус <span>{boosterCost} 💎</span></button> : <>
     <button type="button" className="energy-badge crystal-button" data-onboarding-crystal-counter data-crystal-shop-trigger
       onClick={event => openView('shop', event.currentTarget)} aria-label={`Кристаллы: ${wallet.crystals}. Открыть магазин`} aria-haspopup="dialog">
       <span className="onboarding-crystal-icon" aria-hidden="true">💎</span>
@@ -172,6 +196,7 @@ function CrystalShop({ playerId, wallet, stock, spentBooster }: { playerId: stri
       <span aria-hidden="true">✦{total !== undefined && ` ${total}`}</span>
       {spentBooster && <span className="booster-spent" aria-hidden="true">−1</span>}
     </button>
+    </>}
     {open && createPortal(<Sheet onClose={close}>
       <div className={`crystal-shop${showingStock ? ' booster-stock' : ''}`} ref={dialog} data-crystal-shop role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onKeyDown={handleKeys}>
         <div className="crystal-shop-head">
