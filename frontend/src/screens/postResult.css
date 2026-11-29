@@ -206,7 +206,7 @@
   font-size: 12px;
   animation: none;
 }
-.booster-offer .booster-comparison :is(th, td):nth-child(2) { background: #3b2e50; color: var(--text); }
+.booster-offer .booster-comparison :is(th, td):nth-child(2) { background: color-mix(in srgb, var(--lilac) 15%, var(--card2)); color: var(--text); }
 .booster-offer .booster-comparison thead th:nth-child(2) { border-radius: 8px 8px 0 0; }
 .booster-offer .booster-comparison tbody tr:last-child td:nth-child(2) { border-radius: 0 0 8px 8px; }
 .booster-offer .booster-comparison tbody td:nth-child(2) { font-size: 16px; font-weight: 750; }
@@ -218,7 +218,38 @@
   min-height: 44px;
   margin: 5px 10px 10px;
   padding: 9px 12px;
-  background: #372b49;
-  color: #f0deff;
+  background: var(--card2);
+  color: var(--text);
+  border: 1px solid var(--line2);
   font-size: 14px;
+}
+
+@media (min-width: 621px) and (max-height: 760px) {
+  .sheet-bg.post-result-backdrop { padding: 10px; }
+  .sheet-bg.post-result-backdrop:has(.daily-result-reward) { padding-top: 84px; }
+  .post-result-backdrop .post-result {
+    display: flex;
+    width: min(100%, 760px);
+    padding-block: 10px;
+    overflow: hidden;
+  }
+  .post-result .post-result-title { padding-block: 5px 6px; }
+  .post-result .result-close { top: 8px; }
+  .post-result .post-result-content { display: grid; align-items: start; gap: 8px 12px; overflow-y: auto; }
+  .post-result-content:has(> .post-result-crowd) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .post-result-content > .post-result-highlight { grid-column: 1 / -1; }
+  .post-result-content > .post-result-crowd { margin: 0; }
+  .post-result-content > .post-result-followup { grid-column: 1 / -1; }
+  .post-result .post-result-reaction { margin: 0; padding: 8px 10px; }
+  .post-result .post-result-reaction > p {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .post-result .post-result-actions { padding-top: 8px; }
+  .post-result .post-result-actions .btn { min-height: 44px; padding-block: 9px; }
 }

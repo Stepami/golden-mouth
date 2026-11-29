@@ -459,13 +459,12 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
               {!boosted && <ResultDelta key={post.id} delta={r.delta} />}
               {boosted && <ResultBooster result={r} stock={boosterStock} />}
               {offer && store.player && <ResultBoosterOffer offer={offer} result={r} player={store.player} onOpenChange={setOfferShopOpen} />}
-              {!boosted && !offer && crowd}
               <dl className="post-result-stats small muted">
-                <div><dt>Просмотры</dt><dd>{resultNumber.format(r.views)}</dd></div>
+                {!offer && <div><dt>Просмотры</dt><dd>{resultNumber.format(r.views)}</dd></div>}
                 {!boosted && <div><dt>Лайки</dt><dd>{resultNumber.format(post.likes)}</dd></div>}
               </dl>
             </div>
-            {(boosted || offer) && crowd}
+            {crowd}
             <div className="post-result-followup">
               {realPost && dailyBaseline && <DailyTaskResult key={post.id} baseline={dailyBaseline}
                 afterPost={dailyAfterPost} afterStar={dailyAfterStar} postId={post.id} onPulse={pulse} />}
@@ -485,7 +484,7 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
           <div className="post-result-actions">
             {guest?.hint}
             <span data-game-onboarding-post={comment ? post.id : undefined}><Button onClick={openConversation} disabled={waitingForReply}>
-              {guest ? guestSignupLabel : waitingForReply ? 'Ждём ответ героя…' : commentText ? (!boosted && speaker ? `Ответить · ${speaker}` : 'Ответить') : 'Комментировать'}
+              {guest ? guestSignupLabel : waitingForReply ? 'Ждём ответ героя…' : commentText ? (!boosted && !offer && speaker ? `Ответить · ${speaker}` : 'Ответить') : 'Комментировать'}
             </Button></span>
             {!guest && !gameOnboardingActive(onboarding) && <Button secondary onClick={() => { tap('result_open_next_post'); nav.replace('02-1_compose') }}>Новый пост</Button>}
           </div>
