@@ -1861,6 +1861,32 @@ export interface BestCommentResponse {
     [key: string]: any;
 }
 
+export interface BoosterEffectResponse {
+    multiplier: number | null;
+    extraViews: number | null;
+    subscriberDeltaWithoutBooster: number;
+    viewsWithoutBooster: number;
+
+    [key: string]: any;
+}
+
+export type BoosterOfferKind = "viralCard" | "flopGuard";
+
+export interface BoosterOfferResponse {
+    kind: BoosterOfferKind;
+    delta: number;
+    views: number;
+
+    [key: string]: any;
+}
+
+export interface BoosterStockResponse {
+    viralCharges: number;
+    flopGuardCharges: number;
+
+    [key: string]: any;
+}
+
 export interface ChallengeResponse {
     id: string;
     me: string;
@@ -2146,6 +2172,7 @@ export interface PlayerResponse {
     dailyChallenge: DailyChallengeResponse;
     hitOwnWorldMilestone?: boolean;
     energyWallet?: EnergyWalletResponse | null;
+    boosterStock?: BoosterStockResponse | null;
 
     [key: string]: any;
 }
@@ -2201,6 +2228,8 @@ export interface PostResultResponse {
     bestComment: BestCommentResponse | null;
     virality: PostViralityStatus;
     views: number;
+    boosterEffect?: BoosterEffectResponse | null;
+    boosterOffer?: BoosterOfferResponse | null;
 
     [key: string]: any;
 }

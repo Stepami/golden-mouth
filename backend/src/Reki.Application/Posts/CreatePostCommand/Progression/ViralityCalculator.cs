@@ -12,7 +12,7 @@ namespace Reki.Application.Posts.CreatePostCommand.Progression;
 
 internal sealed class ViralityCalculator(IOptionsMonitor<GameBalance> balance, IBonusRepository bonuses)
 {
-    public async Task<Result> CalculateAsync(
+    public async Task<(Result Actual, Result? WithPurchasedBooster)> CalculateAsync(
         GamePost post,
         PostScore turn,
         World world,
@@ -20,30 +20,28 @@ internal sealed class ViralityCalculator(IOptionsMonitor<GameBalance> balance, I
     {
         if (post.RepostId is not null)
         {
-            return new(PostViralityStatus.None);
+            return (new(PostViralityStatus.None), null);
         }
 
         if (turn.IsFlop)
         {
             var guard = await bonuses.TryClaimBonus<FlopGuardBonus>(post.OwnerId, cancellationToken);
             return guard is null
-                ? new(PostViralityStatus.Flop)
-                : new(PostViralityStatus.FlopGuard, ViewsAdder: guard.Adder);
+                ? (new(PostViralityStatus.Flop), new(PostViralityStatus.FlopGuard, ViewsAdder: BoosterPack.FlopGuardExtraViews))
+                : (new(PostViralityStatus.FlopGuard, ViewsAdder: guard.Adder), null);
         }
 
         if (IsNaturallyViral(post, turn, world))
         {
-            return new(
+            return (new(
                 PostViralityStatus.Viral,
-                Multiplier: balance.CurrentValue.Difficulties[world.Difficulty].ViralMultiplier);
+                Multiplier: balance.CurrentValue.Difficulties[world.Difficulty].ViralMultiplier), null);
         }
 
         var card = await bonuses.TryClaimBonus<ViralCardBonus>(post.OwnerId, cancellationToken);
         return card is null
-            ? new(PostViralityStatus.None)
-            : new(
-                PostViralityStatus.ViralCard,
-                card.Multiplier * balance.CurrentValue.Viral.Multiplier);
+            ? (new(PostViralityStatus.None), GetViralCardResult(BoosterPack.ViralCardMultiplier))
+            : (GetViralCardResult(card.Multiplier), null);
     }
 
     private static double StableRoll(GamePost post)
@@ -52,6 +50,9 @@ internal sealed class ViralityCalculator(IOptionsMonitor<GameBalance> balance, I
         var value = BinaryPrimitives.ReadUInt64LittleEndian(hash);
         return value / (double)ulong.MaxValue;
     }
+
+    private Result GetViralCardResult(int cardMultiplier) =>
+        new(PostViralityStatus.ViralCard, cardMultiplier * balance.CurrentValue.Viral.Multiplier);
 
     private bool IsNaturallyViral(GamePost post, PostScore turn, World world)
     {
@@ -63,5 +64,8 @@ internal sealed class ViralityCalculator(IOptionsMonitor<GameBalance> balance, I
         return StableRoll(post) < Math.Clamp(chance, 0, 1);
     }
 
-    internal sealed record Result(PostViralityStatus Virality, int Multiplier = 1, int ViewsAdder = 0);
+    internal sealed record Result(PostViralityStatus Virality, int Multiplier = 1, int ViewsAdder = 0)
+    {
+        public long ApplyToViews(long baseViews) => (baseViews * Multiplier) + ViewsAdder;
+    }
 }
