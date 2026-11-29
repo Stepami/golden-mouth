@@ -13,8 +13,6 @@ internal sealed partial class ProductTelemetry(ILogger<ProductTelemetry> logger,
         "active_time",
         "app_hidden",
         "app_visible",
-        "booster_pack_purchased",
-        "booster_used",
         "card_earned",
         "comment_created",
         "crisis_shown",
@@ -101,8 +99,7 @@ internal sealed partial class ProductTelemetry(ILogger<ProductTelemetry> logger,
                 continue;
             }
 
-            if (entry.Name is "comment_created" or "post_scored" or "player_created" or "player_deleted" or "world_created" or "level_up" or "card_earned" or "post_failed"
-                or "booster_pack_purchased" or "booster_used" || !_events.Contains(entry.Name))
+            if (entry.Name is "comment_created" or "post_scored" or "player_created" or "player_deleted" or "world_created" or "level_up" or "card_earned" or "post_failed" || !_events.Contains(entry.Name))
             {
                 continue;
             }
@@ -275,12 +272,7 @@ internal sealed partial class ProductTelemetry(ILogger<ProductTelemetry> logger,
         return new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["reki.stream"] = "product",
-            ["activity_kind"] = eventName switch
-            {
-                "player_deleted" => "lifecycle",
-                "booster_pack_purchased" or "booster_used" => "booster",
-                _ => "real",
-            },
+            ["activity_kind"] = eventName == "player_deleted" ? "lifecycle" : "real",
             ["event_name"] = eventName,
             ["event_time_unix_ms"] = timestamp,
             ["player_id"] = playerId.Value.ToString("N"),
