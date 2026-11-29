@@ -105,7 +105,7 @@ function rememberPlayer(player: Player): Player {
     setTelemetryPlayerAvailable(true);
     sessionIdentity = { ...player, energy: player.postsLeft };
     sessionPlayer = player;
-    setAnalyticsWorld(player.worldInstanceId, player.difficulty);
+    setAnalyticsWorld(player.worldInstanceId, player.difficulty, player.hitOwnWorldMilestone === true);
     observeDailyTaskProgress(player);
     return player;
 }
@@ -161,10 +161,16 @@ async function generateStar(postId: string, replyWorldId: string, authorId: stri
 const playerRequests = new Map<string, Promise<Player>>();
 async function loadPlayer(worldId?: string): Promise<Player | undefined> {
     const generation = sessionGeneration();
-    const profile = await data(sdk.player.getCurrentPlayer());
-    const streak = await data(sdk.player.getPlayerStreak());
+    const [profile, streak, stock] = await Promise.all([
+        data(sdk.player.getCurrentPlayer()),
+        data(sdk.player.getPlayerStreak()),
+        data(sdk.bonus.getBoosterStock(AbortSignal.timeout(2500))).catch(() => undefined),
+    ]);
     assertSession(generation);
-    const player = map.player(profile, streak ?? null);
+    const profilePlayer = map.player(profile, streak ?? null);
+    const player = stock
+        ? { ...profilePlayer, boosterStock: { viralCharges: Number(stock.viralCharges), flopGuardCharges: Number(stock.flopGuardCharges) } }
+        : profilePlayer;
     if (sessionIdentity?.id !== player.id)
         ownedWorldSnapshot = undefined;
     sessionIdentity = player;

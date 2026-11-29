@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { WorldId } from '../api/types'
+import type { CrowdCue } from './resultHaptics'
 
 const comparisonPlaces = [
   { name: 'Териберки', population: 550, year: 2021, source: 'https://www.wikidata.org/wiki/Q4353950#P1082' },
@@ -15,15 +16,41 @@ const comparisonPlaces = [
   { name: 'Москвы', population: 13_010_112, year: 2021, source: 'https://rosstat.gov.ru/vpn/2020/Tom1_Chislennost_i_razmeshchenie_naseleniya' },
 ]
 
-const fractionLabel = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 })
+const fractionLabel = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 2 })
+const placesKey = 'reki:publication-places'
+let placeHistory: Record<string, string> = {}
+try {
+  const saved = JSON.parse(localStorage.getItem(placesKey) ?? '{}')
+  if (saved && typeof saved === 'object' && !Array.isArray(saved)) placeHistory = saved
+} catch { /* Use the in-memory history when storage is unavailable. */ }
+
+function comparisonPlace(publication: string, delta: number) {
+  const candidates = comparisonPlaces.filter(place => place.population >= delta).slice(0, 3)
+  const saved = candidates.find(place => place.name === placeHistory[publication])
+  if (saved) return saved
+  const recent = Object.values(placeHistory).slice(-2)
+  const fresh = candidates.filter(place => !recent.includes(place.name))
+  const pool = fresh.length ? fresh : candidates
+  const place = pool[Math.floor(Math.random() * pool.length)]
+  if (place) {
+    placeHistory[publication] = place.name
+    try { localStorage.setItem(placesKey, JSON.stringify(placeHistory)) } catch { /* Keep the assignment for this session. */ }
+  }
+  return place
+}
 const pulsedPublications = new Set<string>()
 let cheerOffset = 0
 
 export function ResultCrowd({ delta, publication, world, avatarStyle, onPulse }: {
-  delta: number; publication: string; world: WorldId; avatarStyle?: string; onPulse?: (phase: 'open' | 'wave', delta: number) => void
+  delta: number; publication: string; world: WorldId; avatarStyle?: string; onPulse?: (phase: CrowdCue) => void
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [unavailable, setUnavailable] = useState(false)
+  const [lossFinished, setLossFinished] = useState(false)
+  const [place, setPlace] = useState<(typeof comparisonPlaces)[number]>()
+  useEffect(() => {
+    setPlace(delta ? comparisonPlace(publication, Math.abs(delta)) : undefined)
+  }, [publication, delta])
 
   useEffect(() => {
     const target = canvas.current
@@ -33,22 +60,16 @@ export function ResultCrowd({ delta, publication, world, avatarStyle, onPulse }:
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let still = motion.matches || document.hidden || new URLSearchParams(location.search).has('shot')
+    if (still && delta < 0) {
+      setLossFinished(true)
+      return
+    }
     let disposed = false
     let stop: ((settle?: boolean) => void) | undefined
-    let mayPulse = false
-    const openingFrame = requestAnimationFrame(() => {
-      if (!onPulse || still || document.hidden || pulsedPublications.has(publication)) return
-      pulsedPublications.add(publication)
-      mayPulse = true
-      onPulse('open', delta)
-    })
-    const pulse = () => {
-      if (mayPulse && !still && !document.hidden) onPulse?.('wave', delta)
-    }
     const finish = () => {
       still = true
-      cancelAnimationFrame(openingFrame)
       stop?.(true)
+      if (delta < 0) setLossFinished(true)
     }
     const visibility = () => { if (document.hidden) finish() }
     const motionChange = () => { if (motion.matches) finish() }
@@ -60,12 +81,16 @@ export function ResultCrowd({ delta, publication, world, avatarStyle, onPulse }:
     void import('./drawResultCrowd').then(async ({ prepareCrowd }) => {
       if (disposed) return
       const play = await prepareCrowd({ ctx, delta, world, avatarStyle, offset })
-      if (!disposed) stop = play(still, pulse)
+      if (disposed) return
+      const mayPulse = !!onPulse && !still && !pulsedPublications.has(publication)
+      if (mayPulse) pulsedPublications.add(publication)
+      stop = play(still, phase => { if (mayPulse && !still && !document.hidden) onPulse(phase) }, () => {
+        if (delta < 0 && !disposed) setLossFinished(true)
+      })
     }).catch(() => { if (!disposed) setUnavailable(true) })
 
     return () => {
       disposed = true
-      cancelAnimationFrame(openingFrame)
       stop?.()
       document.removeEventListener('visibilitychange', visibility)
       motion.removeEventListener('change', motionChange)
@@ -73,12 +98,11 @@ export function ResultCrowd({ delta, publication, world, avatarStyle, onPulse }:
     }
   }, [delta, publication, world, avatarStyle, onPulse])
 
-  const magnitude = Math.abs(delta)
-  const place = delta > 0 ? comparisonPlaces.find(item => item.population >= magnitude) : undefined
-  const percent = place ? magnitude / place.population * 100 : 0
-  if (!delta || (unavailable && !place)) return null
-  return <div className="post-result-crowd">
-    {!unavailable && <canvas ref={canvas} aria-hidden="true" />}
-    {place && <p className="post-result-fact">Это примерно <b>{percent < 10 ? fractionLabel.format(percent) : Math.round(percent)}% населения {place.name}</b>.</p>}
+  const percent = place ? Math.abs(delta) / place.population * 100 : 0
+  const showCanvas = !unavailable && !lossFinished
+  if (!delta || (!showCanvas && !place)) return null
+  return <div className={`post-result-crowd${showCanvas ? '' : ' post-result-crowd--fact-only'}`}>
+    {showCanvas && <canvas ref={canvas} aria-hidden="true" />}
+    {place && <p className="post-result-fact">Это как <b>{percent < 10 ? fractionLabel.format(percent) : Math.round(percent)}% населения {place.name}</b>.</p>}
   </div>
 }

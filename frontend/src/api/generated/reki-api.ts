@@ -277,6 +277,43 @@ export class BonusClient {
     /**
      * @return OK
      */
+    getBoosterStock(signal?: AbortSignal): Promise<SwaggerResponse<BoosterStockResponse>> {
+        let url_ = this.baseUrl + "/bonus/booster-stock";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetBoosterStock(_response);
+        });
+    }
+
+    protected processGetBoosterStock(response: Response): Promise<SwaggerResponse<BoosterStockResponse>> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as BoosterStockResponse;
+            return new SwaggerResponse(status, _headers, result200);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<SwaggerResponse<BoosterStockResponse>>(new SwaggerResponse(status, _headers, null as any));
+    }
+
+    /**
+     * @return OK
+     */
     claimBooster(signal?: AbortSignal): Promise<SwaggerResponse<boolean>> {
         let url_ = this.baseUrl + "/bonus/booster";
         url_ = url_.replace(/[?&]$/, "");
@@ -1857,6 +1894,13 @@ export interface AuthTokenResponse {
 export interface BestCommentResponse {
     avatar: string;
     text: string;
+
+    [key: string]: any;
+}
+
+export interface BoosterStockResponse {
+    viralCharges: number;
+    flopGuardCharges: number;
 
     [key: string]: any;
 }
