@@ -499,7 +499,7 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
               </div>
             </div>
           </div>
-          <div className="post-result-actions">
+          <div className={guest ? "post-result-actions post-result-actions--guest" : "post-result-actions"}>
             {guest?.hint}
             <span data-game-onboarding-post={comment ? post.id : undefined}><Button onClick={openConversation} disabled={waitingForReply}>
               {guest ? guestSignupLabel : waitingForReply ? 'Ждём ответ героя…' : commentText ? (!boosted && !offer && speaker ? `Ответить · ${speaker}` : 'Ответить') : 'Комментировать'}
