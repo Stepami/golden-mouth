@@ -9,10 +9,10 @@ import './landing.css'
 import './story-entry.css'
 
 const worlds = [
-  { id: 'infobiz', templateId: '5720946a-ea7c-4a10-9c50-51ce3deefc53', title: 'Последние инфобизеры' },
-  { id: 'evening', templateId: 'b3a1a522-0263-4796-a197-57a8731fc291', title: 'Вечерело' },
   { id: 'hogwarts', templateId: 'aec9494b-4118-4525-8458-e85d759c8dd9', title: 'Спасти Хогвартс' },
+  { id: 'evening', templateId: 'b3a1a522-0263-4796-a197-57a8731fc291', title: 'Вечерело' },
   { id: 'houses', templateId: '8c02a7fb-3b55-4eb0-b957-1b4869ed9834', title: 'Игра домов' },
+  { id: 'infobiz', templateId: '5720946a-ea7c-4a10-9c50-51ce3deefc53', title: 'Последние инфобизеры' },
 ] as const
 
 export const landingWorldForVariant = (variant: ReturnType<typeof requestedVariant>) => worlds.find(world => world.id === variant)?.templateId
@@ -71,7 +71,7 @@ export function Landing({ onContinue, preview = false }: { onContinue: (worldId?
     <header className="landing-brand"><img src="/android-chrome-192x192.png?v=wave-2" width="42" height="42" alt="" /><span>Реки</span></header>
     {variant === 'worlds' ? <>
       <section className="landing-copy"><h1 ref={heading} id="landing-title" tabIndex={-1}>Твой блог.<br />Твоя история.</h1><p>Выбери героя, пиши посты и смотри, как отвечает его мир.</p></section>
-      <section className="landing-mosaic" aria-label="Игровые миры">{worlds.map(world => <button type="button" className="landing-world" key={world.id} aria-pressed={selected === world.templateId} onClick={() => { trackLandingAuth('landing_world_action', { world_choice: world.id, auth_action: 'select' }); setSelected(world.templateId) }}><img src={`/landing/${world.id}-480.jpg`} width="480" height="720" alt="" fetchPriority={world.id === 'infobiz' ? 'high' : 'auto'} /><strong>{world.title}</strong></button>)}</section>
+      <section className="landing-mosaic" aria-label="Игровые миры">{worlds.map(world => <button type="button" className="landing-world" key={world.id} aria-pressed={selected === world.templateId} onClick={() => { trackLandingAuth('landing_world_action', { world_choice: world.id, auth_action: 'select' }); setSelected(world.templateId) }}><img src={`/landing/${world.id}-480.jpg`} width="480" height="720" alt="" fetchPriority={world.templateId === worlds[0].templateId ? 'high' : 'auto'} /><strong>{world.title}</strong></button>)}</section>
       <p className="landing-world-summary" aria-live="polite">{chosen?.summary ?? (error ? '' : available.length ? 'Этот мир сейчас недоступен. Выбери другой.' : 'Загружаем миры…')}</p>
     </> : <>
       <section className="landing-hero-copy"><div className="landing-eyebrow">{hero?.id === 'hogwarts' ? hero.title : 'Мир в «Реках»'}</div><h1 ref={heading} id="landing-title" tabIndex={-1}>{hero?.id === 'hogwarts' ? <>Хогвартс закрыт.<br />Спаси его от банкротства.</> : hero?.title}</h1><p aria-live="polite">{hero?.id === 'hogwarts' ? <>Выбери героя. Веди его блог.<br />Решай, кому верить.</> : chosen?.summary}</p></section>
