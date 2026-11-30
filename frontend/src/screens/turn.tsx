@@ -444,7 +444,7 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
     if (offer && firstBoosterOfferView(post.id)) tap('booster_offer_view', { kind: offer.kind })
   }, [offer, post.id])
   const awards = boosted ? r.ribbons.filter(award => award.title !== 'залёт') : r.ribbons
-  const crowd = r.delta !== 0 && <ResultCrowd key={post.id} delta={r.delta} publication={guest ? `guest:${player.world}:${player.handle}` : post.id}
+  const crowd = (guest ? r.views : r.delta) !== 0 && <ResultCrowd key={post.id} delta={guest ? r.views : r.delta} representsViews={!!guest} publication={guest ? `guest:${player.world}:${player.handle}` : post.id}
     world={player.world} avatarStyle={guest?.world.avatarStyle ?? store?.player?.avatarStyle} onPulse={guest || realPost ? pulse : undefined} />
   return (
     <div className="screen no-tab">
