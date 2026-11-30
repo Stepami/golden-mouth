@@ -140,7 +140,7 @@ export function Compose() {
             <blockquote>«{guest.postPrompt.text}»</blockquote>
           </div>
         </figure>}
-        <TextField inputRef={postInput} label={guest?.postPrompt ? "Твой пост за Гарри" : "Твой пост"} value={text} mentions={mentions} onSubmit={publish} visibleLength={visibleLength} onInteract={() => { canPrefill.current = false; setVisibleLength(undefined) }} fromIdea={!draft.ownWords} onChange={edit} maxLength={500} rows={guest?.postPrompt ? 4 : 6} placeholder="Расскажи, что произошло…" />
+        <TextField inputRef={postInput} label={guest?.postPrompt?.label ?? "Твой пост"} value={text} mentions={mentions} onSubmit={publish} visibleLength={visibleLength} onInteract={() => { canPrefill.current = false; setVisibleLength(undefined) }} fromIdea={!draft.ownWords} onChange={edit} maxLength={500} rows={guest?.postPrompt ? 4 : 6} placeholder="Расскажи, что произошло…" />
         {guest?.postPrompt ? text !== guest.postIdea && <button className="text-button guest-compose-restore" type="button" onClick={() => selectIdea(guest.postIdea)}>Вставить готовый ответ</button>
           : !repostId && <div className="compose-ideas"><div className="small muted">О чём написать</div>{ideas.slice(0, 3).map(idea => <button className="opt" key={idea} onClick={() => selectIdea(idea)}>{idea}</button>)}{text.length > 0 && <p className="small muted">Идею можно дописать своими словами.</p>}</div>}
         {checkingFirstPost && <p className="small muted" role="status">Проверяем историю публикаций…</p>}
