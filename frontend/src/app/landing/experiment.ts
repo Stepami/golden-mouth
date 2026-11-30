@@ -1,7 +1,7 @@
-export type EveningCampaign = 'evening-dinner' | 'evening-off-camera'
+export type EveningCampaign = 'evening-dinner' | 'evening-off-camera' | 'evening-after-hours'
 export type LandingVariant = 'worlds' | 'hogwarts' | 'infobiz' | 'evening' | 'houses' | EveningCampaign
 export const eveningCampaign = (value: unknown): EveningCampaign | undefined =>
-  value === 'evening-dinner' || value === 'evening-off-camera' ? value : undefined
+  value === 'evening-dinner' || value === 'evening-off-camera' || value === 'evening-after-hours' ? value : undefined
 export const landingWorldVariant = (variant: LandingVariant | undefined) => eveningCampaign(variant) ? 'evening' : variant
 type Assignment = { entryId?: string; variant: LandingVariant; source: 'link' | 'direct'; utm: Record<string, string>; firstPost?: boolean; initialVariant?: LandingVariant; switched?: boolean; worldId?: string }
 const key = 'reki:landing:entry-v1'

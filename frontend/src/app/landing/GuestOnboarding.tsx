@@ -12,7 +12,7 @@ import { blankWorld } from '../worldDraft'
 import { GuestSessionContext, type GuestPlayer } from './guestSession'
 import { worldArt } from '../worldArt'
 import type { GuestDialogue } from './guestHandoff'
-import { eveningCampaigns, eveningLera, withEveningCampaign } from './eveningCampaigns'
+import { afterHoursCover, eveningCampaigns, eveningLera, withEveningCampaign } from './eveningCampaigns'
 import { eveningGuestStory } from './eveningGuestStory'
 import { hogwartsGuestStory } from './hogwartsGuestStory'
 import './guestOnboarding.css'
@@ -306,13 +306,17 @@ export function GuestOnboarding({ worldId, campaign, onSave }: {
 }) {
   const base = worlds[worldId]
   const story = campaign ? eveningCampaigns[campaign] : undefined
+  const campaignHero = story && base.heroes.find(candidate => candidate.id === story.playerId)
+  const cast = campaignHero ? [campaignHero, ...base.heroes.filter(candidate => candidate.id !== campaignHero.id)] : base.heroes
   const fixture: GuestWorld = story ? {
     ...base,
     heroes: campaign === 'evening-off-camera'
-      ? [...base.heroes, { ...eveningLera, seed: eveningLera.avatarSeed }] : base.heroes,
-    speakers: [{ id: 'eduard', first: story.firstReaction, second: story.followup }, base.speakers[1]],
-    intro: { goal: 'Узнать, что он имел в виду', context: story.setup, firstStep: 'Ответь Эдуарду постом от лица Изабеллы.' },
-    postPrompt: { starId: 'eduard', text: story.challenge, label: 'Твой пост за Изабеллу' },
+      ? [...cast, { ...eveningLera, seed: eveningLera.avatarSeed }] : cast,
+    speakers: [{ id: story.speakerId, first: story.firstReaction, second: story.followup }, base.speakers.find(speaker => speaker.id !== story.speakerId)!],
+    intro: campaign === 'evening-after-hours'
+      ? { goal: 'Понять, чего хочет Изабелла', context: story.setup, firstStep: 'Ответь Изабелле постом от лица Калинина.' }
+      : { goal: 'Узнать, что он имел в виду', context: story.setup, firstStep: 'Ответь Эдуарду постом от лица Изабеллы.' },
+    postPrompt: { starId: story.speakerId, text: story.challenge, label: story.postLabel },
     firstPostIdea: story.firstPost, replyIdea: story.replyIdea, otherReaction: story.otherReaction,
   } : base
   const [world] = useState<WorldDefinition>(() => {
@@ -455,7 +459,7 @@ export function GuestOnboarding({ worldId, campaign, onSave }: {
 
   const View = screens[screen]
   return <NavContext.Provider value={nav}><AvatarWorld.Provider value={worldId}><GuestSessionContext.Provider value={{
-    world, player, goal, post, result, published: !!published, speaker: reactingStar ? `${other.name} и ${reactingStar.name}` : other.name,
+    world, player, goal, post, result, coverArt: campaign === 'evening-after-hours' ? afterHoursCover : undefined, published: !!published, speaker: reactingStar ? `${other.name} и ${reactingStar.name}` : other.name,
     postIdea, postPrompt, text: draft.text,
     editPost: value => setDraft(current => ({ ...current, text: value })), reply, replySubmitted: !!replySubmitted, replyDone: !!replyDone,
     editReply: value => setDraft(current => ({ ...current, reply: value })),
