@@ -25,6 +25,7 @@ type GuestWorld = {
   intro: { goal: string; context: string; firstStep: string }
   firstPostIdea: string
   replyIdea: string
+  otherReaction?: GuestDialogue['otherReaction']
 }
 const worlds: Record<string, GuestWorld> = {
   '5720946a-ea7c-4a10-9c50-51ce3deefc53': {
@@ -85,7 +86,7 @@ const worlds: Record<string, GuestWorld> = {
       { id: 'draco', name: 'Драко Малфой', seed: 'dracom', role: 'За коммерческий проект замка' },
     ],
     speakers: [
-      { id: 'draco', first: 'Поттер, звучит красиво. А кто заплатит за ремонт крыши? Назови сумму и где её взять. Я передам твой план совету.', second: 'Договорились. К пятнице у совета будут два плана. Посмотрим, за какой проголосуют.' },
+      { id: 'draco', first: 'Поттер, лозунгами крышу не починишь. В пятницу совет голосует за отель. Где твой план?', second: 'Договорились. К пятнице у совета будут два плана. Посмотрим, за какой проголосуют.' },
       { id: 'georgina', first: 'Гарри, ты великий волшебник...', second: 'А что я? Это всё ум и книги...' },
     ],
     intro: {
@@ -94,6 +95,7 @@ const worlds: Record<string, GuestWorld> = {
       firstStep: 'Напиши, с чего начнём спасать школу.',
     },
     firstPostIdea: 'Драко, Хогвартс — школа, а не отель для богачей. Скажи честно: куда денутся ученики, когда ты сдашь их спальни туристам?',
+    otherReaction: { starId: 'georgina', text: 'У меня есть смета и список выпускников. Гарри, давай покажем совету, как открыть школу.' },
     replyIdea: 'Начнём с крыши. Я соберу выпускников, готовых помочь. А ты покажи совету смету на ремонт.',
   },
   '8c02a7fb-3b55-4eb0-b957-1b4869ed9834': {
@@ -315,6 +317,8 @@ export function GuestOnboarding({ worldId, onSave }: {
     : fixture.speakers.find(speaker => speaker.id === (draft.speakerId ?? (legacyHogwarts ? 'georgina' : undefined)))
       ?? fixture.speakers.find(speaker => speaker.id !== hero)!
   const other = world.stars.find(star => star.id === speaker.id)!
+  const otherReaction = hero === 'gosha' && speaker.id === 'draco' ? fixture.otherReaction : undefined
+  const reactingStar = world.stars.find(star => star.id === otherReaction?.starId)
   const reply = draft.reply ?? (replySubmitted ? fixture.replyIdea : '')
   const text = draft.text ?? fixture.firstPostIdea
   const goal = fixture.intro
@@ -327,6 +331,10 @@ export function GuestOnboarding({ worldId, onSave }: {
     id: 'guest-first', author: other.name, avatar: other.avatarSeed, authorId: `Star_${other.id}`, handle: '', star: true, text: speaker.first,
   }
   const post: Post = { id: 'guest-post', text, views: 140_000, likes: 8_400, likedBy: [], authorId: 'Player_guest', comments: [firstComment] }
+  if (otherReaction && reactingStar) post.comments.push({
+    id: 'guest-other', author: reactingStar.name, avatar: reactingStar.avatarSeed, authorId: `Star_${reactingStar.id}`,
+    handle: '', star: true, text: otherReaction.text,
+  })
   if (replySubmitted) post.comments.push({
     id: 'guest-reply', parentCommentId: firstComment.id, depth: 1, author: selected.name, avatar: selected.avatarSeed,
     authorId: post.authorId, handle: '', me: true, text: reply,
@@ -359,7 +367,7 @@ export function GuestOnboarding({ worldId, onSave }: {
   const guestAction = (action: string) => trackLandingAuth('landing_guest_action', {
     guest_action: action, guest_world: worldId, guest_hero: hero,
   })
-  const signUp = () => setSignupError(!onSave({ text, reply, hero, dialogue: { starId: other.id, first: speaker.first, final: replySubmitted ? speaker.second : undefined } }))
+  const signUp = () => setSignupError(!onSave({ text, reply, hero, dialogue: { starId: other.id, first: speaker.first, final: replySubmitted ? speaker.second : undefined, otherReaction } }))
 
   function go(id: string, params?: Record<string, unknown>) {
     if (!Object.hasOwn(screens, id)) return
@@ -403,7 +411,7 @@ export function GuestOnboarding({ worldId, onSave }: {
 
   const View = screens[screen]
   return <NavContext.Provider value={nav}><AvatarWorld.Provider value={worldId}><GuestSessionContext.Provider value={{
-    world, player, goal, post, result, published: !!published, speaker: other.name,
+    world, player, goal, post, result, published: !!published, speaker: reactingStar ? `${other.name} и ${reactingStar.name}` : other.name,
     postIdea: fixture.firstPostIdea, text: draft.text,
     editPost: value => setDraft(current => ({ ...current, text: value })), reply, replySubmitted: !!replySubmitted, replyDone: !!replyDone,
     editReply: value => setDraft(current => ({ ...current, reply: value })),
@@ -421,7 +429,7 @@ export function GuestOnboarding({ worldId, onSave }: {
       <div key={screen} className="game-page"><View /></div>
       {!replyDone && (screen === '02-2_live' || (screen === '02-6_thread' && replySubmitted)) && <GuestHint screen={screen} inline={false} />}
       {replyDone && <GuestFinish worldId={worldId} selected={selected} avatarStyle={world.avatarStyle} collected={!!collected} onClaim={() => guestAction('claim_demo_reward')}
-        onCollect={() => setDraft(current => ({ ...current, collected: true }))} onSave={() => onSave({ text, reply, hero, dialogue: { starId: other.id, first: speaker.first, final: speaker.second } })} />}
+        onCollect={() => setDraft(current => ({ ...current, collected: true }))} onSave={() => onSave({ text, reply, hero, dialogue: { starId: other.id, first: speaker.first, final: speaker.second, otherReaction } })} />}
       {!storageAvailable && <p className="small muted pad" role="status">Хранилище недоступно. Черновик останется в этой вкладке до обновления страницы.</p>}
     </main>
   </GuestSessionContext.Provider></AvatarWorld.Provider></NavContext.Provider>

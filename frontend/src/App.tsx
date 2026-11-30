@@ -219,7 +219,10 @@ export function App() {
     const saved = readGuestHandoff()
     const sameStory = saved?.id && saved.worldId === guestWorld && saved.hero === draft.hero && saved.text === draft.text
       && saved.dialogue?.starId === draft.dialogue.starId && saved.dialogue.final === draft.dialogue.final
-    if (!saveGuestHandoff(sameStory ? { ...saved, reply: saved.playerId ? saved.reply : draft.reply } : { ...draft, id: crypto.randomUUID(), worldId: guestWorld })) return false
+    const handoff = sameStory
+      ? saved.playerId ? saved : { ...saved, reply: draft.reply, dialogue: draft.dialogue }
+      : { ...draft, id: crypto.randomUUID(), worldId: guestWorld }
+    if (!saveGuestHandoff(handoff)) return false
     setRegistrationConsent(false)
     beginLandingAuth(guestWorld)
     trackLandingAuth('landing_guest_save_click')

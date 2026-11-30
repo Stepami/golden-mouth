@@ -249,7 +249,7 @@ export function Live() {
           <span className={`booster-result-mark${usedBooster === 'flopGuard' ? ' booster-result-mark--guard' : ''}`} aria-hidden="true">{usedBooster === 'viralCard' ? '↗' : '✦'}</span>
           <div><b>{boosterTitles[usedBooster]}</b><p className="small muted">Собираем итог…</p></div>
         </div>}
-        {typing && <div className="muted small row" style={{ gap: 8 }}>{typing} печатает...</div>}
+        {typing && <div className="muted small row" style={{ gap: 8 }}>{typing} {guest && guest.post.comments.length > 1 ? 'печатают…' : 'печатает…'}</div>}
       </div>
       {!usedBooster && <div className="small muted" style={{ position: 'fixed', bottom: 96, left: 0, right: 0, textAlign: 'center' }} aria-live="polite">{phase === 'generating' ? 'готовим пост' : 'Собираем итог…'}</div>}
     </div>
@@ -380,6 +380,7 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
   const customWorld = world && !optionalWorldTemplate(world) ? world : undefined
   const stars = guest?.world.stars ?? contentOf(player.world).stars
   const comment = post.comments.find(item => item.star && !item.hidden && (!customWorld || stars.some(star => `Star_${star.id}` === item.authorId)))
+  const guestReactions = guest?.post.comments.filter(item => item.star && !item.parentCommentId) ?? []
   const fallback = r.bestComment
   const actor = stars.find(item => `Star_${item.id}` === comment?.authorId)
     ?? stars.find(item => item.avatarSeed === (comment?.avatar ?? fallback?.avatar))
@@ -451,9 +452,9 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
       <ChannelHead />
       <div className="pad" style={{ opacity: .45 }}><div className="card"><div className="small muted">только что</div>{post.text}{!guest && <QuotedPost repostId={post.repostId} />}<div style={{ marginTop: 8 }}><span className="small muted">♡ {fmt(post.likes)}</span><span className="small muted" style={{ float: 'right' }}>👁 {fmt(r.views)}</span></div></div></div>
       <div className="sheet-bg post-result-backdrop" style={{ background: 'rgba(8,8,12,.55)' }}>
-        <div ref={dialog} role="dialog" aria-modal={offerShopOpen ? undefined : true} aria-hidden={offerShopOpen || undefined} inert={offerShopOpen} aria-label={guest ? "Результат демо" : "Пост опубликован"} className={`sheet post-result${viral ? ' post-result--viral' : ''}${boosted || offer ? ' post-result--boosted' : ''}`}>
+        <div ref={dialog} role="dialog" aria-modal={offerShopOpen ? undefined : true} aria-hidden={offerShopOpen || undefined} inert={offerShopOpen} aria-label={guest ? "Результат демо" : "Пост опубликован"} className={`sheet post-result${viral ? ' post-result--viral' : ''}${boosted || offer ? ' post-result--boosted' : ''}${guestReactions.length > 1 ? ' guest-result--multiple' : ''}`}>
           <button ref={closeButton} className="result-close" aria-label="Закрыть итог и вернуться в канал" onClick={() => nav.replace('03-5_stage')} />
-          <div className="post-result-title"><span className="post-result-check" aria-hidden="true">✓</span><span>{guest ? 'Пост залетел в демо' : 'Пост опубликован'}</span></div>
+          <div className="post-result-title"><span className="post-result-check" aria-hidden="true">✓</span><span>{guest ? `Пост залетел в демо · ${player.name}` : 'Пост опубликован'}</span></div>
           <div className="post-result-content">
             {boosted && <div className="post-result-highlight"><ResultDelta key={post.id} delta={r.delta} /></div>}
             <div className="post-result-overview">
@@ -471,11 +472,16 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
             <div className="post-result-followup">
               {realPost && dailyBaseline && <DailyTaskResult key={post.id} baseline={dailyBaseline}
                 afterPost={dailyAfterPost} afterStar={dailyAfterStar} postId={post.id} onPulse={pulse} />}
-              <section className="post-result-reaction" aria-label="Ответ персонажа">
+              {guestReactions.length > 1 ? <section className="post-result-reaction guest-result-reactions" aria-label="Ответы персонажей">
+                {guestReactions.map(reaction => <div className="guest-result-reply" key={reaction.id}>
+                  <Avatar seed={reaction.avatar} label={reaction.author} size={26} avatarStyle={guest?.world.avatarStyle} mode="default" />
+                  <div><strong>{reaction.author}</strong><p>{reaction.text}</p></div>
+                </div>)}
+              </section> : <section className="post-result-reaction" aria-label="Ответ персонажа">
                 <div className="row"><Avatar seed={comment?.avatar ?? actor?.avatarSeed ?? fallback?.avatar} label={speaker ?? 'Персонаж'} size={boosted ? 32 : 40} avatarStyle={guest?.world.avatarStyle} mode="default" /><div><strong>{speaker ?? 'Персонаж'}</strong>{handle && <span className="small muted result-hero-handle">{handle}</span>}<div className="small muted">{guest?.world.title ?? world?.title} · AI-персонаж</div></div></div>
                 {commentText ? <p>{commentText}</p> : <p className="muted" role="status">{commentFailed || !commentPromise ? 'Ответ персонажа пока не загрузился.' : 'Персонаж готовит ответ…'}</p>}
                 {continuation && <p className="small muted world-reply-hint"><b>Как продолжить</b> {continuation}</p>}
-              </section>
+              </section>}
               <div className="post-result-tools">
                 {!guest && (r.whys.length > 0 || awards.length > 0) && <details className="result-details"><summary>Разбор поста</summary>
                   <div>{r.whys.map((why, i) => <span key={`${why.label}:${i}`} className="chip">{({ star: '⭐', brave: '🔥', humor: '😂', topic: '🎯', reach: '👁' } as Record<string, string>)[why.icon] ?? why.icon} {why.label} {(!/^[+−-]/.test(why.value) || explainsDelta) && <b className={/^[+×]/.test(why.value) ? 'up' : 'down'}>{why.value}</b>}</span>)}</div>

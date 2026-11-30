@@ -115,6 +115,12 @@ async function transferGuestStory(birthYear?: number): Promise<Imported> {
   const starCommentId = state.initialCommentId ?? await api.savePresetReply(postId, null, requestId('first'), dialogue.first, dialogue.starId)
   if (!state.initialCommentId) checkpoint({ initialCommentId: starCommentId })
   const commentIds = [starCommentId]
+  if (dialogue.otherReaction) {
+    const { starId, text } = dialogue.otherReaction
+    const reactionId = state.otherReactionId ?? await api.savePresetReply(postId, null, requestId('other'), text, starId)
+    if (!state.otherReactionId) checkpoint({ otherReactionId: reactionId })
+    commentIds.push(reactionId)
+  }
   const final = state.reply.trim() ? dialogue.final : undefined
   if (final) {
     const replyId = state.playerCommentId ?? await api.savePresetReply(postId, starCommentId, requestId('reply'), state.reply)
