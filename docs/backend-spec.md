@@ -200,6 +200,8 @@ Token JSON содержит `token_type=Bearer`, `access_token`, `expires_in`, `
 |---|---|---|
 | `GET /me` | Полностью зарегистрированный `Player` с обезличенным `id`, сохранённым остатком `energy` и актуальным `dailyChallenge`. Запрос обновляет `LastSeenAt` серверным временем UTC. Ответ не включает стрик, инвайты и отдельный флаг онбординга. | все |
 | `GET /me/streak` | Активный стрик игрока: `id`, `startedAt`, `count`, `isActive`; если активного нет, возвращается ещё не сохранённый стрик с `count = 0` | все |
+| `GET /me/favorite-survey` | `{ status: "pending" }`, `{ status: "skipped" }` или `{ status: "answered", choice }` для текущего аккаунта | Опрос #414 |
+| `PUT /me/favorite-survey` | Принимает `{ status: "skipped" }` или `{ status: "answered", choice, text? }`. Варианты `roleplay`, `characters`, `channel`, `own`. Только для `own` нужен текст длиной 1–500 символов после обрезки пробелов. Возвращает сохранённый итог, включая при повторном запросе. | Опрос #414 |
 | `POST /auth/onboarding` | `200 OK` без тела; `Authorization: Basic <base64(UTF-8 ExternalUserId)>`, без игрового JWT; optional `referralCode` (`ref_` + 32 hex символа непрозрачного PlayerId); однократное создание сохраняет атрибуцию отдельным документом `invites` (пара InviterId/InviteeId, CreatedAtUtc, независимые флаги и время использования бонусов), для существующего игрока возвращает 409 без изменений; неизвестный/свой код игнорируется, переход не даёт наград. Аватар игрока детерминированно строится frontend из `handle`, отдельного поля `avatar` в запросе и ответе нет; затем frontend отдельно создаёт мир через `POST /worlds` с выбранными voice/drama | 01-5 |
 | `POST /posts?worldId=…` `{ text, ownWords, repostId }` | `{ post, result, predictedAuthorId }`; полный сохранённый ML-результат, без комментария, replay и moderation. `result.virality` принимает `none`, `viral`, `flop`, `viralCard` или `flopGuard` | 02-2, 02-3, 02-2b |
 | `POST /posts/:id/replies?worldId=…` `{ authorId, requestId, commentId: string | null, text }` | `{ commentId, authorId, post, energyLeft, subscribers }`; один сохранённый комментарий, повтор без списания | 02-6 |
@@ -259,6 +261,8 @@ Production-настройки LLM (`Llm__BaseUrl`, `Llm__ApiKey`, `Llm__Model`),
 Проверки и границы: [повторный аудит](audits/persona-prompts-after-98-99.md).
 
 ### Настройки и Реки+ (#104)
+
+Сервер сохраняет первый итог опроса на аккаунт. Текст своего ответа хранится для исследования и удаляется вместе с аккаунтом. API опроса возвращает только статус и выбранный вариант, продуктовые события не содержат текст ответа. Момент показа определяет клиент.
 
 PATCH /me/settings принимает optional address (she/he/nick); POST /bonus/plus-interest принимает optional {interest: bool}, без тела interest=true для совместимости. Переход `plus: false → true` сразу добавляет разницу запасов Plus и Free в `Energy`; повторное `plus: true` не начисляет снова. Одноразовый бонус `/bonus/plus-interest` увеличивает `Energy`, без изменения расхода. PlusNotifyRequested отделён от однократного бонуса PlusInterestClaimed; запрос bonus-only не включает уведомление. Обе записи используют CAS по версии профиля с ограниченным повтором. Оплата этим API не реализуется. Поля notifications/quiet сохраняются для совместимости и не управляют доставкой уведомлений. Проверки: [settings audit](audits/settings-2026-10-08.md).
 

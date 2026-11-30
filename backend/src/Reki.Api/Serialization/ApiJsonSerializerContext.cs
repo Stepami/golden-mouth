@@ -73,6 +73,8 @@ namespace Reki.Api.Serialization;
 [JsonSerializable(typeof(PlayerResponse))]
 [JsonSerializable(typeof(BoosterStockResponse))]
 [JsonSerializable(typeof(PlayerStreakResponse))]
+[JsonSerializable(typeof(FavoriteSurveyResponse))]
+[JsonSerializable(typeof(SaveFavoriteSurveyRequest))]
 [JsonSerializable(typeof(ReferralResponse))]
 [JsonSerializable(typeof(OnboardingRequest))]
 [JsonSerializable(typeof(MergePlayersRequest))]
@@ -122,6 +124,9 @@ namespace Reki.Api.Serialization;
         typeof(CamelCaseEnumConverter<ReplyGenerationStatus>),
         typeof(CamelCaseEnumConverter<ClientLogLevel>),
         typeof(CamelCaseEnumConverter<DailyTaskType>),
+        typeof(CamelCaseEnumConverter<FavoriteSurveyDecisionStatus>),
+        typeof(CamelCaseEnumConverter<FavoriteSurveyStatus>),
+        typeof(CamelCaseEnumConverter<FavoriteSurveyChoice>),
         typeof(KebabCaseEnumConverter<LaunchSurface>),
     ],
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]

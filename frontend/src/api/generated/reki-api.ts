@@ -654,6 +654,84 @@ export class PlayerClient {
     /**
      * @return OK
      */
+    getFavoriteSurvey(signal?: AbortSignal): Promise<SwaggerResponse<FavoriteSurveyResponse>> {
+        let url_ = this.baseUrl + "/me/favorite-survey";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetFavoriteSurvey(_response);
+        });
+    }
+
+    protected processGetFavoriteSurvey(response: Response): Promise<SwaggerResponse<FavoriteSurveyResponse>> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as FavoriteSurveyResponse;
+            return new SwaggerResponse(status, _headers, result200);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<SwaggerResponse<FavoriteSurveyResponse>>(new SwaggerResponse(status, _headers, null as any));
+    }
+
+    /**
+     * @return OK
+     */
+    saveFavoriteSurvey(body: SaveFavoriteSurveyRequest, signal?: AbortSignal): Promise<SwaggerResponse<FavoriteSurveyResponse>> {
+        let url_ = this.baseUrl + "/me/favorite-survey";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processSaveFavoriteSurvey(_response);
+        });
+    }
+
+    protected processSaveFavoriteSurvey(response: Response): Promise<SwaggerResponse<FavoriteSurveyResponse>> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as FavoriteSurveyResponse;
+            return new SwaggerResponse(status, _headers, result200);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<SwaggerResponse<FavoriteSurveyResponse>>(new SwaggerResponse(status, _headers, null as any));
+    }
+
+    /**
+     * @return OK
+     */
     updateSettings(body: UpdateSettingsRequest, signal?: AbortSignal): Promise<SwaggerResponse<void>> {
         let url_ = this.baseUrl + "/me/settings";
         url_ = url_.replace(/[?&]$/, "");
@@ -2099,6 +2177,17 @@ export interface EnergyWalletResponse {
     [key: string]: any;
 }
 
+export type FavoriteSurveyDecisionStatus = "answered" | "skipped";
+
+export interface FavoriteSurveyResponse {
+    status: FavoriteSurveyStatus;
+    choice?: FavoriteSurveyResponseChoice | null;
+
+    [key: string]: any;
+}
+
+export type FavoriteSurveyStatus = "pending" | "answered" | "skipped";
+
 export type FeedItemKind = "news" | "post";
 
 export interface FeedItemResponse {
@@ -2321,6 +2410,14 @@ export interface RibbonResponse {
     [key: string]: any;
 }
 
+export interface SaveFavoriteSurveyRequest {
+    status: FavoriteSurveyDecisionStatus;
+    choice?: SaveFavoriteSurveyRequestChoice | null;
+    text?: string | null;
+
+    [key: string]: any;
+}
+
 export interface SendDirectMessageResponse {
     reply: string | null;
     repliesLeft: number;
@@ -2458,9 +2555,13 @@ export interface WorldStarResponse {
     [key: string]: any;
 }
 
+export type FavoriteSurveyResponseChoice = "roleplay" | "characters" | "channel" | "own";
+
 export type OnboardingRequestAddress = "she" | "he" | "nick";
 
 export type PlayerResponseAddress = "she" | "he" | "nick";
+
+export type SaveFavoriteSurveyRequestChoice = "roleplay" | "characters" | "channel" | "own";
 
 export type Address = "she" | "he" | "nick";
 

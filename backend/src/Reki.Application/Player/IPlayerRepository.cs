@@ -8,6 +8,13 @@ public interface IPlayerRepository
 
     ValueTask<PlayerProfile?> GetPlayerAsync(PlayerId playerId, CancellationToken cancellationToken);
 
+    ValueTask<FavoriteSurveyDecision?> GetFavoriteSurveyAsync(PlayerId playerId, CancellationToken cancellationToken);
+
+    ValueTask<FavoriteSurveyDecision?> SaveFavoriteSurveyAsync(
+        PlayerId playerId,
+        FavoriteSurveyDecision decision,
+        CancellationToken cancellationToken);
+
     ValueTask CreatePlayerAsync(
         PlayerProfile player,
         CancellationToken cancellationToken);
