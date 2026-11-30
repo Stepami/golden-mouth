@@ -41,8 +41,8 @@ function comparisonPlace(publication: string, delta: number) {
 const pulsedPublications = new Set<string>()
 let cheerOffset = 0
 
-export function ResultCrowd({ delta, publication, world, avatarStyle, onPulse }: {
-  delta: number; publication: string; world: WorldId; avatarStyle?: string; onPulse?: (phase: CrowdCue) => void
+export function ResultCrowd({ delta, publication, world, avatarStyle, onPulse, representsViews = false }: {
+  delta: number; publication: string; world: WorldId; avatarStyle?: string; onPulse?: (phase: CrowdCue) => void; representsViews?: boolean
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [unavailable, setUnavailable] = useState(false)
@@ -103,6 +103,6 @@ export function ResultCrowd({ delta, publication, world, avatarStyle, onPulse }:
   if (!delta || (!showCanvas && !place)) return null
   return <div className={`post-result-crowd${showCanvas ? '' : ' post-result-crowd--fact-only'}`}>
     {showCanvas && <canvas ref={canvas} aria-hidden="true" />}
-    {place && <p className="post-result-fact">Это как <b>{percent < 10 ? fractionLabel.format(percent) : Math.round(percent)}% населения {place.name}</b>.</p>}
+    {place && <p className="post-result-fact">{representsViews ? 'По числу просмотров это как ' : 'Это как '}<b>{percent < 10 ? fractionLabel.format(percent) : Math.round(percent)}% населения {place.name}</b>.</p>}
   </div>
 }

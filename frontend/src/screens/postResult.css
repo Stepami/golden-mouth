@@ -138,6 +138,8 @@
     padding-top: 12px;
   }
 
+  .post-result .post-result-actions--guest { grid-template-columns: minmax(0, 1fr); }
+
   .post-result-actions > .game-onboarding-progress {
     grid-column: 1 / -1;
   }

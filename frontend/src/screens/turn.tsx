@@ -131,9 +131,18 @@ export function Compose() {
         {!guest && <DailyTasks editor repost={!!repostId} />}
         {!repostId && (guest ? <StoryGoalContent goal={guest.goal} firstStep /> : <StoryGoal world={p.world} firstStep />)}
       </WorldContext>
-      <div className="pad">
+      <div className={guest?.postPrompt ? 'pad guest-story-compose' : 'pad'}>
         {repostId && <QuotedPost repostId={repostId} />}
-        <TextField inputRef={postInput} label="Твой пост" value={text} mentions={mentions} onSubmit={publish} visibleLength={visibleLength} onInteract={() => { canPrefill.current = false; setVisibleLength(undefined) }} fromIdea={!draft.ownWords} onChange={edit} maxLength={500} rows={6} placeholder="Расскажи, что произошло…" />{!repostId && <div className="compose-ideas"><div className="small muted">О чём написать</div>{ideas.slice(0, 3).map(idea => <button className="opt" key={idea} onClick={() => selectIdea(idea)}>{idea}</button>)}{text.length > 0 && <p className="small muted">Идею можно дописать своими словами.</p>}</div>}
+        {guest?.postPrompt && <figure className="guest-compose-prompt">
+          <Avatar seed={guest.postPrompt.avatar} label="" size={36} avatarStyle={guest.world.avatarStyle} mode="default" />
+          <div>
+            <figcaption>{guest.postPrompt.name}</figcaption>
+            <blockquote>«{guest.postPrompt.text}»</blockquote>
+          </div>
+        </figure>}
+        <TextField inputRef={postInput} label={guest?.postPrompt ? "Твой пост за Гарри" : "Твой пост"} value={text} mentions={mentions} onSubmit={publish} visibleLength={visibleLength} onInteract={() => { canPrefill.current = false; setVisibleLength(undefined) }} fromIdea={!draft.ownWords} onChange={edit} maxLength={500} rows={guest?.postPrompt ? 4 : 6} placeholder="Расскажи, что произошло…" />
+        {guest?.postPrompt ? text !== guest.postIdea && <button className="text-button guest-compose-restore" type="button" onClick={() => selectIdea(guest.postIdea)}>Вставить готовый ответ</button>
+          : !repostId && <div className="compose-ideas"><div className="small muted">О чём написать</div>{ideas.slice(0, 3).map(idea => <button className="opt" key={idea} onClick={() => selectIdea(idea)}>{idea}</button>)}{text.length > 0 && <p className="small muted">Идею можно дописать своими словами.</p>}</div>}
         {checkingFirstPost && <p className="small muted" role="status">Проверяем историю публикаций…</p>}
         {!durable && <p className="small muted" role="status">Черновик доступен в этой сессии. Хранилище устройства недоступно.</p>}
       </div>
@@ -163,7 +172,7 @@ export function Live() {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       const reaction = setTimeout(() => {
         setViews(guest.post.views); setPhase('reacting'); setTyping(guest.speaker)
-        if (!reduced && guest.post.likes > 0) setFloats([{ id: 0, emoji: '♡', x: 45 }])
+        if (!reduced && guest.post.likes > 0) setFloats([12, 31, 48, 69, 86].map((x, id) => ({ id, emoji: '♡', x })))
       }, reduced ? 0 : 230)
       const finish = setTimeout(() => nav.replace('02-3_result'), reduced ? 0 : 1530)
       return () => { clearTimeout(reaction); clearTimeout(finish) }
@@ -249,7 +258,7 @@ export function Live() {
           <span className={`booster-result-mark${usedBooster === 'flopGuard' ? ' booster-result-mark--guard' : ''}`} aria-hidden="true">{usedBooster === 'viralCard' ? '↗' : '✦'}</span>
           <div><b>{boosterTitles[usedBooster]}</b><p className="small muted">Собираем итог…</p></div>
         </div>}
-        {typing && <div className="muted small row" style={{ gap: 8 }}>{typing} печатает...</div>}
+        {typing && <div className="muted small row" style={{ gap: 8 }}>{typing} {guest && guest.post.comments.length > 1 ? 'печатают…' : 'печатает…'}</div>}
       </div>
       {!usedBooster && <div className="small muted" style={{ position: 'fixed', bottom: 96, left: 0, right: 0, textAlign: 'center' }} aria-live="polite">{phase === 'generating' ? 'готовим пост' : 'Собираем итог…'}</div>}
     </div>
@@ -290,8 +299,7 @@ function firstBoosterOfferView(postId: string) {
   return true
 }
 
-function ResultDelta({ delta }: { delta: number }) {
-  const total = Math.abs(delta)
+function useResultCount(total: number, duration: number) {
   const [shown, setShown] = useState(() =>
     document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('shot') ? total : 0)
   useEffect(() => {
@@ -305,7 +313,7 @@ function ResultDelta({ delta }: { delta: number }) {
     const finish = () => { cancelAnimationFrame(frame); setShown(total) }
     const pause = () => { if (document.hidden || motion.matches) finish() }
     const tick = (now: number) => {
-      const progress = Math.min(1, Math.max(0, (now - start) / 720))
+      const progress = Math.min(1, Math.max(0, (now - start) / duration))
       setShown(Math.min(total - Number(progress < 1), Math.round(total * (1 - (1 - progress) ** 3))))
       if (progress < 1) frame = requestAnimationFrame(tick)
     }
@@ -318,7 +326,21 @@ function ResultDelta({ delta }: { delta: number }) {
       document.removeEventListener('visibilitychange', pause)
       motion.removeEventListener('change', pause)
     }
-  }, [total])
+  }, [total, duration])
+  return shown
+}
+
+function GuestResultCount({ total }: { total: number }) {
+  const shown = useResultCount(total, 1250)
+  return <span className="guest-result-count">
+    <span>{resultNumber.format(total)}</span>
+    <span aria-hidden="true">{resultNumber.format(shown)}</span>
+  </span>
+}
+
+function ResultDelta({ delta }: { delta: number }) {
+  const total = Math.abs(delta)
+  const shown = useResultCount(total, 720)
   if (!delta) return <div className="post-result-delta"><span>Подписчиков столько же</span></div>
   const sign = delta > 0 ? '+' : '−'
   const unit = plural(total, 'подписчик', 'подписчика', 'подписчиков')
@@ -380,6 +402,7 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
   const customWorld = world && !optionalWorldTemplate(world) ? world : undefined
   const stars = guest?.world.stars ?? contentOf(player.world).stars
   const comment = post.comments.find(item => item.star && !item.hidden && (!customWorld || stars.some(star => `Star_${star.id}` === item.authorId)))
+  const guestReactions = guest?.post.comments.filter(item => item.star && !item.parentCommentId) ?? []
   const fallback = r.bestComment
   const actor = stars.find(item => `Star_${item.id}` === comment?.authorId)
     ?? stars.find(item => item.avatarSeed === (comment?.avatar ?? fallback?.avatar))
@@ -444,45 +467,52 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
     if (offer && firstBoosterOfferView(post.id)) tap('booster_offer_view', { kind: offer.kind })
   }, [offer, post.id])
   const awards = boosted ? r.ribbons.filter(award => award.title !== 'залёт') : r.ribbons
-  const crowd = r.delta !== 0 && <ResultCrowd key={post.id} delta={r.delta} publication={guest ? `guest:${player.world}:${player.handle}` : post.id}
+  const crowd = (guest ? r.views : r.delta) !== 0 && <ResultCrowd key={post.id} delta={guest ? r.views : r.delta} representsViews={!!guest} publication={guest ? `guest:${player.world}:${player.handle}` : post.id}
     world={player.world} avatarStyle={guest?.world.avatarStyle ?? store?.player?.avatarStyle} onPulse={guest || realPost ? pulse : undefined} />
   return (
     <div className="screen no-tab">
       <ChannelHead />
       <div className="pad" style={{ opacity: .45 }}><div className="card"><div className="small muted">только что</div>{post.text}{!guest && <QuotedPost repostId={post.repostId} />}<div style={{ marginTop: 8 }}><span className="small muted">♡ {fmt(post.likes)}</span><span className="small muted" style={{ float: 'right' }}>👁 {fmt(r.views)}</span></div></div></div>
       <div className="sheet-bg post-result-backdrop" style={{ background: 'rgba(8,8,12,.55)' }}>
-        <div ref={dialog} role="dialog" aria-modal={offerShopOpen ? undefined : true} aria-hidden={offerShopOpen || undefined} inert={offerShopOpen} aria-label="Пост опубликован" className={`sheet post-result${viral ? ' post-result--viral' : ''}${boosted || offer ? ' post-result--boosted' : ''}`}>
+        <div ref={dialog} role="dialog" aria-modal={offerShopOpen ? undefined : true} aria-hidden={offerShopOpen || undefined} inert={offerShopOpen} aria-label={guest ? "Результат демо" : "Пост опубликован"} className={`sheet post-result${viral ? ' post-result--viral' : ''}${boosted || offer ? ' post-result--boosted' : ''}${guestReactions.length > 1 ? ' guest-result--multiple' : ''}`}>
           <button ref={closeButton} className="result-close" aria-label="Закрыть итог и вернуться в канал" onClick={() => nav.replace('03-5_stage')} />
-          <div className="post-result-title"><span className="post-result-check" aria-hidden="true">✓</span><span>Пост опубликован</span></div>
+          <div className="post-result-title"><span className="post-result-check" aria-hidden="true">✓</span><span>{guest ? `Пост залетел в демо · ${player.name}` : 'Пост опубликован'}</span></div>
           <div className="post-result-content">
             {boosted && <div className="post-result-highlight"><ResultDelta key={post.id} delta={r.delta} /></div>}
             <div className="post-result-overview">
-              {!boosted && <ResultDelta key={post.id} delta={r.delta} />}
+              {guest ? <div className="post-result-delta up"><b><GuestResultCount total={r.views} /></b> <span>просмотров</span></div>
+                : !boosted && <ResultDelta key={post.id} delta={r.delta} />}
               {boosted && <ResultBooster result={r} stock={boosterStock} />}
               {offer && store.player && <ResultBoosterOffer offer={offer} result={r} player={store.player} onOpenChange={setOfferShopOpen} onPurchased={() => setOfferPurchased(true)} />}
               <dl className="post-result-stats small muted">
-                {!offer && <div><dt>Просмотры</dt><dd>{resultNumber.format(r.views)}</dd></div>}
-                {!boosted && <div><dt>Лайки</dt><dd>{resultNumber.format(post.likes)}</dd></div>}
+                {guest ? <div><dt>Подписчики</dt><dd>{resultNumber.format(player.subs)}</dd></div>
+                  : !offer && <div><dt>Просмотры</dt><dd>{resultNumber.format(r.views)}</dd></div>}
+                {!boosted && <div><dt>Лайки</dt><dd>{guest ? <GuestResultCount total={post.likes} /> : resultNumber.format(post.likes)}</dd></div>}
               </dl>
             </div>
             {crowd}
             <div className="post-result-followup">
               {realPost && dailyBaseline && <DailyTaskResult key={post.id} baseline={dailyBaseline}
                 afterPost={dailyAfterPost} afterStar={dailyAfterStar} postId={post.id} onPulse={pulse} />}
-              <section className="post-result-reaction" aria-label="Ответ персонажа">
+              {guestReactions.length > 1 ? <section className="post-result-reaction guest-result-reactions" aria-label="Ответы персонажей">
+                {guestReactions.map(reaction => <div className="guest-result-reply" key={reaction.id}>
+                  <Avatar seed={reaction.avatar} label={reaction.author} size={26} avatarStyle={guest?.world.avatarStyle} mode="default" />
+                  <div><strong>{reaction.author}</strong><p>{reaction.text}</p></div>
+                </div>)}
+              </section> : <section className="post-result-reaction" aria-label="Ответ персонажа">
                 <div className="row"><Avatar seed={comment?.avatar ?? actor?.avatarSeed ?? fallback?.avatar} label={speaker ?? 'Персонаж'} size={boosted ? 32 : 40} avatarStyle={guest?.world.avatarStyle} mode="default" /><div><strong>{speaker ?? 'Персонаж'}</strong>{handle && <span className="small muted result-hero-handle">{handle}</span>}<div className="small muted">{guest?.world.title ?? world?.title} · AI-персонаж</div></div></div>
                 {commentText ? <p>{commentText}</p> : <p className="muted" role="status">{commentFailed || !commentPromise ? 'Ответ персонажа пока не загрузился.' : 'Персонаж готовит ответ…'}</p>}
                 {continuation && <p className="small muted world-reply-hint"><b>Как продолжить</b> {continuation}</p>}
-              </section>
+              </section>}
               <div className="post-result-tools">
-                {(r.whys.length > 0 || awards.length > 0) && <details className="result-details"><summary>Разбор поста</summary>
+                {!guest && (r.whys.length > 0 || awards.length > 0) && <details className="result-details"><summary>Разбор поста</summary>
                   <div>{r.whys.map((why, i) => <span key={`${why.label}:${i}`} className="chip">{({ star: '⭐', brave: '🔥', humor: '😂', topic: '🎯', reach: '👁' } as Record<string, string>)[why.icon] ?? why.icon} {why.label} {(!/^[+−-]/.test(why.value) || explainsDelta) && <b className={/^[+×]/.test(why.value) ? 'up' : 'down'}>{why.value}</b>}</span>)}</div>
                   <div className="result-awards">{awards.map(award => <Ribbon key={award.title} icon={award.icon} title={award.title} sub={award.sub} />)}</div>
                 </details>}
               </div>
             </div>
           </div>
-          <div className="post-result-actions">
+          <div className={guest ? "post-result-actions post-result-actions--guest" : "post-result-actions"}>
             {guest?.hint}
             <span data-game-onboarding-post={comment ? post.id : undefined}><Button onClick={openConversation} disabled={waitingForReply}>
               {guest ? guestSignupLabel : waitingForReply ? 'Ждём ответ героя…' : commentText ? (!boosted && !offer && speaker ? `Ответить · ${speaker}` : 'Ответить') : 'Комментировать'}

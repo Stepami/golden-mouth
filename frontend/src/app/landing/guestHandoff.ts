@@ -1,4 +1,4 @@
-export type GuestDialogue = { starId: string; first: string; final?: string }
+export type GuestDialogue = { starId: string; first: string; final?: string; otherReaction?: { starId: string; text: string } }
 export type GuestHandoff = {
   id?: string
   worldId: string
@@ -12,6 +12,7 @@ export type GuestHandoff = {
   postPending?: boolean
   postId?: string
   initialCommentId?: string
+  otherReactionId?: string
   playerCommentId?: string
   finalCommentId?: string
   claim?: 'pending' | 'confirmed' | 'declined'
