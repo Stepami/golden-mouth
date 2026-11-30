@@ -163,7 +163,7 @@ export function Live() {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       const reaction = setTimeout(() => {
         setViews(guest.post.views); setPhase('reacting'); setTyping(guest.speaker)
-        if (!reduced && guest.post.likes > 0) setFloats([{ id: 0, emoji: '♡', x: 45 }])
+        if (!reduced && guest.post.likes > 0) setFloats([12, 31, 48, 69, 86].map((x, id) => ({ id, emoji: '♡', x })))
       }, reduced ? 0 : 230)
       const finish = setTimeout(() => nav.replace('02-3_result'), reduced ? 0 : 1530)
       return () => { clearTimeout(reaction); clearTimeout(finish) }
@@ -451,17 +451,19 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
       <ChannelHead />
       <div className="pad" style={{ opacity: .45 }}><div className="card"><div className="small muted">только что</div>{post.text}{!guest && <QuotedPost repostId={post.repostId} />}<div style={{ marginTop: 8 }}><span className="small muted">♡ {fmt(post.likes)}</span><span className="small muted" style={{ float: 'right' }}>👁 {fmt(r.views)}</span></div></div></div>
       <div className="sheet-bg post-result-backdrop" style={{ background: 'rgba(8,8,12,.55)' }}>
-        <div ref={dialog} role="dialog" aria-modal={offerShopOpen ? undefined : true} aria-hidden={offerShopOpen || undefined} inert={offerShopOpen} aria-label="Пост опубликован" className={`sheet post-result${viral ? ' post-result--viral' : ''}${boosted || offer ? ' post-result--boosted' : ''}`}>
+        <div ref={dialog} role="dialog" aria-modal={offerShopOpen ? undefined : true} aria-hidden={offerShopOpen || undefined} inert={offerShopOpen} aria-label={guest ? "Результат демо" : "Пост опубликован"} className={`sheet post-result${viral ? ' post-result--viral' : ''}${boosted || offer ? ' post-result--boosted' : ''}`}>
           <button ref={closeButton} className="result-close" aria-label="Закрыть итог и вернуться в канал" onClick={() => nav.replace('03-5_stage')} />
-          <div className="post-result-title"><span className="post-result-check" aria-hidden="true">✓</span><span>Пост опубликован</span></div>
+          <div className="post-result-title"><span className="post-result-check" aria-hidden="true">✓</span><span>{guest ? 'Пост залетел в демо' : 'Пост опубликован'}</span></div>
           <div className="post-result-content">
             {boosted && <div className="post-result-highlight"><ResultDelta key={post.id} delta={r.delta} /></div>}
             <div className="post-result-overview">
-              {!boosted && <ResultDelta key={post.id} delta={r.delta} />}
+              {guest ? <div className="post-result-delta up"><b>{resultNumber.format(r.views)}</b> <span>просмотров</span></div>
+                : !boosted && <ResultDelta key={post.id} delta={r.delta} />}
               {boosted && <ResultBooster result={r} stock={boosterStock} />}
               {offer && store.player && <ResultBoosterOffer offer={offer} result={r} player={store.player} onOpenChange={setOfferShopOpen} onPurchased={() => setOfferPurchased(true)} />}
               <dl className="post-result-stats small muted">
-                {!offer && <div><dt>Просмотры</dt><dd>{resultNumber.format(r.views)}</dd></div>}
+                {guest ? <div><dt>Подписчики</dt><dd>+{resultNumber.format(r.delta)}</dd></div>
+                  : !offer && <div><dt>Просмотры</dt><dd>{resultNumber.format(r.views)}</dd></div>}
                 {!boosted && <div><dt>Лайки</dt><dd>{resultNumber.format(post.likes)}</dd></div>}
               </dl>
             </div>

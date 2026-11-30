@@ -85,16 +85,16 @@ const worlds: Record<string, GuestWorld> = {
       { id: 'draco', name: 'Драко Малфой', seed: 'dracom', role: 'За коммерческий проект замка' },
     ],
     speakers: [
+      { id: 'draco', first: 'Поттер, звучит красиво. А кто заплатит за ремонт крыши? Назови сумму и где её взять. Я передам твой план совету.', second: 'Договорились. К пятнице у совета будут два плана. Посмотрим, за какой проголосуют.' },
       { id: 'georgina', first: 'Гарри, ты великий волшебник...', second: 'А что я? Это всё ум и книги...' },
-      { id: 'draco', first: 'Свечи в Большом зале всё ещё летают. На крыше, похоже, держатся только свечи. Что будем чинить первым?', second: 'Окей, прикину цену для того же крыла. К пятнице у совета будут две сметы.' },
     ],
     intro: {
       goal: 'Вернуть Хогвартс ученикам',
       context: 'Хогвартс закрыли. Драко уже прикидывает, сколько брать за ночь в замке 👀 Гермиона хочет вернуть уроки, а Рон спрашивает, кто оплатит форму и учебники.',
       firstStep: 'Напиши, с чего начнём спасать школу.',
     },
-    firstPostIdea: 'Ты стоишь десяти Малфоев, и ты достойна быть в Гриффиндоре',
-    replyIdea: 'Но я не так хорош как ты...',
+    firstPostIdea: 'Драко, Хогвартс — школа, а не отель для богачей. Скажи честно: куда денутся ученики, когда ты сдашь их спальни туристам?',
+    replyIdea: 'Начнём с крыши. Я соберу выпускников, готовых помочь. А ты покажи совету смету на ремонт.',
   },
   '8c02a7fb-3b55-4eb0-b957-1b4869ed9834': {
     title: 'Игра домов',
@@ -117,6 +117,12 @@ const worlds: Record<string, GuestWorld> = {
     firstPostIdea: 'Когда я была ребёнком, мой брат рассказывал мне на ночь истории про человека, который убил нашего отца. Который ударил его в спину и перерезал ему горло; который сел на Железный трон и смотрел, как его кровь льётся на пол. Он рассказывал и другие истории — обо всём, что мы сделаем с этим человеком, когда вернём Семь Королевств, и он окажется в наших руках',
     replyIdea: 'Так почему же теперь ты бросил свой дом и семью?',
   },
+}
+
+const oldHogwartsDraco: Speaker = {
+  id: 'draco',
+  first: 'Свечи в Большом зале всё ещё летают. На крыше, похоже, держатся только свечи. Что будем чинить первым?',
+  second: 'Окей, прикину цену для того же крыла. К пятнице у совета будут две сметы.',
 }
 
 const storageKey = 'reki:guest-demo:v1'
@@ -156,6 +162,7 @@ type GuestDraft = {
   replySubmitted?: boolean
   replyDone?: boolean
   collected?: boolean
+  speakerId?: string
 }
 
 function readGuestDemo(): GuestDraft | undefined {
@@ -302,7 +309,11 @@ export function GuestOnboarding({ worldId, onSave }: {
   const [storageAvailable, setStorageAvailable] = useState(true)
   const [signupError, setSignupError] = useState(false)
   const selected = world.stars.find(star => star.id === hero)!
-  const speaker = fixture.speakers.find(speaker => speaker.id !== hero)!
+  // Already published Hogwarts demos keep the reply shown before the update.
+  const legacyHogwarts = published && !draft.speakerId && worldId === 'aec9494b-4118-4525-8458-e85d759c8dd9'
+  const speaker = legacyHogwarts && hero === 'georgina' ? oldHogwartsDraco
+    : fixture.speakers.find(speaker => speaker.id === (draft.speakerId ?? (legacyHogwarts ? 'georgina' : undefined)))
+      ?? fixture.speakers.find(speaker => speaker.id !== hero)!
   const other = world.stars.find(star => star.id === speaker.id)!
   const reply = draft.reply ?? (replySubmitted ? fixture.replyIdea : '')
   const text = draft.text ?? fixture.firstPostIdea
@@ -315,7 +326,7 @@ export function GuestOnboarding({ worldId, onSave }: {
   const firstComment: CommentT = {
     id: 'guest-first', author: other.name, avatar: other.avatarSeed, authorId: `Star_${other.id}`, handle: '', star: true, text: speaker.first,
   }
-  const post: Post = { id: 'guest-post', text, views: 27, likes: 4, likedBy: [], authorId: 'Player_guest', comments: [firstComment] }
+  const post: Post = { id: 'guest-post', text, views: 140_000, likes: 8_400, likedBy: [], authorId: 'Player_guest', comments: [firstComment] }
   if (replySubmitted) post.comments.push({
     id: 'guest-reply', parentCommentId: firstComment.id, depth: 1, author: selected.name, avatar: selected.avatarSeed,
     authorId: post.authorId, handle: '', me: true, text: reply,
@@ -365,7 +376,7 @@ export function GuestOnboarding({ worldId, onSave }: {
     setDraft(current => ({
       ...current, screen: id as Screen,
       ...(id === '02-2_live' && typeof params?.text === 'string' ? { text: params.text } : {}),
-      ...(id === '02-3_result' ? { published: true } : {}),
+      ...(id === '02-3_result' ? { published: true, speakerId: speaker.id } : {}),
     }))
     window.scrollTo(0, 0)
   }
