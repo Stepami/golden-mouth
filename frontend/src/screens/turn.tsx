@@ -477,7 +477,7 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
                 {continuation && <p className="small muted world-reply-hint"><b>Как продолжить</b> {continuation}</p>}
               </section>
               <div className="post-result-tools">
-                {(r.whys.length > 0 || awards.length > 0) && <details className="result-details"><summary>Разбор поста</summary>
+                {!guest && (r.whys.length > 0 || awards.length > 0) && <details className="result-details"><summary>Разбор поста</summary>
                   <div>{r.whys.map((why, i) => <span key={`${why.label}:${i}`} className="chip">{({ star: '⭐', brave: '🔥', humor: '😂', topic: '🎯', reach: '👁' } as Record<string, string>)[why.icon] ?? why.icon} {why.label} {(!/^[+−-]/.test(why.value) || explainsDelta) && <b className={/^[+×]/.test(why.value) ? 'up' : 'down'}>{why.value}</b>}</span>)}</div>
                   <div className="result-awards">{awards.map(award => <Ribbon key={award.title} icon={award.icon} title={award.title} sub={award.sub} />)}</div>
                 </details>}
