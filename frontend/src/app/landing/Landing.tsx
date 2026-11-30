@@ -5,6 +5,7 @@ import type { World } from '../../api/types'
 import { Button } from '../../ui'
 import { screenView, trackLanding, trackLandingAuth } from '../analytics'
 import { assignLanding, requestedVariant, isStoryLanding } from './experiment'
+import { hogwartsGuestStory } from './hogwartsGuestStory'
 import './landing.css'
 import './story-entry.css'
 
@@ -54,8 +55,8 @@ export function Landing({ onContinue, preview = false }: { onContinue: (worldId?
       <div className="story-wrap"><section className="hero">
         <img className="cover" src={evening ? '/landing/evening-full.png' : '/landing/hogwarts-960.jpg'} srcSet={evening ? '/landing/evening-480.jpg 480w, /landing/evening-full.png 1024w' : '/landing/hogwarts-480.jpg 480w, /landing/hogwarts-960.jpg 960w'} sizes="(max-width:700px) 100vw, 550px" fetchPriority="high" alt={hero.title} />
         <div><div className="world">{hero.title}</div>
-          <h1>{evening ? 'Тебе ответил Эдуард' : 'Тебе ответил Драко'}</h1>
-          <p>{evening ? 'Веди блог Изабеллы. После грозы на поляне остались вопросы. Опубликуй свою версию и прочитай, что скажет Эдуард.' : 'Веди блог от лица Гарри Поттера. Хогвартс закрывают, Драко хочет открыть отель. Что ты скажешь ученикам?'}</p>
+          <h1>{evening ? 'Тебе ответил Эдуард' : hogwartsGuestStory.title}</h1>
+          <p>{evening ? 'Веди блог Изабеллы. После грозы на поляне остались вопросы. Опубликуй свою версию и прочитай, что скажет Эдуард.' : hogwartsGuestStory.setup}</p>
           <button className="cta" onClick={() => start(hero.templateId)}>{evening ? 'Начать за Изабеллу' : 'Начать за Гарри'}</button>
           <small className="sub">Играть гостем · без регистрации</small>
           <button className="story-login" onClick={() => start()}>Уже есть аккаунт? Войти</button>

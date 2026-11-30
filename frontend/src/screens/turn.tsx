@@ -131,9 +131,18 @@ export function Compose() {
         {!guest && <DailyTasks editor repost={!!repostId} />}
         {!repostId && (guest ? <StoryGoalContent goal={guest.goal} firstStep /> : <StoryGoal world={p.world} firstStep />)}
       </WorldContext>
-      <div className="pad">
+      <div className={guest?.postPrompt ? 'pad guest-story-compose' : 'pad'}>
         {repostId && <QuotedPost repostId={repostId} />}
-        <TextField inputRef={postInput} label="Твой пост" value={text} mentions={mentions} onSubmit={publish} visibleLength={visibleLength} onInteract={() => { canPrefill.current = false; setVisibleLength(undefined) }} fromIdea={!draft.ownWords} onChange={edit} maxLength={500} rows={6} placeholder="Расскажи, что произошло…" />{!repostId && <div className="compose-ideas"><div className="small muted">О чём написать</div>{ideas.slice(0, 3).map(idea => <button className="opt" key={idea} onClick={() => selectIdea(idea)}>{idea}</button>)}{text.length > 0 && <p className="small muted">Идею можно дописать своими словами.</p>}</div>}
+        {guest?.postPrompt && <figure className="guest-compose-prompt">
+          <Avatar seed={guest.postPrompt.avatar} label="" size={36} avatarStyle={guest.world.avatarStyle} mode="default" />
+          <div>
+            <figcaption>{guest.postPrompt.name}</figcaption>
+            <blockquote>«{guest.postPrompt.text}»</blockquote>
+          </div>
+        </figure>}
+        <TextField inputRef={postInput} label={guest?.postPrompt ? "Твой пост за Гарри" : "Твой пост"} value={text} mentions={mentions} onSubmit={publish} visibleLength={visibleLength} onInteract={() => { canPrefill.current = false; setVisibleLength(undefined) }} fromIdea={!draft.ownWords} onChange={edit} maxLength={500} rows={guest?.postPrompt ? 4 : 6} placeholder="Расскажи, что произошло…" />
+        {guest?.postPrompt ? text !== guest.postIdea && <button className="text-button guest-compose-restore" type="button" onClick={() => selectIdea(guest.postIdea)}>Вставить готовый ответ</button>
+          : !repostId && <div className="compose-ideas"><div className="small muted">О чём написать</div>{ideas.slice(0, 3).map(idea => <button className="opt" key={idea} onClick={() => selectIdea(idea)}>{idea}</button>)}{text.length > 0 && <p className="small muted">Идею можно дописать своими словами.</p>}</div>}
         {checkingFirstPost && <p className="small muted" role="status">Проверяем историю публикаций…</p>}
         {!durable && <p className="small muted" role="status">Черновик доступен в этой сессии. Хранилище устройства недоступно.</p>}
       </div>

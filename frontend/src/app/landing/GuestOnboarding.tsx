@@ -12,6 +12,7 @@ import { blankWorld } from '../worldDraft'
 import { GuestSessionContext, type GuestPlayer } from './guestSession'
 import { worldArt } from '../worldArt'
 import type { GuestDialogue } from './guestHandoff'
+import { hogwartsGuestStory } from './hogwartsGuestStory'
 import './guestOnboarding.css'
 
 type Hero = { id: string; name: string; seed: string; role: string }
@@ -26,6 +27,7 @@ type GuestWorld = {
   firstPostIdea: string
   replyIdea: string
   otherReaction?: GuestDialogue['otherReaction']
+  postPrompt?: { starId: string; text: string }
 }
 const worlds: Record<string, GuestWorld> = {
   '5720946a-ea7c-4a10-9c50-51ce3deefc53': {
@@ -92,9 +94,10 @@ const worlds: Record<string, GuestWorld> = {
     intro: {
       goal: 'Вернуть Хогвартс ученикам',
       context: 'Хогвартс закрыли. Драко уже прикидывает, сколько брать за ночь в замке 👀 Гермиона хочет вернуть уроки, а Рон спрашивает, кто оплатит форму и учебники.',
-      firstStep: 'Напиши, с чего начнём спасать школу.',
+      firstStep: 'Ответь Драко, почему Хогвартс должен остаться школой.',
     },
     firstPostIdea: 'Драко, Хогвартс — школа, а не отель для богачей. Скажи честно: куда денутся ученики, когда ты сдашь их спальни туристам?',
+    postPrompt: { starId: 'draco', text: hogwartsGuestStory.challenge },
     otherReaction: { starId: 'georgina', text: 'У меня есть смета и список выпускников. Гарри, давай покажем совету, как открыть школу 🙏' },
     replyIdea: 'Начнём с крыши. Я соберу выпускников, готовых помочь. А ты покажи совету смету на ремонт.',
   },
@@ -323,6 +326,10 @@ export function GuestOnboarding({ worldId, onSave }: {
   const reply = draft.reply ?? (replySubmitted ? fixture.replyIdea : '')
   const text = draft.text ?? fixture.firstPostIdea
   const goal = fixture.intro
+  const promptStar = world.stars.find(star => star.id === fixture.postPrompt?.starId)
+  const postPrompt = fixture.postPrompt && promptStar && hero === 'gosha'
+    ? { name: promptStar.name, avatar: promptStar.avatarSeed, text: fixture.postPrompt.text }
+    : undefined
   const player: GuestPlayer = {
     id: 'guest', world: worldId, name: selected.name, handle: selected.avatarSeed,
     subs: published ? demoSubscribers : 0, postsLeft: replySubmitted ? 8 : published ? 9 : 10,
@@ -413,7 +420,7 @@ export function GuestOnboarding({ worldId, onSave }: {
   const View = screens[screen]
   return <NavContext.Provider value={nav}><AvatarWorld.Provider value={worldId}><GuestSessionContext.Provider value={{
     world, player, goal, post, result, published: !!published, speaker: reactingStar ? `${other.name} и ${reactingStar.name}` : other.name,
-    postIdea: fixture.firstPostIdea, text: draft.text,
+    postIdea: fixture.firstPostIdea, postPrompt, text: draft.text,
     editPost: value => setDraft(current => ({ ...current, text: value })), reply, replySubmitted: !!replySubmitted, replyDone: !!replyDone,
     editReply: value => setDraft(current => ({ ...current, reply: value })),
     signUp,
