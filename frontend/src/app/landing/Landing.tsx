@@ -4,7 +4,8 @@ import { worlds as templates } from '../../api/worldContent'
 import type { World } from '../../api/types'
 import { Button } from '../../ui'
 import { screenView, trackLanding, trackLandingAuth } from '../analytics'
-import { assignLanding, requestedVariant, isStoryLanding } from './experiment'
+import { assignLanding, eveningCampaign, landingWorldVariant, requestedVariant, isStoryLanding } from './experiment'
+import { eveningCampaigns } from './eveningCampaigns'
 import { eveningGuestStory } from './eveningGuestStory'
 import { hogwartsGuestStory } from './hogwartsGuestStory'
 import './landing.css'
@@ -17,11 +18,11 @@ const worlds = [
   { id: 'infobiz', templateId: '5720946a-ea7c-4a10-9c50-51ce3deefc53', title: 'Последние инфобизеры' },
 ] as const
 
-export const landingWorldForVariant = (variant: ReturnType<typeof requestedVariant>) => worlds.find(world => world.id === variant)?.templateId
+export const landingWorldForVariant = (variant: ReturnType<typeof requestedVariant>) => worlds.find(world => world.id === landingWorldVariant(variant))?.templateId
 
 export function Landing({ onContinue, preview = false }: { onContinue: (worldId?: string) => void; preview?: boolean }) {
   const [variant] = useState(() => preview ? requestedVariant() ?? 'worlds' : assignLanding())
-  const hero = worlds.find(world => world.id === variant)
+  const hero = worlds.find(world => world.id === landingWorldVariant(variant))
   const [selected, setSelected] = useState<string>(hero?.templateId ?? worlds[0].templateId)
   const [available, setAvailable] = useState<World[]>([])
   const [error, setError] = useState(false)
@@ -49,17 +50,18 @@ export function Landing({ onContinue, preview = false }: { onContinue: (worldId?
     onContinue(worldId)
   }
   if (hero && isStoryLanding(variant)) {
-    const evening = variant === 'evening'
-    const story = evening ? eveningGuestStory : hogwartsGuestStory
+    const campaign = eveningCampaign(variant)
+    const evening = landingWorldVariant(variant) === 'evening'
+    const story = campaign ? eveningCampaigns[campaign] : evening ? eveningGuestStory : hogwartsGuestStory
     const features = ['Веди блог от лица героя', 'Получай ответы персонажей', 'Развивай отношения в комментариях', 'Собирай подписчиков', 'Пробуй другие миры и роли']
-    return <main className="story-entry">
+    return <main className={campaign ? "story-entry story-entry--campaign" : "story-entry"}>
       <header><div className="brand"><img src="/android-chrome-192x192.png?v=wave-2" alt="" />Реки</div></header>
       <div className="story-wrap"><section className="hero">
         <img className="cover" src={evening ? '/landing/evening-full.png' : '/landing/hogwarts-960.jpg'} srcSet={evening ? '/landing/evening-480.jpg 480w, /landing/evening-full.png 1024w' : '/landing/hogwarts-480.jpg 480w, /landing/hogwarts-960.jpg 960w'} sizes="(max-width:700px) 100vw, 550px" fetchPriority="high" alt={hero.title} />
         <div><div className="world">{hero.title}</div>
           <h1>{story.title}</h1>
           <p>{story.setup}</p>
-          <button className="cta" onClick={() => start(hero.templateId)}>{evening ? 'Начать за Изабеллу' : 'Начать за Гарри'}</button>
+          <button className="cta" onClick={() => start(hero.templateId)}>{campaign ? 'Ответить за Изабеллу' : evening ? 'Начать за Изабеллу' : 'Начать за Гарри'}</button>
           <small className="sub">Играть гостем · без регистрации</small>
           <button className="story-login" onClick={() => start()}>Уже есть аккаунт? Войти</button>
         </div>

@@ -58,6 +58,9 @@
 
 @media (max-width: 700px) {
   .guest-result--multiple .post-result-crowd canvas { height: clamp(100px, 14dvh, 124px); }
+  .guest-result--multiple:has(.guest-result-reply:nth-child(3)) .post-result-crowd canvas {
+    height: clamp(74px, 11dvh, 105px);
+  }
 }
 
 .guest-compose-prompt { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 16px; padding: 12px; border: 1px solid var(--line2); border-radius: 12px; background: var(--card); }

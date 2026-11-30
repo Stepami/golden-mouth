@@ -1,4 +1,4 @@
-import { isStoryLanding, requestedVariant } from './experiment'
+import { isStoryLanding, requestedVariant, type EveningCampaign } from './experiment'
 import { trackLandingAuth } from '../analytics'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Avatar, Button } from '../../ui'
@@ -12,6 +12,7 @@ import { blankWorld } from '../worldDraft'
 import { GuestSessionContext, type GuestPlayer } from './guestSession'
 import { worldArt } from '../worldArt'
 import type { GuestDialogue } from './guestHandoff'
+import { eveningCampaigns, eveningLera, withEveningCampaign } from './eveningCampaigns'
 import { eveningGuestStory } from './eveningGuestStory'
 import { hogwartsGuestStory } from './hogwartsGuestStory'
 import './guestOnboarding.css'
@@ -141,7 +142,8 @@ const oldHogwartsDraco: Speaker = {
 }
 
 const startingSubscribers = 120
-const storageKey = 'reki:guest-demo:v1'
+const storageKey = (campaign?: EveningCampaign) =>
+  campaign ? `reki:guest-demo:v1:${campaign}` : 'reki:guest-demo:v1'
 const screens = {
   '03-5_stage': Home,
   '02-1_compose': Compose,
@@ -182,9 +184,9 @@ type GuestDraft = {
   eveningPhoto?: boolean
 }
 
-function readGuestDemo(): GuestDraft | undefined {
+function readGuestDemo(campaign?: EveningCampaign): GuestDraft | undefined {
   try {
-    const draft = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
+    const draft = JSON.parse(localStorage.getItem(storageKey(campaign)) ?? 'null')
     if (!draft || !Object.hasOwn(worlds, draft.worldId) || !worlds[draft.worldId].heroes.some(hero => hero.id === draft.hero)) return
     if (draft.text !== undefined && typeof draft.text !== 'string' || draft.reply !== undefined && typeof draft.reply !== 'string') return
     if (['01-3b_world_overview', '01-4_channel', '01-4b_world_setup'].includes(draft.screen)) return { ...draft, screen: '03-5_stage' }
@@ -201,12 +203,12 @@ function readGuestDemo(): GuestDraft | undefined {
   } catch { /* The current demo still works in memory. */ }
 }
 
-export function readGuestWorld(): string | undefined {
-  return readGuestDemo()?.worldId
+export function readGuestWorld(campaign?: EveningCampaign): string | undefined {
+  return readGuestDemo(campaign)?.worldId
 }
 
-export function clearGuestDemo(): void {
-  try { localStorage.removeItem(storageKey) } catch { /* Storage may be unavailable. */ }
+export function clearGuestDemo(campaign?: EveningCampaign): void {
+  try { localStorage.removeItem(storageKey(campaign)) } catch { /* Storage may be unavailable. */ }
 }
 
 function GuestFinish({ worldId, collected, selected, avatarStyle, onClaim, onCollect, onSave }: {
@@ -297,14 +299,26 @@ function GuestFinish({ worldId, collected, selected, avatarStyle, onClaim, onCol
   </>
 }
 
-export function GuestOnboarding({ worldId, onSave }: {
+export function GuestOnboarding({ worldId, campaign, onSave }: {
   worldId: string
+  campaign?: EveningCampaign
   onSave: (draft: { text: string; reply: string; hero: string; dialogue: GuestDialogue }) => boolean
 }) {
-  const fixture = worlds[worldId]
+  const base = worlds[worldId]
+  const story = campaign ? eveningCampaigns[campaign] : undefined
+  const fixture: GuestWorld = story ? {
+    ...base,
+    heroes: campaign === 'evening-off-camera'
+      ? [...base.heroes, { ...eveningLera, seed: eveningLera.avatarSeed }] : base.heroes,
+    speakers: [{ id: 'eduard', first: story.firstReaction, second: story.followup }, base.speakers[1]],
+    intro: { goal: 'Узнать, что он имел в виду', context: story.setup, firstStep: 'Ответь Эдуарду постом от лица Изабеллы.' },
+    postPrompt: { starId: 'eduard', text: story.challenge, label: 'Твой пост за Изабеллу' },
+    firstPostIdea: story.firstPost, replyIdea: story.replyIdea, otherReaction: story.otherReaction,
+  } : base
   const [world] = useState<WorldDefinition>(() => {
     if (templates.some(template => template.id === worldId)) {
-      const template = worldDefinitionOf(worldId)
+      const original = worldDefinitionOf(worldId)
+      const template = campaign ? withEveningCampaign(original, campaign) : original
       if (fixture.heroes.every(hero => template.stars.some(star => star.id === hero.id))) {
         return { ...template, firstContext: fixture.intro.context, drama: 'mid', difficulty: 'normal', stars: fixture.heroes.map(hero => template.stars.find(star => star.id === hero.id)!) }
       }
@@ -318,7 +332,7 @@ export function GuestOnboarding({ worldId, onSave }: {
     }
   })
   const [draft, setDraft] = useState<GuestDraft>(() => {
-    const saved = readGuestDemo()
+    const saved = readGuestDemo(campaign)
     if (saved?.worldId === worldId) return saved
     return { worldId, screen: isStoryLanding(requestedVariant()) ? '02-1_compose' : '03-5_stage', hero: fixture.heroes[0].id, eveningPhoto: worldId === eveningWorld || undefined }
   })
@@ -327,7 +341,7 @@ export function GuestOnboarding({ worldId, onSave }: {
   const [signupError, setSignupError] = useState(false)
   const selected = world.stars.find(star => star.id === hero)!
   // Resume older guest stories with the premise and replies already shown to the guest.
-  const resumeLegacyEvening = worldId === eveningWorld && !draft.eveningPhoto
+  const resumeLegacyEvening = worldId === eveningWorld && !campaign && !draft.eveningPhoto
   const legacyHogwarts = published && !draft.speakerId && worldId === 'aec9494b-4118-4525-8458-e85d759c8dd9'
   const speaker = legacyHogwarts && hero === 'georgina' ? oldHogwartsDraco
     : resumeLegacyEvening && hero !== 'eduard' ? legacyEvening.speaker
@@ -362,6 +376,9 @@ export function GuestOnboarding({ worldId, onSave }: {
     id: 'guest-other', author: reactingStar.name, avatar: reactingStar.avatarSeed, authorId: `Star_${reactingStar.id}`,
     handle: '', star: true, text: otherReaction.text,
   })
+  if (otherReaction?.response && reactingStar) post.comments.push({
+    ...firstComment, id: 'guest-other-response', parentCommentId: 'guest-other', depth: 1, text: otherReaction.response,
+  })
   if (replySubmitted) post.comments.push({
     id: 'guest-reply', parentCommentId: firstComment.id, depth: 1, author: selected.name, avatar: selected.avatarSeed,
     authorId: post.authorId, handle: '', me: true, text: reply,
@@ -372,9 +389,9 @@ export function GuestOnboarding({ worldId, onSave }: {
     whys: [], ribbons: [],
   }
   useLayoutEffect(() => {
-    try { localStorage.setItem(storageKey, JSON.stringify(draft)) }
+    try { localStorage.setItem(storageKey(campaign), JSON.stringify(draft)) }
     catch { setStorageAvailable(false) }
-  }, [draft])
+  }, [draft, campaign])
 
   useEffect(() => {
     if (!replySubmitted || replyDone) return

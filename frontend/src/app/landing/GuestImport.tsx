@@ -7,6 +7,8 @@ import { Button } from '../../ui'
 import { withPersona } from '../worldDraft'
 import { trackLanding } from '../analytics'
 import { completeLandingPost } from './experiment'
+import { withEveningCampaign } from './eveningCampaigns'
+import { eveningCampaign } from './experiment'
 import { recordEntryStep } from './openobserve'
 import { saveGuestOnboarding } from '../GameOnboardingState'
 import { readReplyDraft, replyDraftKey, saveReplyDraft } from '../postDraft'
@@ -54,7 +56,9 @@ async function transferGuestStory(birthYear?: number): Promise<Imported> {
   }
   if (!state.worldInstanceId) {
     await api.loadWorldTemplates()
-    const template = worldDefinitionOf(state.worldId)
+    const original = worldDefinitionOf(state.worldId)
+    const campaign = eveningCampaign(state.campaign)
+    const template = campaign ? withEveningCampaign(original, campaign) : original
     const hero = template.stars.find(star => star.id === handoff.hero)
     if (!hero || hero.id === dialogue.starId || !template.stars.some(star => star.id === dialogue.starId)) {
       throw new GuestImportError('В выбранном мире больше нет героя из гостевой истории.')
@@ -120,6 +124,13 @@ async function transferGuestStory(birthYear?: number): Promise<Imported> {
     const reactionId = state.otherReactionId ?? await api.savePresetReply(postId, null, requestId('other'), text, starId)
     if (!state.otherReactionId) checkpoint({ otherReactionId: reactionId })
     commentIds.push(reactionId)
+    if (dialogue.otherReaction.response) {
+      const responseId = state.otherReactionResponseId ?? await api.savePresetReply(
+        postId, reactionId, requestId('reaction-response'), dialogue.otherReaction.response, dialogue.starId,
+      )
+      if (!state.otherReactionResponseId) checkpoint({ otherReactionResponseId: responseId })
+      commentIds.push(responseId)
+    }
   }
   const final = state.reply.trim() ? dialogue.final : undefined
   if (final) {
