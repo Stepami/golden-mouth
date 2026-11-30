@@ -299,8 +299,7 @@ function firstBoosterOfferView(postId: string) {
   return true
 }
 
-function ResultDelta({ delta }: { delta: number }) {
-  const total = Math.abs(delta)
+function useResultCount(total: number, duration: number) {
   const [shown, setShown] = useState(() =>
     document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('shot') ? total : 0)
   useEffect(() => {
@@ -314,7 +313,7 @@ function ResultDelta({ delta }: { delta: number }) {
     const finish = () => { cancelAnimationFrame(frame); setShown(total) }
     const pause = () => { if (document.hidden || motion.matches) finish() }
     const tick = (now: number) => {
-      const progress = Math.min(1, Math.max(0, (now - start) / 720))
+      const progress = Math.min(1, Math.max(0, (now - start) / duration))
       setShown(Math.min(total - Number(progress < 1), Math.round(total * (1 - (1 - progress) ** 3))))
       if (progress < 1) frame = requestAnimationFrame(tick)
     }
@@ -327,7 +326,21 @@ function ResultDelta({ delta }: { delta: number }) {
       document.removeEventListener('visibilitychange', pause)
       motion.removeEventListener('change', pause)
     }
-  }, [total])
+  }, [total, duration])
+  return shown
+}
+
+function GuestResultCount({ total }: { total: number }) {
+  const shown = useResultCount(total, 1250)
+  return <span className="guest-result-count">
+    <span>{resultNumber.format(total)}</span>
+    <span aria-hidden="true">{resultNumber.format(shown)}</span>
+  </span>
+}
+
+function ResultDelta({ delta }: { delta: number }) {
+  const total = Math.abs(delta)
+  const shown = useResultCount(total, 720)
   if (!delta) return <div className="post-result-delta"><span>Подписчиков столько же</span></div>
   const sign = delta > 0 ? '+' : '−'
   const unit = plural(total, 'подписчик', 'подписчика', 'подписчиков')
@@ -467,14 +480,14 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
           <div className="post-result-content">
             {boosted && <div className="post-result-highlight"><ResultDelta key={post.id} delta={r.delta} /></div>}
             <div className="post-result-overview">
-              {guest ? <div className="post-result-delta up"><b>{resultNumber.format(r.views)}</b> <span>просмотров</span></div>
+              {guest ? <div className="post-result-delta up"><b><GuestResultCount total={r.views} /></b> <span>просмотров</span></div>
                 : !boosted && <ResultDelta key={post.id} delta={r.delta} />}
               {boosted && <ResultBooster result={r} stock={boosterStock} />}
               {offer && store.player && <ResultBoosterOffer offer={offer} result={r} player={store.player} onOpenChange={setOfferShopOpen} onPurchased={() => setOfferPurchased(true)} />}
               <dl className="post-result-stats small muted">
                 {guest ? <div><dt>Подписчики</dt><dd>{resultNumber.format(player.subs)}</dd></div>
                   : !offer && <div><dt>Просмотры</dt><dd>{resultNumber.format(r.views)}</dd></div>}
-                {!boosted && <div><dt>Лайки</dt><dd>{resultNumber.format(post.likes)}</dd></div>}
+                {!boosted && <div><dt>Лайки</dt><dd>{guest ? <GuestResultCount total={post.likes} /> : resultNumber.format(post.likes)}</dd></div>}
               </dl>
             </div>
             {crowd}

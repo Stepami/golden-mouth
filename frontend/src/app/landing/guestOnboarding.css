@@ -47,6 +47,10 @@
 .guest-game .thread-reply:focus-within .guest-hint p { display: none; }
 .guest-game .drama-option:disabled:not(.selected) { opacity: .66; cursor: default; }
 
+.guest-result-count { display: inline-grid; vertical-align: baseline; font-variant-numeric: tabular-nums; }
+.guest-result-count > span { grid-area: 1 / 1; }
+.guest-result-count > span:first-child { color: transparent; }
+
 .guest-result-reply { display: flex; align-items: flex-start; gap: 8px; }
 .guest-result-reply + .guest-result-reply { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
 .guest-result-reactions .guest-result-reply p { margin: 2px 0 0; font-size: 13px; line-height: 1.35; }
