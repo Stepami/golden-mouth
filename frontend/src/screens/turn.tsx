@@ -402,7 +402,7 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
   const customWorld = world && !optionalWorldTemplate(world) ? world : undefined
   const stars = guest?.world.stars ?? contentOf(player.world).stars
   const comment = post.comments.find(item => item.star && !item.hidden && (!customWorld || stars.some(star => `Star_${star.id}` === item.authorId)))
-  const guestReactions = guest?.post.comments.filter(item => item.star && !item.parentCommentId) ?? []
+  const guestReactions = guest?.post.comments.filter(item => item.star && (!item.parentCommentId || item.parentCommentId === 'guest-other')) ?? []
   const fallback = r.bestComment
   const actor = stars.find(item => `Star_${item.id}` === comment?.authorId)
     ?? stars.find(item => item.avatarSeed === (comment?.avatar ?? fallback?.avatar))
