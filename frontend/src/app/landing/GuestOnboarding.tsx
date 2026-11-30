@@ -130,7 +130,7 @@ const oldHogwartsDraco: Speaker = {
   second: 'Окей, прикину цену для того же крыла. К пятнице у совета будут две сметы.',
 }
 
-const demoSubscribers = 5_988
+const demoSubscribers = 120
 const storageKey = 'reki:guest-demo:v1'
 const screens = {
   '03-5_stage': Home,
