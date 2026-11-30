@@ -127,6 +127,7 @@ const oldHogwartsDraco: Speaker = {
   second: 'Окей, прикину цену для того же крыла. К пятнице у совета будут две сметы.',
 }
 
+const demoSubscribers = 5_988
 const storageKey = 'reki:guest-demo:v1'
 const screens = {
   '03-5_stage': Home,
@@ -324,7 +325,7 @@ export function GuestOnboarding({ worldId, onSave }: {
   const goal = fixture.intro
   const player: GuestPlayer = {
     id: 'guest', world: worldId, name: selected.name, handle: selected.avatarSeed,
-    subs: published ? 4 : 0, postsLeft: replySubmitted ? 8 : published ? 9 : 10,
+    subs: published ? demoSubscribers : 0, postsLeft: replySubmitted ? 8 : published ? 9 : 10,
     streak: { days: 0, week: [], nextReward: '' },
   }
   const firstComment: CommentT = {
@@ -341,8 +342,8 @@ export function GuestOnboarding({ worldId, onSave }: {
   })
   if (replyDone) post.comments.push({ ...firstComment, id: 'guest-second', parentCommentId: 'guest-reply', depth: 2, text: speaker.second })
   const result: PostResult = {
-    postId: post.id, delta: 4, views: post.views, headline: 'Персонаж заметил твой первый пост.', virality: 'none',
-    whys: [{ icon: '⭐', label: 'Герой заметил пост', value: '+4' }], ribbons: [],
+    postId: post.id, delta: demoSubscribers, views: post.views, headline: 'Персонаж заметил твой первый пост.', virality: 'none',
+    whys: [{ icon: '⭐', label: 'Герой заметил пост', value: `+${demoSubscribers}` }], ribbons: [],
   }
   useLayoutEffect(() => {
     try { localStorage.setItem(storageKey, JSON.stringify(draft)) }
