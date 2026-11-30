@@ -13,7 +13,7 @@ interface GuestSession {
   published: boolean
   speaker: string
   postIdea: string
-  postPrompt?: { name: string; avatar: string; text: string }
+  postPrompt?: { name: string; avatar: string; text: string; label: string }
   text?: string
   editPost: (text: string) => void
   reply: string
