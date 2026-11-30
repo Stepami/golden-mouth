@@ -5,7 +5,7 @@ import type { World } from '../../api/types'
 import { Button } from '../../ui'
 import { screenView, trackLanding, trackLandingAuth } from '../analytics'
 import { assignLanding, eveningCampaign, landingWorldVariant, requestedVariant, isStoryLanding } from './experiment'
-import { eveningCampaigns } from './eveningCampaigns'
+import { afterHoursCover, eveningCampaigns } from './eveningCampaigns'
 import { eveningGuestStory } from './eveningGuestStory'
 import { hogwartsGuestStory } from './hogwartsGuestStory'
 import './landing.css'
@@ -52,16 +52,21 @@ export function Landing({ onContinue, preview = false }: { onContinue: (worldId?
   if (hero && isStoryLanding(variant)) {
     const campaign = eveningCampaign(variant)
     const evening = landingWorldVariant(variant) === 'evening'
-    const story = campaign ? eveningCampaigns[campaign] : evening ? eveningGuestStory : hogwartsGuestStory
+    const campaignStory = campaign && eveningCampaigns[campaign]
+    const story = campaignStory || (evening ? eveningGuestStory : hogwartsGuestStory)
+    const cover = campaign === 'evening-after-hours' ? afterHoursCover : evening
+      ? { cover: '/landing/evening-full.png', smallCover: '/landing/evening-480.jpg' }
+      : { cover: '/landing/hogwarts-960.jpg', smallCover: '/landing/hogwarts-480.jpg' }
+    const coverWidth = evening && campaign !== 'evening-after-hours' ? 1024 : 960
     const features = ['Веди блог от лица героя', 'Получай ответы персонажей', 'Развивай отношения в комментариях', 'Собирай подписчиков', 'Пробуй другие миры и роли']
     return <main className={campaign ? "story-entry story-entry--campaign" : "story-entry"}>
       <header><div className="brand"><img src="/android-chrome-192x192.png?v=wave-2" alt="" />Реки</div></header>
       <div className="story-wrap"><section className="hero">
-        <img className="cover" src={evening ? '/landing/evening-full.png' : '/landing/hogwarts-960.jpg'} srcSet={evening ? '/landing/evening-480.jpg 480w, /landing/evening-full.png 1024w' : '/landing/hogwarts-480.jpg 480w, /landing/hogwarts-960.jpg 960w'} sizes="(max-width:700px) 100vw, 550px" fetchPriority="high" alt={hero.title} />
+        <img className="cover" src={cover.cover} srcSet={`${cover.smallCover} 480w, ${cover.cover} ${coverWidth}w`} sizes="(max-width:700px) 100vw, 550px" fetchPriority="high" alt={campaign === 'evening-after-hours' ? 'Изабелла Лебедева у фотостудии' : hero.title} />
         <div><div className="world">{hero.title}</div>
           <h1>{story.title}</h1>
           <p>{story.setup}</p>
-          <button className="cta" onClick={() => start(hero.templateId)}>{campaign ? 'Ответить за Изабеллу' : evening ? 'Начать за Изабеллу' : 'Начать за Гарри'}</button>
+          <button className="cta" onClick={() => start(hero.templateId)}>{campaignStory?.cta ?? (evening ? 'Начать за Изабеллу' : 'Начать за Гарри')}</button>
           <small className="sub">Играть гостем · без регистрации</small>
           <button className="story-login" onClick={() => start()}>Уже есть аккаунт? Войти</button>
         </div>
