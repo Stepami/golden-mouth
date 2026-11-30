@@ -22,7 +22,7 @@ import { GuestImport } from './app/landing/GuestImport'
 import { Landing, landingWorldForVariant } from './app/landing/Landing'
 import { GuestOnboarding, readGuestWorld, clearGuestDemo } from './app/landing/GuestOnboarding'
 import { acceptedRegistrationConsent, clearGuestHandoff, readGuestHandoff, saveGuestHandoff, setRegistrationConsent } from './app/landing/guestHandoff'
-import { beginLandingAuth, clearLandingWorld, completeLandingAuth, landingAuthPending, landingEntryPending, isLandingPreview, pendingLandingWorld, requestedVariant, eveningCampaign } from './app/landing/experiment'
+import { assignLanding, beginLandingAuth, clearLandingWorld, completeLandingAuth, landingAuthPending, landingEntryPending, isLandingPreview, pendingLandingWorld, requestedVariant, eveningCampaign } from './app/landing/experiment'
 
 type Entry = { id: ScreenId; params: Record<string, unknown> }
 
@@ -148,6 +148,9 @@ export function App() {
   const [guestWorld, setGuestWorld] = useState(() => {
     const savedWorld = readGuestWorld(campaign)
     const linkedWorld = landingWorldForVariant(variant)
+    if (campaign && savedWorld && savedWorld === linkedWorld && !authenticated && !registration && !resumable && !landingAccepted) {
+      assignLanding()
+    }
     return !linkedWorld || linkedWorld === savedWorld ? savedWorld : undefined
   })
   const [signup, setSignup] = useState(() => !!readGuestHandoff() && !!pendingLandingWorld() && landingEntryPending())
