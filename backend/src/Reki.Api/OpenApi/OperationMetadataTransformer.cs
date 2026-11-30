@@ -47,6 +47,15 @@ internal sealed class OperationMetadataTransformer : IOpenApiOperationTransforme
                 "Clients normalize the empty body to null.";
         }
 
+        if (operation.OperationId == "Posts_GetQuote" &&
+            operation.Responses?["200"].Content is { } quoteContent)
+        {
+            quoteContent["application/json"] = new OpenApiMediaType
+            {
+                Schema = new OpenApiSchema { Type = JsonSchemaType.String | JsonSchemaType.Null },
+            };
+        }
+
         return Task.CompletedTask;
     }
 }

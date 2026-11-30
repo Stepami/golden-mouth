@@ -158,6 +158,16 @@ async function generateStar(postId: string, replyWorldId: string, authorId: stri
     }
     throw new Error('Generation failed');
 }
+async function quoteOrGenerated(replyWorldId: string, authorId: string, content: string, signal?: AbortSignal): Promise<string> {
+    try {
+        const quote = await data(sdk.posts.getQuote(replyWorldId, authorId.replace(/^Star_/, ''), content, signal));
+        signal?.throwIfAborted();
+        return quote ?? content;
+    } catch (cause) {
+        if (signal?.aborted || (cause instanceof Error && cause.name === 'AbortError')) throw cause;
+        return content;
+    }
+}
 const playerRequests = new Map<string, Promise<Player>>();
 async function loadPlayer(worldId?: string): Promise<Player | undefined> {
     const generation = sessionGeneration();
@@ -294,7 +304,8 @@ export const api = {
     initialComment: async (postId: string, authorId: string, signal?: AbortSignal): Promise<Post> => {
         const currentWorld = worldId();
         const generated = await generateStar(postId, currentWorld, authorId, null, false, signal);
-        const saved = await data(sdk.posts.replyToPost(postId, currentWorld, { authorId, commentId: null, requestId: crypto.randomUUID(), text: generated.text }, signal));
+        const text = await quoteOrGenerated(currentWorld, authorId, generated.text, signal);
+        const saved = await data(sdk.posts.replyToPost(postId, currentWorld, { authorId, commentId: null, requestId: crypto.randomUUID(), text }, signal));
         const { postId: id, ...post } = map.post(saved.post);
         return { ...post, id };
     },
@@ -325,13 +336,13 @@ export const api = {
                 : await generateStar(postId, replyWorldId, starAuthorId, playerReply.commentId, false, options.signal, options.onTyping);
             options.onAdditionalStar?.(main.additionalStarId ?? null);
             let latest = playerReply.post.comments.some(comment => comment.requestId === mainId)
-                ? playerReply : await save(starAuthorId, playerReply.commentId, mainId, main.text);
+                ? playerReply : await save(starAuthorId, playerReply.commentId, mainId, await quoteOrGenerated(replyWorldId, starAuthorId, main.text, options.signal));
             if (main.additionalStarId) {
                 const extraId = `${requestId}-extra`;
                 if (!latest.post.comments.some(comment => comment.requestId === extraId)) {
                     const additionalAuthorId = `Star_${main.additionalStarId}`;
                     const additional = await generateStar(postId, replyWorldId, additionalAuthorId, playerReply.commentId, true, options.signal, options.onTyping);
-                    latest = await save(additionalAuthorId, null, extraId, additional.text);
+                    latest = await save(additionalAuthorId, null, extraId, await quoteOrGenerated(replyWorldId, additionalAuthorId, additional.text, options.signal));
                 }
             }
             return latest;

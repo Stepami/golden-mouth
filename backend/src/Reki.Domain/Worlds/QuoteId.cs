@@ -1,0 +1,13 @@
+using Vogen;
+
+namespace Reki.Domain.Worlds;
+
+[ValueObject<Guid>(comparison: ComparisonGeneration.Omit)]
+public readonly partial struct QuoteId
+{
+    public static QuoteId New() => From(Guid.NewGuid());
+
+    public static QuoteId From(string value) => From(Guid.Parse(value));
+
+    public override string ToString() => ToString("D", System.Globalization.CultureInfo.InvariantCulture);
+}

@@ -8,6 +8,7 @@ internal static class MongoCollections
     public const string Notifications = "notifications";
     public const string WorldTemplates = "world_templates";
     public const string Worlds = "worlds";
+    public const string Quotes = "quotes";
     public const string Posts = "posts";
     public const string Publications = "publications";
     public const string Invites = "invites";

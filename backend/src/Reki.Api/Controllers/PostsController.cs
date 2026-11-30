@@ -1,12 +1,15 @@
+using System.Text.Json;
 using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Reki.Api.Requests.Posts;
+using Reki.Api.Serialization;
 using Reki.Application.Posts;
 using Reki.Application.Posts.CreatePostCommand;
 using Reki.Application.Posts.GetPostDetail;
+using Reki.Application.Posts.GetQuote;
 using Reki.Application.Posts.LikePostCommand;
 using Reki.Application.Posts.Responses;
 using Reki.Application.Posts.Responses.FeedItem;
@@ -27,6 +30,18 @@ namespace Reki.Api.Controllers;
 [Route("posts")]
 public sealed class PostsController(ISender sender) : ControllerBase
 {
+    [HttpGet("{worldId}/quotes/{starId}", Name = "GetQuote")]
+    [ActionName("GetQuote")]
+    [ProducesResponseType<string>(StatusCodes.Status200OK, "application/json")]
+    public async Task<ContentHttpResult> GetQuoteAsync(
+        WorldId worldId,
+        StarId starId,
+        [FromQuery, BindRequired] string content,
+        CancellationToken cancellationToken) =>
+        TypedResults.Content(
+            JsonSerializer.Serialize(await sender.Send(new QuoteQuery(worldId, starId, content), cancellationToken), ApiJsonSerializerContext.Default.String),
+            "application/json");
+
     [HttpPost(Name = "CreatePost")]
     [ActionName("CreatePost")]
     public async Task<Ok<CreatePostResponse>> CreatePostAsync(
