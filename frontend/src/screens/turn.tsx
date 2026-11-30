@@ -472,7 +472,7 @@ function ResultCard({ r, post: initialPost, theme }: { r: PostResult; post: Post
               {boosted && <ResultBooster result={r} stock={boosterStock} />}
               {offer && store.player && <ResultBoosterOffer offer={offer} result={r} player={store.player} onOpenChange={setOfferShopOpen} onPurchased={() => setOfferPurchased(true)} />}
               <dl className="post-result-stats small muted">
-                {guest ? <div><dt>Подписчики</dt><dd>+{resultNumber.format(r.delta)}</dd></div>
+                {guest ? <div><dt>Подписчики</dt><dd>{resultNumber.format(player.subs)}</dd></div>
                   : !offer && <div><dt>Просмотры</dt><dd>{resultNumber.format(r.views)}</dd></div>}
                 {!boosted && <div><dt>Лайки</dt><dd>{resultNumber.format(post.likes)}</dd></div>}
               </dl>
