@@ -356,7 +356,8 @@ export function GuestOnboarding({ worldId, onSave }: {
   const firstComment: CommentT = {
     id: 'guest-first', author: other.name, avatar: other.avatarSeed, authorId: `Star_${other.id}`, handle: '', star: true, text: speaker.first,
   }
-  const post: Post = { id: 'guest-post', text, views: 140_000, likes: 8_400, likedBy: [], authorId: 'Player_guest', comments: [firstComment] }
+  const stats = worldId === eveningWorld ? { views: 169_000, likes: 8_003 } : { views: 140_000, likes: 8_400 }
+  const post: Post = { id: 'guest-post', text, ...stats, likedBy: [], authorId: 'Player_guest', comments: [firstComment] }
   if (otherReaction && reactingStar) post.comments.push({
     id: 'guest-other', author: reactingStar.name, avatar: reactingStar.avatarSeed, authorId: `Star_${reactingStar.id}`,
     handle: '', star: true, text: otherReaction.text,
