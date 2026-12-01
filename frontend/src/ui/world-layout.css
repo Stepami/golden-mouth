@@ -33,8 +33,7 @@
 
 @media (min-width: 1051px) {
   .worlds-status-invite { display: block; }
-  .worlds-status-invite .invite-share { gap: 2px; }
-  .worlds-status-invite .invite-share > p { font-size: 11px; }
+  .worlds-status-invite .invite-share > .btn { min-height: 40px; padding-block: 4px; padding-inline: 10px 6px; }
   .worlds-home .worlds-share { display: none; }
 }
 

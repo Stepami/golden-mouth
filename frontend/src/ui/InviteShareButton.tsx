@@ -8,6 +8,5 @@ export function InviteShareButton({ onClick, label = 'Поделиться с д
       <span>{label}</span>
       <span className="invite-share-reward">+{inviteRewardCrystals} <span aria-label="кристаллы" role="img">💎</span></span>
     </Button>
-    <p className="small muted">За регистрацию друга</p>
   </div>
 }

@@ -378,14 +378,13 @@ summary:focus-visible { outline: 2px solid var(--lilac); outline-offset: 4px; bo
 .worlds-entry:hover { background: #352947; }
 .profile-world-name { margin-top: 6px; }
 .profile-share { margin: 12px auto 0; }
-.invite-share { display: inline-grid; justify-items: start; gap: 5px; }
+.invite-share { display: inline-flex; }
 .invite-share > .btn {
   display: inline-flex; align-items: center; gap: 12px; width: auto; min-height: 44px;
   padding: 6px 8px 6px 12px; font-size: 14px;
 }
 .invite-share > .btn:hover { background: var(--line2); }
 .invite-share-reward { font-size: 14px; font-variant-numeric: tabular-nums; }
-.profile-share .invite-share { justify-items: center; }
 .profile-worlds-entry { margin: 12px 0 4px; padding: 8px 18px; font-size: 14px; }
 .worlds-arrival { animation: worlds-arrive .24s ease-out both; }
 @keyframes worlds-arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
