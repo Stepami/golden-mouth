@@ -3,9 +3,21 @@ import { createPortal } from 'react-dom'
 import { api, ApiError } from '../api/client'
 import type { BoosterStock, Player, UsedBooster } from '../api/types'
 import { acknowledgeCrystalShopOnboarding, useGameOnboarding } from '../app/GameOnboardingState'
-import { tap } from '../app/analytics'
+import { useNav } from '../app/nav'
+import { trackInviteAction, tap } from '../app/analytics'
 import { useStore } from '../app/store'
 import { Button, Sheet } from '.'
+import { InviteShareButton } from './InviteShareButton'
+
+export function ResourcesWithInvite({ player }: { player: Player }) {
+  const nav = useNav()
+  return <div className="resource-actions">
+    <div className="resource-invite">
+      <InviteShareButton label="Позвать друга" onClick={() => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }} />
+    </div>
+    <Resources player={player} />
+  </div>
+}
 
 export function Resources({ player, spentBooster }: { player: Player; spentBooster?: UsedBooster }) {
   const { refresh } = useStore()

@@ -27,32 +27,38 @@
   position: absolute;
   inset: 0;
 }
-.top:has(.worlds-status) .top-title { flex: 0 0 auto; white-space: nowrap; }
-.worlds-status { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
-.worlds-status-invite .invite-share > .btn { padding-block: 4px; padding-inline: 10px 6px; white-space: nowrap; }
+.top:has(.resource-actions) .top-title { flex: 0 0 auto; white-space: nowrap; }
+.resource-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+.resource-invite .invite-share > .btn { padding-block: 4px; padding-inline: 10px 6px; white-space: nowrap; }
 
 @media (min-width: 1051px) {
-  .worlds-status-invite .invite-share > .btn { min-height: 40px; }
+  .resource-invite .invite-share > .btn { min-height: 40px; }
 }
 
 @media (max-width: 480px) {
-  .top:has(.worlds-status) { padding-inline: 8px; gap: 4px; }
-  .top:has(.worlds-status) .back { width: 30px; }
-  .worlds-status, .worlds-status .resources { gap: 2px; }
-  .worlds-status .energy-ring { width: 34px; height: 34px; }
-  .worlds-status .crystal-button { padding-inline: 5px; }
-  .worlds-status-invite .invite-share > .btn { gap: 3px; padding-inline: 5px 3px; font-size: 12px; }
-  .worlds-status-invite .invite-share-reward { padding-inline: 3px; font-size: 12px; }
+  .top:has(.resource-actions) { padding-inline: 8px; gap: 4px; }
+  .top:has(.resource-actions) .back { width: 30px; }
+  .resource-actions, .resource-actions .resources { gap: 2px; }
+  .resource-actions .energy-ring { width: 34px; height: 34px; }
+  .resource-actions .crystal-button { padding-inline: 5px; }
+  .resource-invite .invite-share > .btn { gap: 3px; padding-inline: 5px 3px; font-size: 12px; }
+  .resource-invite .invite-share-reward { padding-inline: 3px; font-size: 12px; }
 }
 
 @media (max-width: 365px) {
-  .top:has(.worlds-status) { padding-inline: 6px; gap: 3px; }
-  .worlds-status .energy-ring > span { min-width: 0; font-size: 10px; white-space: nowrap; }
-  .worlds-status .crystal-button { padding-inline: 3px; gap: 2px; }
-  .top .worlds-status .booster-button { min-width: 30px; }
-  .worlds-status-invite .invite-share > .btn { font-size: 11px; }
-  .worlds-status-invite .invite-share-reward { padding-inline: 2px; font-size: 11px; }
-  .top:has(.back) .worlds-status-invite { display: none; }
+  .top:has(.resource-actions) { padding-inline: 6px; gap: 3px; }
+  .resource-actions .energy-ring > span { min-width: 0; font-size: 10px; white-space: nowrap; }
+  .resource-actions .crystal-button { padding-inline: 3px; gap: 2px; }
+  .top .resource-actions .booster-button { min-width: 30px; }
+  .resource-invite .invite-share > .btn { font-size: 11px; }
+  .resource-invite .invite-share-reward { padding-inline: 2px; font-size: 11px; }
+  .top:has(.back) .resource-invite { display: none; }
+}
+
+@media (max-width: 700px) {
+  .channel-header:has(.resource-actions) { flex-wrap: wrap; }
+  .channel-header:has(.resource-actions) > .channel-author { flex: 1 1 100%; }
+  .channel-header > .resource-actions { justify-content: space-between; width: 100%; }
 }
 
 .worlds-home .owned-stories + .btn { margin-top: 12px; }
