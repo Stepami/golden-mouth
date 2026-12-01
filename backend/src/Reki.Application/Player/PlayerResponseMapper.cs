@@ -37,14 +37,6 @@ public static partial class PlayerResponseMapper
 
     public static EnergyWalletResponse ToEnergyWalletResponse(this PlayerProfile player) => player.Wallet.ToResponse();
 
-    public static FavoriteSurveyResponse ToFavoriteSurveyResponse(this FavoriteSurveyDecision? decision) =>
-        decision switch
-        {
-            null => new(FavoriteSurveyStatus.Pending),
-            { Choice: { } choice } => new(FavoriteSurveyStatus.Answered, choice),
-            _ => new(FavoriteSurveyStatus.Skipped),
-        };
-
     [MapperIgnoreSource(nameof(PlayerStreak.PlayerId))]
     public static partial PlayerStreakResponse ToPlayerStreakResponse(this PlayerStreak streak);
 

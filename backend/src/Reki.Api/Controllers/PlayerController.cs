@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Reki.Api.Requests.Player;
 using Reki.Application.Player;
+using Reki.Application.Player.ClaimSurveyDisplayCommand;
 using Reki.Application.Player.DeletePlayerCommand;
-using Reki.Application.Player.GetFavoriteSurvey;
 using Reki.Application.Player.GetReferral;
 using Reki.Application.Player.MergePlayersCommand;
 using Reki.Application.Player.RefreshDailyChallengeCommand;
@@ -42,15 +42,10 @@ public sealed class PlayerController(
     public async Task<Ok<PlayerStreakResponse>> GetPlayerStreakAsync(CancellationToken cancellationToken) =>
         TypedResults.Ok((await sender.Send(new PlayerStreakQuery(rekiContext.PlayerId), cancellationToken)).ToPlayerStreakResponse());
 
-    [HttpGet("favorite-survey", Name = "GetFavoriteSurvey")]
-    public async Task<Ok<FavoriteSurveyResponse>> GetFavoriteSurveyAsync(CancellationToken cancellationToken) =>
-        TypedResults.Ok(await sender.Send(new FavoriteSurveyQuery(rekiContext.PlayerId), cancellationToken));
-
-    [HttpPut("favorite-survey", Name = "SaveFavoriteSurvey")]
-    public async Task<Ok<FavoriteSurveyResponse>> SaveFavoriteSurveyAsync(
-        SaveFavoriteSurveyRequest request,
-        CancellationToken cancellationToken) =>
-        TypedResults.Ok(await sender.Send(request.ToSaveFavoriteSurvey(rekiContext.PlayerId), cancellationToken));
+    [HttpPost("survey-display", Name = "ClaimSurveyDisplay")]
+    [ActionName("ClaimSurveyDisplay")]
+    public async Task<Ok<bool>> ClaimSurveyDisplayAsync(CancellationToken cancellationToken) =>
+        TypedResults.Ok(await sender.Send(new ClaimSurveyDisplay(rekiContext.PlayerId), cancellationToken));
 
     [HttpPatch("settings", Name = "UpdateSettings")]
     [ActionName("UpdateSettings")]

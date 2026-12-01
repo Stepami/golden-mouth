@@ -11,13 +11,13 @@ internal sealed class MongoPlayerRepository(
     IMongoDatabase database,
     MongoSessionProvider sessionProvider) : IPlayerRepository
 {
-    private const string FavoriteSurveyField = nameof(PlayerFavoriteSurveyDocument.FavoriteSurvey);
+    private const string SurveyDisplayClaimedField = nameof(PlayerSurveyDisplayDocument.SurveyDisplayClaimed);
 
     private readonly IMongoCollection<PlayerProfile> _players =
         database.GetCollection<PlayerProfile>(MongoCollections.Players);
 
-    private readonly IMongoCollection<PlayerFavoriteSurveyDocument> _playerSurveys =
-        database.GetCollection<PlayerFavoriteSurveyDocument>(MongoCollections.Players);
+    private readonly IMongoCollection<PlayerSurveyDisplayDocument> _playerSurveyDisplays =
+        database.GetCollection<PlayerSurveyDisplayDocument>(MongoCollections.Players);
 
     public async ValueTask<PlayerProfile?> GetPlayerAsync(
         ExternalUserId externalUserId,
@@ -31,29 +31,16 @@ internal sealed class MongoPlayerRepository(
         await _players.Find(sessionProvider, item => item.Id == playerId)
             .FirstOrDefaultAsync(cancellationToken);
 
-    public async ValueTask<FavoriteSurveyDecision?> GetFavoriteSurveyAsync(PlayerId playerId, CancellationToken cancellationToken) =>
-        await _playerSurveys.Find(item => item.Id == playerId)
-            .Project(item => item.FavoriteSurvey)
-            .FirstOrDefaultAsync(cancellationToken);
-
-    public async ValueTask<FavoriteSurveyDecision?> SaveFavoriteSurveyAsync(
+    public async ValueTask<bool> ClaimSurveyDisplayAsync(
         PlayerId playerId,
-        FavoriteSurveyDecision decision,
         CancellationToken cancellationToken)
     {
-        var firstDecision = new BsonDocument("$ifNull", new BsonArray
-        {
-            "$" + FavoriteSurveyField,
-            new BsonDocument("$literal", decision.ToBsonDocument()),
-        });
-        var pipeline = PipelineDefinition<PlayerFavoriteSurveyDocument, PlayerFavoriteSurveyDocument>.Create(
-            new BsonDocument("$set", new BsonDocument(FavoriteSurveyField, firstDecision)));
-        var saved = await _playerSurveys.FindOneAndUpdateAsync(
-            item => item.Id == playerId,
-            Builders<PlayerFavoriteSurveyDocument>.Update.Pipeline(pipeline),
-            new FindOneAndUpdateOptions<PlayerFavoriteSurveyDocument> { ReturnDocument = ReturnDocument.After },
-            cancellationToken);
-        return saved?.FavoriteSurvey;
+        var filters = Builders<PlayerSurveyDisplayDocument>.Filter;
+        var claimed = await _playerSurveyDisplays.FindOneAndUpdateAsync(
+            filters.Eq(item => item.Id, playerId) & filters.Ne(item => item.SurveyDisplayClaimed, true),
+            Builders<PlayerSurveyDisplayDocument>.Update.Set(item => item.SurveyDisplayClaimed, true),
+            cancellationToken: cancellationToken);
+        return claimed is not null;
     }
 
     public async IAsyncEnumerable<PlayerProfile> GetPlayersForEnergyRecoveryAsync(
@@ -121,11 +108,11 @@ internal sealed class MongoPlayerRepository(
 
     public async ValueTask ReplacePlayerAsync(PlayerProfile player, CancellationToken cancellationToken)
     {
-        // Carry the current survey forward even when gameplay read its profile before the decision was saved.
+        // Preserve the claim even when gameplay loaded the profile before the survey was displayed.
         var replacement = new BsonDocument("$mergeObjects", new BsonArray
         {
             new BsonDocument("$literal", player.ToBsonDocument()),
-            new BsonDocument(FavoriteSurveyField, "$" + FavoriteSurveyField),
+            new BsonDocument(SurveyDisplayClaimedField, "$" + SurveyDisplayClaimedField),
         });
         var pipeline = PipelineDefinition<PlayerProfile, PlayerProfile>.Create(new BsonDocument("$replaceWith", replacement));
         await _players.UpdateOneAsync(
