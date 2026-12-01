@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Sheet } from '../ui'
 import { tap } from './analytics'
-import { assignedSurveySource, showSurveyOnce, surveySourceForScreen, surveySources, type SurveySource } from './survey'
+import { assignedSurveySource, claimSurveyDisplay, surveySourceForScreen, surveySources, type SurveySource } from './survey'
 import './playerSurvey.css'
 
 type CloseReason = 'button' | 'backdrop' | 'escape' | 'back'
@@ -20,14 +20,21 @@ export function usePlayerSurvey(playerId: string | undefined, screen: { id: stri
     if (!active || !playerId) return
     const source = assignedSurveySource(playerId)
     if (surveySourceForScreen(screen.id, navigation.current.from) !== source) return
+    let cancelled = false
+    let requesting = false
     const show = () => {
-      if (document.querySelector('.sheet-bg, [role="dialog"]')) return
-      if (showSurveyOnce(playerId)) { setOpened({ playerId, screen, source }); tap('survey_shown', { source }) }
+      if (requesting || document.querySelector('.sheet-bg, [role="dialog"]')) return
+      requesting = true
+      void claimSurveyDisplay(playerId).then(granted => {
+        if (cancelled || !granted || document.querySelector('.sheet-bg, [role="dialog"]')) return
+        setOpened({ playerId, screen, source })
+        tap('survey_shown', { source })
+      }).finally(() => { requesting = false })
     }
     show()
     const observer = new MutationObserver(show)
     observer.observe(document.body, { childList: true, subtree: true })
-    return () => observer.disconnect()
+    return () => { cancelled = true; observer.disconnect() }
   }, [active, playerId, screen])
   const close = useCallback((kind: CloseReason = 'back') => {
     setOpened(undefined)

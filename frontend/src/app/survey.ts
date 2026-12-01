@@ -1,8 +1,11 @@
+import { api } from '../api/client'
+
 const prefix = 'reki:survey:v1:'
 export const surveySources = ['post_result', 'conversation', 'profile'] as const
 export type SurveySource = typeof surveySources[number]
 const sources = new Map<string, SurveySource>()
-const shown = new Set<string>()
+const claimed = new Set<string>()
+const claims = new Map<string, Promise<boolean>>()
 
 function read(key: string) {
   try { return localStorage.getItem(prefix + key) } catch { return null }
@@ -29,9 +32,16 @@ export function assignedSurveySource(playerId: string): SurveySource {
   return source
 }
 
-export function showSurveyOnce(playerId: string) {
-  if (shown.has(playerId) || read(`shown:${playerId}`) === '1') return false
-  shown.add(playerId)
-  write(`shown:${playerId}`, '1')
-  return true
+export function claimSurveyDisplay(playerId: string): Promise<boolean> {
+  if (claimed.has(playerId) || read(`claimed:${playerId}`) === '1') return Promise.resolve(false)
+  const pending = claims.get(playerId)
+  if (pending) return pending
+  const request = api.claimSurveyDisplay().then(granted => {
+    claimed.add(playerId)
+    write(`claimed:${playerId}`, '1')
+    return granted
+  }).catch(() => false)
+  // Keep the result for this page, including errors: a lost grant must not trigger a retry.
+  claims.set(playerId, request)
+  return request
 }
