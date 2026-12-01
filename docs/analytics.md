@@ -40,6 +40,7 @@
 | `session_start`, `app_hidden`, `app_visible` | открытие, сворачивание, возврат | platform, ms_on_screen |
 | `screen_view`, `screen_leave` | смена экрана | screen, prev, ms (время на экране) |
 | `tap` | вкладка, главная / вторая кнопка экрана | id (`tab`, `cta_main`, `cta_second`), to |
+| `tap` с `id=survey_shown` / `survey_closed` | показ внешнего опроса в выбранной точке / закрытие | `source=app`; у закрытия `kind=button\|backdrop\|escape\|back`; без ответов и признака отправки формы; DEV-предпросмотр эти события не отправляет |
 | `onboarding_step` | шаги онбординга | step (age / world / channel / world_settings / done), ok, world, address, star |
 | `post_publish`, `post_result` | пост и его итог | len, own_words (происхождение черновика); delta, virality (`none`, `viral`, `flop`, `viralCard`, `flopGuard`) |
 | `tap` с `id=result_card_viewed` | карточка фактически показалась после подтверждённого результата; один раз на публикацию в сессии | `kind=gain\|loss\|unchanged` |
@@ -52,6 +53,10 @@
 | `share` | поделиться | to (chat / story) |
 | `challenge_post` | пост в зарубу | kind, own |
 | `report`, `crisis_shown` | жалоба, кризис | reason, adult |
+
+Опрос показывается зарегистрированному игроку один раз в канале `03-5_stage` в данном браузере: отметка хранится в localStorage по аккаунту, при недоступности — только в памяти страницы. Другой браузер/устройство, очистка хранилища и перезагрузка без localStorage допускают повтор. Серверного claim, случайных групп и счётчиков сессий нет. Закрытие не означает отправку ответа.
+
+В `survey_shown`/`survey_closed` и скрытом поле Яндекс Формы используется константа `source=app` / `survey_source=app`. Игровые ID, сессии, инвайты, токены и тексты постов форме не передаются; связи ответа с игроком нет. DEV-просмотр использует `preview_app`, не меняет отметку показа и не пишет события опроса.
 
 ## Что пишет бэкенд сам
 
