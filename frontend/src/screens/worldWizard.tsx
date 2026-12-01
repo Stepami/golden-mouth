@@ -1,14 +1,13 @@
-import { InviteShareButton } from '../ui/InviteShareButton'
 import { clearGuestHandoff, readGuestHandoff, setRegistrationConsent } from '../app/landing/guestHandoff'
 import { draftKey, hasPostDraft, savePostDraft } from '../app/postDraft'
-import { event, tap, trackInviteAction } from '../app/analytics'
+import { event, tap } from '../app/analytics'
 import { registerGameOnboarding, onboardingWorldSaved, nextStoryWorldSaved } from '../app/GameOnboardingState'
 import { NextStoryProgress } from '../app/NextStory'
 import { hasAccess, needsRegistration } from '../api/auth'
 import { clearLandingWorld, pendingLandingWorld } from '../app/landing/experiment'
 import {PushNotifications} from '../app/push/PushNotifications'
 import {InstallApp} from '../app/install/InstallApp'
-import { Resources } from '../ui/Resources'
+import { ResourcesWithInvite } from '../ui/Resources'
 import { WorldSwitchDialog } from '../ui/WorldSwitchDialog'
 import { WorldCover } from '../ui/WorldCover'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -86,11 +85,7 @@ export function ChooseWorld() {
     catch { setError('Не получилось открыть мир. Попробуй ещё раз.') }
     finally { setOpening(null) }
   }
-  const inviteFriend = () => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }
-  return <div className="screen no-tab"><TopBar title="Миры" onBack={nav.params.nextStory === true ? nav.back : undefined} rightPlain right={player ? <div className="worlds-status">
-    <div className="worlds-status-invite"><InviteShareButton label="Позвать друга" onClick={inviteFriend} /></div>
-    <Resources player={player} />
-  </div> : undefined} />
+  return <div className="screen no-tab"><TopBar title="Миры" onBack={nav.params.nextStory === true ? nav.back : undefined} rightPlain right={player ? <ResourcesWithInvite player={player} /> : undefined} />
     <div className="pad world-catalog-page worlds-home">
       <InstallApp entry="banner" />{player && <PushNotifications key={player.id} playerId={player.id} entry="banner" />}{!player && <><h1>Выбери свою историю</h1><p className="muted">Готовые миры доступны сразу.</p></>}
       {getWorldDraft() && <Button secondary onClick={() => nav.push(getWorldDraft()?.definition.templateId === null ? '05-7b_own_world' : '01-4_channel')}>Продолжить настройку</Button>}

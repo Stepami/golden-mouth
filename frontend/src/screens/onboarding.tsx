@@ -1,7 +1,7 @@
 import { guestSignupLabel, useGuestSession } from '../app/landing/guestSession'
 import { acceptedRegistrationConsent, readGuestHandoff, setRegistrationConsent } from '../app/landing/guestHandoff'
 import { landingContext, pendingLandingWorld } from '../app/landing/experiment'
-import { Resources } from '../ui/Resources'
+import { Resources, ResourcesWithInvite } from '../ui/Resources'
 import { DailyTasks } from '../ui/DailyTasks'
 import { Streak } from '../ui/Streak'
 import { displayHandle } from '../app/handle'
@@ -162,7 +162,9 @@ export function ChannelHead({ hideDaily = false, spentBooster }: { hideDaily?: b
   return <>
     <div className="top channel-header">
       {guest ? <div className="channel-author">{identity}</div> : <button className="channel-author" onClick={() => nav.tab(4)}>{identity}</button>}
-      {guest ? <EnergyBadge value={p.postsLeft} /> : <Resources player={profile!} spentBooster={spentBooster} />}
+      {guest ? <EnergyBadge value={p.postsLeft} /> : nav.current === '03-5_stage'
+        ? <ResourcesWithInvite player={profile!} />
+        : <Resources player={profile!} spentBooster={spentBooster} />}
     </div>
     {!guest && !hideDaily && nav.current !== '02-2_live' && <DailyTasks inline={nav.current === '03-5_stage'} />}
   </>

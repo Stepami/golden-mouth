@@ -266,7 +266,6 @@ function Stage() {
           </Card>
           <NextStoryChannelOffer player={p} />
           {runtimeConfig.features.collection && <Card style={{ marginBottom: 10 }} onClick={() => nav.tab(4)}><div className="row"><div style={{ fontSize: 22 }}>🃏</div><div style={{ flex: 1 }}><b>Коллекция {p.collection.filter(c => c.open).length}/12</b></div><span className="muted">›</span></div></Card>}
-          <Button secondary style={{ marginBottom: 10 }} onClick={() => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }}>Позвать друга</Button>
         </div>
       </WorldContext>
       <div className="pad channel-posts">
