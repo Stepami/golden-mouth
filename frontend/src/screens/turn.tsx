@@ -13,7 +13,7 @@ import { ResultCrowd } from '../ui/ResultCrowd'
 import { DailyTasks } from '../ui/DailyTasks'
 import { DailyTaskResult, dailyTaskBaseline, type DailyTaskBaseline } from '../ui/DailyTaskResult'
 import { useResultHaptics } from '../ui/resultHaptics'
-import { BoosterOfferShop, Resources } from '../ui/Resources'
+import { BoosterOfferShop, EnergyCountdown, Resources } from '../ui/Resources'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { shareStory, shareURL } from '@tma.js/sdk'
@@ -121,7 +121,7 @@ export function Compose() {
       nav.replace('02-2_live', { text, ownWords: draft.ownWords, repostId })
     } else {
       track('limit_reached')
-      nav.replace('04-1_limit')
+      nav.replace('02-2b_publish_error', { text, repostId, status: 409, energyEmpty: true })
     }
   }
   return (
@@ -267,22 +267,47 @@ export function Live() {
 
 function PublishError() {
   const nav = useNav()
+  const { player, refresh } = useStore()
   const text = typeof nav.params.text === 'string' ? nav.params.text : firstPost.text.replace(' 🫠', '')
   const uncertain = nav.params.uncertain === true
   const status = nav.params.status as number | undefined
-  const explanation = uncertain ? 'Не удалось подтвердить публикацию. Проверь канал, прежде чем отправлять пост снова.' : status === 409 ? 'Энергия закончилась. Новая появится в 9:00. Черновик сохранён.' : status === 422 ? 'Так не получится, попробуй по-другому. Черновик сохранён.' : status === 503 ? 'Не получилось подготовить публикацию. Твой текст сохранён, попробуй позже.' : 'Не получилось опубликовать пост. Текст сохранён.'
+  const knownEmpty = nav.params.energyEmpty === true
+  const conflict = !uncertain && status === 409
+  const [confirmedEmpty, setConfirmedEmpty] = useState<boolean | undefined>()
+  useEffect(() => {
+    if (!conflict || knownEmpty) return
+    let active = true
+    void refresh().then(profile => {
+      if (active) setConfirmedEmpty(profile?.postsLeft === 0)
+    })
+    return () => { active = false }
+  }, [conflict, knownEmpty, refresh])
+  const energyEmpty = conflict && (knownEmpty || confirmedEmpty === true)
+  const checking = conflict && !knownEmpty && confirmedEmpty === undefined
+  const explanation = uncertain ? 'Не удалось подтвердить публикацию. Проверь канал, прежде чем отправлять пост снова.'
+    : checking ? 'Проверяем остаток энергии. Черновик сохранён.'
+    : status === 422 ? 'Так не получится, попробуй по-другому. Черновик сохранён.'
+    : status === 503 ? 'Не получилось подготовить публикацию. Твой текст сохранён, попробуй позже.'
+    : 'Не получилось опубликовать пост. Текст сохранён.'
+  const openDraft = () => nav.replace('02-1_compose', { text, repostId: nav.params.repostId })
 
   return (
     <div className="screen no-tab">
       <ChannelHead />
       <div className="pad" style={{ opacity: .45 }}><div className="card"><div className="small muted">{uncertain ? 'статус неизвестен' : 'не опубликовано'}</div>{text}</div></div>
       <div className="sheet-bg" style={{ background: 'rgba(8,8,12,.65)' }}>
-        <div className="sheet" role="alert" aria-live="assertive">
-          <div style={{ fontSize: 24, fontWeight: 800, marginBottom: 8 }}>{uncertain ? 'Не удалось подтвердить публикацию' : 'Пост не опубликован'}</div>
-          <div className="muted" style={{ marginBottom: 20 }}>{explanation}</div>
-          <Button onClick={() => nav.replace('02-1_compose', { text, repostId: nav.params.repostId })}>Изменить текст</Button>
-          <Button secondary onClick={() => nav.replace('03-5_stage')}>В канал</Button>
-
+        <div className="sheet energy-wait-sheet" role="alert" aria-live="assertive">
+          <h2>{energyEmpty ? 'Энергия закончилась' : uncertain ? 'Не удалось подтвердить публикацию' : 'Пост не опубликован'}</h2>
+          {energyEmpty && player ? <>
+            <p className="muted">Черновик сохранён.</p>
+            <EnergyCountdown player={player} />
+            <Button onClick={() => nav.replace('03-3_feed')}>В ленту</Button>
+            <Button secondary onClick={openDraft}>К черновику</Button>
+          </> : <>
+            <p className="muted">{explanation}</p>
+            <Button onClick={openDraft}>Изменить текст</Button>
+            <Button secondary onClick={() => nav.replace('03-5_stage')}>В канал</Button>
+          </>}
         </div>
       </div>
     </div>
@@ -731,7 +756,7 @@ export function Thread() {
     const starTask = dailyTasks.find(task => task.type === 'starComment' && !task.done)
     let starSaved = false
     let commentingProgress: ReturnType<typeof refresh> | undefined
-    if (player.postsLeft < 1 && !draft.submitted) { setReplyError('Энергия закончилась. Новая появится в 9:00.'); return }
+    if (player.postsLeft < 1 && !draft.submitted) { setReplyError('Энергия закончилась. До восстановления смотри таймер в шапке.'); return }
     const ctrl = new AbortController()
     controller.current = ctrl
     const key = threadKey

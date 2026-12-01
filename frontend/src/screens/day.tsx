@@ -1,3 +1,4 @@
+import { InviteShareButton } from '../ui/InviteShareButton'
 import './feed.css'
 import { trackInviteAction } from '../app/analytics'
 import { PostLikeAction } from '../ui/PostLikeAction'
@@ -265,7 +266,6 @@ function Stage() {
           </Card>
           <NextStoryChannelOffer player={p} />
           {runtimeConfig.features.collection && <Card style={{ marginBottom: 10 }} onClick={() => nav.tab(4)}><div className="row"><div style={{ fontSize: 22 }}>🃏</div><div style={{ flex: 1 }}><b>Коллекция {p.collection.filter(c => c.open).length}/12</b></div><span className="muted">›</span></div></Card>}
-          <Button secondary style={{ marginBottom: 10 }} onClick={() => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }}>Позвать друга</Button>
         </div>
       </WorldContext>
       <div className="pad channel-posts">
@@ -311,7 +311,9 @@ function Me() {
   return (
     <div className="screen">
       <TopBar title="Я" rightPlain right={<button className="header-action" onClick={() => nav.push('05-8_settings')}>⚙ Настройки</button>} />
-      <div style={{ padding: '0 16px', textAlign: 'center' }}><Avatar seed={p.handle} size={64} style={{ margin: '0 auto 6px' }} /><b style={{ fontSize: 18 }}>{p.name}</b>{p.handle && <div className="small muted" style={{ overflowWrap: 'anywhere' }}>{displayHandle(p.handle)}</div>}<div className="small muted profile-world-name">{worldOf(p.world).emoji} {worldOf(p.world).title}</div></div>
+      <div style={{ padding: '0 16px', textAlign: 'center' }}><Avatar seed={p.handle} size={64} style={{ margin: '0 auto 6px' }} /><b style={{ fontSize: 18 }}>{p.name}</b>{p.handle && <div className="small muted" style={{ overflowWrap: 'anywhere' }}>{displayHandle(p.handle)}</div>}<div className="small muted profile-world-name">{worldOf(p.world).emoji} {worldOf(p.world).title}</div>
+        <div className="profile-share"><InviteShareButton onClick={() => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }} /></div>
+      </div>
       <div className="pad">
         <Segmented options={[{ id: 'overview', label: 'Обзор' }, { id: 'marked', label: 'Отмеченные' }]} value={tab} onChange={value => { setTab(value); nav.replace('05-5_collection', { ...nav.params, profileTab: value }) }} />
       </div>
@@ -382,7 +384,11 @@ function Settings() {
     if (value === 'address') setAddress(p.address)
     setError(''); setPanel(value)
   }
-  const row = (t: string, r: string, last = false, onClick?: () => void) => <button type="button" onClick={onClick} disabled={!onClick || saving} className="row" style={{ width: '100%', textAlign: 'left', color: 'inherit', background: 'none', border: 'none', padding: '12px 0', borderBottom: last ? 'none' : '1px solid var(--line2)' }}><div style={{ flex: 1 }}>{t}</div><span className="muted">{r}</span></button>
+  const row = (label: string, detail: string, onClick?: () => void) => (
+    <button type="button" onClick={onClick} disabled={!onClick || saving} className="settings-row">
+      <span>{label}</span><span className="muted">{detail}</span>
+    </button>
+  )
   const setD = async (d: Drama) => {
     if (saving) return
     setSaving(true); setError('')
@@ -394,29 +400,43 @@ function Settings() {
     <div className="screen no-tab settings-screen">
       <TopBar onBack={nav.back} title="Настройки" />
       <div className="pad settings-grid">
-        <Card style={{ padding: '2px 14px', marginBottom: 12 }}>
-          <h2 className="settings-group-title">Мир и канал</h2>
-          <div style={{ padding: '12px 0' }}><div>🌩 Градус драмы</div><div className="small muted" style={{ margin: '2px 0 8px' }}>Сколько хейта и скандалов в мире. Фильтр 14+ работает всегда</div>
-            <Segmented value={drama} onChange={setD} options={[{ id: 'soft', label: 'мягко' }, { id: 'mid', label: 'средне' }, { id: 'hot', label: 'остро' }, { id: 'off', label: 'без хейта' }]} /></div>
-          {row('🎙 Голос канала', `${p.voice} ›`, false, () => nav.push('05-9_voice'))}
-        </Card>
-        <Card style={{ padding: '2px 14px', marginBottom: 12 }}>
-          <h2 className="settings-group-title">Профиль</h2>
-          {row('🙂 Как к тебе обращаться', `${{ she: 'она', he: 'он', nick: 'по нику' }[p.address]} ›`, false, () => openPanel('address'))}
-          <AvatarPersonalization enabled={personalizeAvatar} onChange={enabled => setAvatarPersonalization(p.id, enabled)} />
-          <div className="row" style={{ marginBottom: 12 }}><Avatar seed={p.handle} size={48} /><span className="small muted">Выбор сохраняется на этом устройстве.</span></div>
-          </Card>
-        <Card style={{ padding: '2px 14px', marginBottom: 12 }}>
-          <h2 className="settings-group-title">Приложение</h2>
-          <PushNotifications key={p.id} playerId={p.id} />
-          <InstallApp entry="settings" />
-          {row('✨ Реки+', '349 ₽ ›', false, () => nav.push('04-2_fake_door'))}{row('📋 Правила публикаций', '›', false, () => nav.push('06-4_rules'))}{row('🔒 Мои данные и правила', 'Скоро', false)}{row('✉ Поддержка', 'Скоро', true)}
-        </Card>
-        <section className="settings-account card"><h2 className="settings-group-title">Аккаунт</h2>
-        <button onClick={logOut} disabled={loggingOut} className="card" style={{ width: '100%', textAlign: 'center', marginBottom: 12 }}>{loggingOut ? 'Выходим…' : 'Выйти'}</button>
-        <button onClick={() => setDel(true)} className="card" style={{ width: '100%', textAlign: 'center', color: 'var(--accent)', background: 'transparent', border: '1px solid #FF6B8B55' }}>Удалить аккаунт и всё</button>
-        <div className="small muted" style={{ textAlign: 'center', marginTop: 8 }}>Удалим канал, переписку и коллекцию. Вернуть будет нельзя</div>
-        </section>
+        <div className="settings-column">
+          <section className="settings-group card" aria-labelledby="settings-world">
+            <h2 className="settings-group-title" id="settings-world">Мир и канал</h2>
+            <div className="settings-drama">
+              <div>🌩 Градус драмы</div>
+              <p className="small muted">Сколько хейта и скандалов в мире. Фильтр 14+ работает всегда</p>
+              <Segmented value={drama} onChange={setD} options={[{ id: 'soft', label: 'мягко' }, { id: 'mid', label: 'средне' }, { id: 'hot', label: 'остро' }, { id: 'off', label: 'без хейта' }]} />
+            </div>
+            {row('🎙 Голос канала', `${p.voice} ›`, () => nav.push('05-9_voice'))}
+          </section>
+          <section className="settings-group card" aria-labelledby="settings-profile">
+            <h2 className="settings-group-title" id="settings-profile">Профиль</h2>
+            {row('🙂 Как к тебе обращаться', `${{ she: 'она', he: 'он', nick: 'по нику' }[p.address]} ›`, () => openPanel('address'))}
+            <AvatarPersonalization enabled={personalizeAvatar} onChange={enabled => setAvatarPersonalization(p.id, enabled)} />
+            <div className="row settings-avatar-preview"><Avatar seed={p.handle} size={48} /><span className="small muted">Выбор сохраняется на этом устройстве.</span></div>
+          </section>
+        </div>
+        <div className="settings-column">
+          <section className="settings-group card" aria-labelledby="settings-app">
+            <h2 className="settings-group-title" id="settings-app">Приложение</h2>
+            {row('Поделиться с другом', '›', () => { trackInviteAction('invite_opened'); nav.push('04-3_invite') })}
+            <PushNotifications key={p.id} playerId={p.id} />
+            <InstallApp entry="settings" />
+            {row('✨ Реки+', '349 ₽ ›', () => nav.push('04-2_fake_door'))}
+            {row('📋 Правила публикаций', '›', () => nav.push('06-4_rules'))}
+            {row('🔒 Мои данные и правила', 'Скоро')}
+            {row('✉ Поддержка', 'Скоро')}
+          </section>
+          <section className="settings-group card" aria-labelledby="settings-account">
+            <h2 className="settings-group-title" id="settings-account">Аккаунт</h2>
+            <button type="button" className="settings-row" onClick={logOut} disabled={loggingOut}>{loggingOut ? 'Выходим…' : 'Выйти'}</button>
+            <div className="settings-delete">
+              <button type="button" className="settings-row settings-danger" onClick={() => setDel(true)}>Удалить аккаунт и всё</button>
+              <p className="small muted">Удалим канал, переписку и коллекцию. Вернуть будет нельзя.</p>
+            </div>
+          </section>
+        </div>
       </div>
       {error && !panel && <div className="pad small" role="alert">{error}</div>}
       {panel && <Sheet onClose={() => { if (!saving) setPanel(null) }}>
