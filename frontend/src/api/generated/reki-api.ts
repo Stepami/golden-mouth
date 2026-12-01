@@ -909,6 +909,53 @@ export class PostsClient {
     /**
      * @return OK
      */
+    getQuote(worldId: string, starId: string, content: string, signal?: AbortSignal): Promise<SwaggerResponse<QuoteResponse | null>> {
+        let url_ = this.baseUrl + "/posts/{worldId}/quotes/{starId}?";
+        if (worldId === undefined || worldId === null)
+            throw new globalThis.Error("The parameter 'worldId' must be defined.");
+        url_ = url_.replace("{worldId}", encodeURIComponent("" + worldId));
+        if (starId === undefined || starId === null)
+            throw new globalThis.Error("The parameter 'starId' must be defined.");
+        url_ = url_.replace("{starId}", encodeURIComponent("" + starId));
+        if (content === undefined || content === null)
+            throw new globalThis.Error("The parameter 'content' must be defined and cannot be null.");
+        else
+            url_ += "content=" + encodeURIComponent("" + content) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetQuote(_response);
+        });
+    }
+
+    protected processGetQuote(response: Response): Promise<SwaggerResponse<QuoteResponse | null>> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as QuoteResponse;
+            return new SwaggerResponse(status, _headers, result200);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<SwaggerResponse<QuoteResponse | null>>(new SwaggerResponse(status, _headers, null as any));
+    }
+
+    /**
+     * @return OK
+     */
     createPost(worldId: string, body: CreatePostRequest, signal?: AbortSignal): Promise<SwaggerResponse<CreatePostResponse>> {
         let url_ = this.baseUrl + "/posts?";
         if (worldId === undefined || worldId === null)
@@ -2346,6 +2393,15 @@ export interface ProblemDetails {
     status?: number | null;
     detail?: string | null;
     instance?: string | null;
+
+    [key: string]: any;
+}
+
+export interface QuoteResponse {
+    id: string;
+    starId: string;
+    worldId: string;
+    content: string;
 
     [key: string]: any;
 }

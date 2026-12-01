@@ -23,6 +23,7 @@ namespace Reki.Infrastructure.Mongo;
 [BsonSerializer<NotificationId>]
 [BsonSerializer<PlayerId>]
 [BsonSerializer<PostId>]
+[BsonSerializer<QuoteId>]
 [BsonSerializer<SessionId>]
 [BsonSerializer<SkillId>]
 [BsonSerializer<StarId>]
@@ -46,6 +47,7 @@ internal static partial class MongoClassMappings
         BsonSerializer.TryRegisterSerializer(new NotificationIdBsonSerializer());
         BsonSerializer.TryRegisterSerializer(new PlayerIdBsonSerializer());
         BsonSerializer.TryRegisterSerializer(new PostIdBsonSerializer());
+        BsonSerializer.TryRegisterSerializer(new QuoteIdBsonSerializer());
         BsonSerializer.TryRegisterSerializer(new SessionIdBsonSerializer());
         BsonSerializer.TryRegisterSerializer(new SkillIdBsonSerializer());
         BsonSerializer.TryRegisterSerializer(new StarIdBsonSerializer());
@@ -216,6 +218,8 @@ internal static partial class MongoClassMappings
                     item.FlopReason,
                     item.RepostId));
         });
+        RegisterWithMongoId<Quote, QuoteId>(item => item.Id, true, classMap =>
+            classMap.MapCreator(item => new Quote(item.Id, item.StarId, item.WorldId, item.Content)));
         RegisterWithMongoId<World, WorldId>(item => item.Id, configure: classMap =>
         {
             classMap.MapMember(item => item.Roles).SetDefaultValue(Array.Empty<string>());

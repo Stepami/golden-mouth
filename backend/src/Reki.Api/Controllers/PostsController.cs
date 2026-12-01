@@ -7,6 +7,7 @@ using Reki.Api.Requests.Posts;
 using Reki.Application.Posts;
 using Reki.Application.Posts.CreatePostCommand;
 using Reki.Application.Posts.GetPostDetail;
+using Reki.Application.Posts.GetQuote;
 using Reki.Application.Posts.LikePostCommand;
 using Reki.Application.Posts.Responses;
 using Reki.Application.Posts.Responses.FeedItem;
@@ -27,6 +28,16 @@ namespace Reki.Api.Controllers;
 [Route("posts")]
 public sealed class PostsController(ISender sender) : ControllerBase
 {
+    [HttpGet("{worldId}/quotes/{starId}", Name = "GetQuote")]
+    [ActionName("GetQuote")]
+    [ProducesResponseType<QuoteResponse>(StatusCodes.Status200OK, "application/json")]
+    public async Task<JsonResult> GetQuoteAsync(
+        WorldId worldId,
+        StarId starId,
+        [FromQuery, BindRequired] string content,
+        CancellationToken cancellationToken) =>
+        new((await sender.Send(new QuoteQuery(worldId, starId, content), cancellationToken))?.MapQuote());
+
     [HttpPost(Name = "CreatePost")]
     [ActionName("CreatePost")]
     public async Task<Ok<CreatePostResponse>> CreatePostAsync(

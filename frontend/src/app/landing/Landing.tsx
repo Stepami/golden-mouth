@@ -4,8 +4,8 @@ import { worlds as templates } from '../../api/worldContent'
 import type { World } from '../../api/types'
 import { Button } from '../../ui'
 import { screenView, trackLanding, trackLandingAuth } from '../analytics'
-import { assignLanding, eveningCampaign, landingWorldVariant, requestedVariant, isStoryLanding } from './experiment'
-import { afterHoursCover, eveningCampaigns } from './eveningCampaigns'
+import { assignLanding, landingCampaign, landingWorldVariant, requestedVariant, isStoryLanding } from './experiment'
+import { afterHoursCover, landingCampaigns } from './landingCampaigns'
 import { eveningGuestStory } from './eveningGuestStory'
 import { hogwartsGuestStory } from './hogwartsGuestStory'
 import './landing.css'
@@ -50,9 +50,9 @@ export function Landing({ onContinue, preview = false }: { onContinue: (worldId?
     onContinue(worldId)
   }
   if (hero && isStoryLanding(variant)) {
-    const campaign = eveningCampaign(variant)
+    const campaign = landingCampaign(variant)
     const evening = landingWorldVariant(variant) === 'evening'
-    const campaignStory = campaign && eveningCampaigns[campaign]
+    const campaignStory = campaign && landingCampaigns[campaign]
     const story = campaignStory || (evening ? eveningGuestStory : hogwartsGuestStory)
     const cover = campaign === 'evening-after-hours' ? afterHoursCover : evening
       ? { cover: '/landing/evening-full.png', smallCover: '/landing/evening-480.jpg' }

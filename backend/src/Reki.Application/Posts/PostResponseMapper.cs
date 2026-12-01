@@ -1,6 +1,7 @@
 using System.Globalization;
 using Reki.Application.Posts.AI;
 using Reki.Application.Posts.AI.Feed;
+using Reki.Application.Posts.Responses;
 using Reki.Application.Posts.Responses.Comment;
 using Reki.Application.Posts.Responses.FeedItem;
 using Reki.Application.Posts.Responses.PostDetail;
@@ -14,6 +15,9 @@ namespace Reki.Application.Posts;
 [Mapper]
 public static partial class PostResponseMapper
 {
+    public static QuoteResponse MapQuote(this Quote quote) =>
+        new(quote.Id, quote.StarId, quote.WorldId, quote.Content);
+
     public static StarFeedSourceComment ToFeedSourceComment(this GameComment comment) =>
         new(comment.Id, comment.ParentCommentId, comment.AuthorId, comment.Text);
 
