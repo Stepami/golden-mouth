@@ -46,5 +46,6 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="Reki.Tests"/>
+        <EmbeddedResource Include="Mongo/Migrations/world-quotes.json"/>
     </ItemGroup>
 </Project>

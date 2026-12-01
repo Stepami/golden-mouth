@@ -67,7 +67,7 @@ public sealed class TestSessionFixture : IAsyncInitializer, IAsyncDisposable
         using var cursor = await Database.ListCollectionNamesAsync(cancellationToken: cancellationToken);
         var collections = await cursor.ToListAsync(cancellationToken);
         await Task.WhenAll(collections.Where(name =>
-                !name.StartsWith("ticker_", StringComparison.Ordinal) && name != "world_templates" &&
+                !name.StartsWith("ticker_", StringComparison.Ordinal) && name != "world_templates" && name != "quotes" &&
                 name != options.MigrationsCollectionName && name != options.MigrationsLockCollectionName &&
                 name != new OpenIddictMongoDbOptions().ApplicationsCollectionName)
             .Select(collection => Database.GetCollection<BsonDocument>(collection)
