@@ -176,7 +176,7 @@ export function WorldAdvanced({ draft, saving, error, uncertain, onSave, onCheck
     </div>}
     <WorldCardPreview title={d.title.trim() || 'Твой мир'} emoji={d.emoji.trim() || '✨'}
       description={(d.summary !== 'Твоя история' && d.summary.trim()) || d.description.trim() || 'Здесь появится описание мира.'} />
-    {section('world', 'Мир и начало истории', 'Завязка и оформление карточки', <>
+    {section('world', editing ? 'Карточка мира и завязка' : 'Мир и начало истории', editing ? 'Название, описание и сцена перед первым постом' : 'Завязка и оформление карточки', <>
       <div className="world-editor-title">{text('emoji', 'Значок', { maxLength: 8, info: { topic: 'emoji' } })}{text('title', 'Название мира', { maxLength: 120, required: true, info: { topic: 'title' } })}</div>
       {text('description', 'О чём этот мир', { rows: 3, required: true, help: ownWorld ? 'Опиши место и что в нём происходит.' : 'Что здесь необычного и какие истории хочется прожить?', info: { topic: 'description' } })}
       {text('firstContext', 'С чего начинается история', { rows: 3, help: ownWorld ? 'Напиши, что случилось перед первым постом.' : 'Если оставить пустым, в канале появится описание мира.', info: { topic: 'firstContext' } })}
@@ -186,7 +186,7 @@ export function WorldAdvanced({ draft, saving, error, uncertain, onSave, onCheck
         {text('firstPrompt', 'Подсказка для первого поста', { rows: 2, help: 'Задай вопрос, с которого можно начать пост.', info: { topic: 'firstPrompt' } })}
       </details>
     </>)}
-    {section('person', 'Твой персонаж', d.name ? [d.name, role].filter(Boolean).join(' · ') : 'Имя, роль и портрет', <>
+    {section('person', editing ? 'За кого ты играешь' : 'Твой персонаж', d.name ? [d.name, role].filter(Boolean).join(' · ') : 'Имя, роль и портрет', <>
       {ownWorld && <p className="small muted">Характер твоего персонажа раскрывается в твоих постах и ответах.</p>}
       {custom && player && <div className="world-editor-action">
         <button ref={copyButton} type="button" className="btn secondary" aria-haspopup="dialog" onClick={() => setChoosingCharacter(true)}>Скопировать персонажа</button>
@@ -207,7 +207,7 @@ export function WorldAdvanced({ draft, saving, error, uncertain, onSave, onCheck
       </details>
       {!ownWorld && <StringList title="Варианты роли" help="Добавь роли, из которых можно будет выбрать перед входом." values={d.roles} maxLength={80} onChange={roles => update({ roles })} />}
     </>)}
-    {section('heroes', custom ? 'Герои вокруг тебя' : 'Герои вокруг тебя *', 'Пишут в ленте и отвечают на посты', <>
+    {section('heroes', editing ? 'Герои и их реплики' : custom ? 'Герои вокруг тебя' : 'Герои вокруг тебя *', editing ? 'Кто появляется в ленте и как отвечает' : 'Пишут в ленте и отвечают на посты', <>
       <p className="small muted">Добавь хотя бы одного героя. Твой персонаж сюда не входит.</p>
       {d.stars.map(star => {
         const count = missingFields.filter(field => field.id.startsWith(starField(star.id, ''))).length
@@ -235,13 +235,13 @@ export function WorldAdvanced({ draft, saving, error, uncertain, onSave, onCheck
         {issue?.id === 'add-hero' && <p id="add-hero-help" className="small down" role="alert">{issue.message}</p>}
       </div>
     </>)}
-    {section('mood', 'Настроение истории', ownWorld ? 'Сложность и драма' : 'Сложность, драма и стиль подсказок', <>
+    {section('mood', editing ? 'Сложность и градус драмы' : 'Настроение истории', editing ? (ownWorld ? 'Рост канала, риск провала и напряжённость истории' : 'Рост канала, напряжённость и стиль подсказок') : ownWorld ? 'Сложность и драма' : 'Сложность, драма и стиль подсказок', <>
       {!ownWorld && text('voice', 'Стиль подсказок для постов', { rows: 2, maxLength: 200, required: true, placeholder: 'Например, с любопытством и добрым юмором' })}
       <DifficultyPicker definition={d} info={helpButton('Сложность', { topic: 'difficulty' })} />
       <DramaPicker definition={d} withDifficulty={false} info={helpButton('Градус драмы', { topic: 'drama' })} />
       {!ownWorld && <StringList title="Варианты стиля" help="Готовые варианты для быстрого выбора стиля подсказок." values={d.voices} onChange={voices => update({ voices })} />}
     </>)}
-    {section('rules', 'Особенности мира', 'Что здесь возможно и как всё устроено', <>
+    {section('rules', editing ? 'Правила мира' : 'Особенности мира', 'Что здесь возможно и как всё устроено', <>
       <div className="world-field-label"><p className="small muted">Например: «Магия работает только ночью».</p>
         {helpButton('Особенности мира', { topic: 'rule', value: d.rules.find(rule => !rule.locked && rule.text.trim())?.text })}
       </div>
@@ -251,7 +251,7 @@ export function WorldAdvanced({ draft, saving, error, uncertain, onSave, onCheck
       </div>)}
       <button className="chip" onClick={() => update({ rules: [...d.rules, { text: '', locked: false }] })}>＋ Добавить особенность</button>
     </>)}
-    {section('extra', 'Дополнительные настройки игры', 'Идеи постов и оформление достижений', <>
+    {section('extra', editing ? 'Идеи постов и достижения' : 'Дополнительные настройки игры', editing ? 'Заготовки, примеры для героев и карточки коллекции' : 'Идеи постов и оформление достижений', <>
       <StringList title="Идеи для постов" help="Начала фраз, которые игрок может дописать." values={d.postIdeas} onChange={postIdeas => update({ postIdeas })} info={(label, value) => helpButton(label, { topic: 'postIdea', value })} />
       <StringList title="Примеры постов" help={ownWorld ? 'Образцы текста для героев.' : 'Образцы текста для этого мира.'} values={d.demoPosts} onChange={demoPosts => update({ demoPosts })} info={(label, value) => helpButton(label, { topic: 'demoPost', value })} />
       <details className="editor-extra"><summary>Достижения коллекции · {d.achievements.length}</summary>
