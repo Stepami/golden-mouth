@@ -278,9 +278,11 @@ public sealed class StarFeedJobsTests(ApiFactory factory) : GameApiTestBase(fact
 
         // Assert
         var messages = GetCapturedChatMessages();
-        await Assert.That(messages.Select(message => message.Role)).IsEquivalentTo([ChatRole.System, ChatRole.User]);
-        var prompt = messages[1].Text;
-        await Assert.That(prompt).Contains(selectedStar.GetContextPrompt());
+        await Assert.That(messages.Select(message => message.Role)).IsEquivalentTo([ChatRole.System, ChatRole.System, ChatRole.User]);
+        var prompt = messages[2].Text;
+        await Assert.That(messages[1].Text).Contains(otherStar.Name);
+        await Assert.That(prompt).StartsWith($"Ты — {selectedStar.Name}.");
+        await Assert.That(prompt.Contains("Справочник мира", StringComparison.Ordinal)).IsFalse();
         await Assert.That(prompt).Contains("Твои недавние посты. Выбери другую мысль или действие:" + Environment.NewLine + "Моя история звезды.");
         var history = prompt.Split("Что пишут в ленте:" + Environment.NewLine, StringSplitOptions.None)[1]
             .Split(Environment.NewLine + Environment.NewLine, StringSplitOptions.None)[0]
@@ -342,11 +344,12 @@ public sealed class StarFeedJobsTests(ApiFactory factory) : GameApiTestBase(fact
         await Assert.That((await GetStoredPlayerAsync(9511)).ToJson()).IsEqualTo(before.ToJson());
         await Assert.That((await GetStoredWorldAsync(9511)).ToJson()).IsEqualTo(worldBefore.ToJson());
         var messages = GetCapturedChatMessages();
-        await Assert.That(messages.Count).IsEqualTo(2);
+        await Assert.That(messages.Count).IsEqualTo(3);
         await Assert.That(messages[0].Role).IsEqualTo(ChatRole.System);
-        await Assert.That(messages[1].Role).IsEqualTo(ChatRole.User);
-        var prompt = messages[1].Text;
-        await Assert.That(prompt).Contains(world.GetContextPrompt());
+        await Assert.That(messages[1].Role).IsEqualTo(ChatRole.System);
+        await Assert.That(messages[2].Role).IsEqualTo(ChatRole.User);
+        var prompt = messages[2].Text;
+        await Assert.That(messages[1].Text).IsEqualTo(world.GetContextPrompt(player.Address));
         await Assert.That(prompt).Contains($"{world.GetAuthorName(source.AuthorId)}: {source.Text}");
         await Assert.That(prompt.Split(source.Text).Length).IsEqualTo(2);
         await Assert.That(prompt).Contains(StarFeedEvent.From(sourceEvent).GetInstruction());
@@ -367,7 +370,7 @@ public sealed class StarFeedJobsTests(ApiFactory factory) : GameApiTestBase(fact
         var saved = await repository.GetPostAsync(postId, CancellationToken.None);
         var selectedStar = world.Stars.Single(star => prompt.StartsWith($"Ты — {star.Name}.", StringComparison.Ordinal));
         await Assert.That(saved?.AuthorId).IsEqualTo(selectedStar.Id.ToAuthorId());
-        await Assert.That(prompt).Contains(selectedStar.GetContextPrompt());
+        await Assert.That(prompt).StartsWith($"Ты — {selectedStar.Name}.");
         await Assert.That(saved?.Text).IsEqualTo("На новой карте я тоже не вижу мост.");
         await Assert.That(saved?.CreatedAtUtc).IsEqualTo(now);
         await Assert.That(await Database.GetCollection<GamePost>("posts").CountDocumentsAsync(FilterDefinition<GamePost>.Empty)).IsEqualTo(2);

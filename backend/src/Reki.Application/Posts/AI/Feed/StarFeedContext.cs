@@ -12,6 +12,8 @@ public sealed record StarFeedContext(
     IReadOnlyList<GamePost> OwnPosts,
     IReadOnlyList<GamePost> RecentPosts) : IStarFeedContext
 {
+    public string GetContextPrompt() => World.GetContextPrompt(PlayerAddress);
+
     public string GetPostPrompt()
     {
         var prompt = BuildContext();
@@ -25,10 +27,7 @@ public sealed record StarFeedContext(
 
     internal StringBuilder BuildContext(PostId? sourceId = null)
     {
-        var prompt = new StringBuilder()
-            .AppendLine(Star.GetContextPrompt())
-            .AppendLine(World.GetContextPrompt())
-            .AppendLine(PlayerAddress.GetPlayerNamePolicy(World.Player.Name));
+        var prompt = new StringBuilder().AppendLine($"Ты — {Star.Name}.");
         var seen = new HashSet<PostId>();
         if (sourceId is { } id)
         {

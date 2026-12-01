@@ -24,7 +24,12 @@ internal sealed class StarContentGenerator(
             Напиши от лица своего персонажа один короткий абзац для читателей канала.
             Верни только текст поста.
             """;
-        ChatMessage[] messages = [new(ChatRole.System, policy), new(ChatRole.User, context.GetPostPrompt())];
+        ChatMessage[] messages =
+        [
+            new(ChatRole.System, policy),
+            new(ChatRole.System, context.GetContextPrompt()),
+            new(ChatRole.User, context.GetPostPrompt()),
+        ];
 
         var response = await chatClient.GetResponseAsync(
             messages,

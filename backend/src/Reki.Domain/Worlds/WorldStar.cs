@@ -22,21 +22,26 @@ public sealed record WorldStar(
 
     public string GetContextPrompt()
     {
-        var identity = $"Ты — {Name}.";
+        var identity = $"Звезда: {Name}";
         if (!string.IsNullOrWhiteSpace(Reference))
         {
-            return $"{identity}{Environment.NewLine}Твой прототип: {Reference}.";
+            return $"{identity}{Environment.NewLine}Прототип: {Reference}";
         }
 
         List<string> lines = [identity];
         if (!string.IsNullOrWhiteSpace(About))
         {
-            lines.Add($"О тебе: {About}");
+            lines.Add($"О персонаже: {About}");
         }
 
         if (!string.IsNullOrWhiteSpace(Voice))
         {
-            lines.Add($"Как ты говоришь: {Voice}");
+            lines.Add($"Манера речи: {Voice}");
+        }
+
+        if (!string.IsNullOrWhiteSpace(Role))
+        {
+            lines.Add($"РольЖ: {Role}");
         }
 
         return string.Join(Environment.NewLine, lines);

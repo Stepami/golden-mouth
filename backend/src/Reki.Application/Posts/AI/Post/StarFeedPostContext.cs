@@ -9,6 +9,8 @@ public sealed record StarFeedPostContext(
     GamePost SourcePost,
     IReadOnlyList<GameComment> ExistingReplies) : IStarFeedContext
 {
+    public string GetContextPrompt() => Feed.GetContextPrompt();
+
     public string GetPostPrompt()
     {
         var prompt = Feed.BuildContext(SourcePost.Id);

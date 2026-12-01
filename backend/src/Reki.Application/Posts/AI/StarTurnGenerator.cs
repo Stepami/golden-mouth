@@ -23,23 +23,13 @@ internal sealed class StarTurnGenerator(
         StarReplyContext context,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        const string policy = """
+        var policy = """
             Ты пишешь сообщение в публичной соцсети вроде Twitter или Threads.
             Коротко и естественно ответь собеседнику от лица своего персонажа.
             Верни только текст сообщения.
-            """;
+            """ + (context.HateEnabled ? string.Empty : "Без хейта.");
         var world = context.World;
-        var prompt = new StringBuilder()
-            .AppendLine(context.Star.GetContextPrompt())
-            .AppendLine(world.GetContextPrompt());
-
-        prompt.AppendLine(context.PlayerAddress.GetPlayerNamePolicy(world.Player.Name));
-        if (!context.HateEnabled)
-        {
-            prompt.AppendLine("Без хейта.");
-        }
-
-        prompt.AppendLine();
+        var prompt = new StringBuilder().AppendLine($"Ты — {context.Star.Name}.").AppendLine();
         prompt.AppendLine(context.PlayerText is null ? "Ответь на пост." : "Пост:");
         prompt.Append($"{world.GetAuthorName(context.PostAuthorId)}: {context.PostText}");
         if (context.PlayerText is not null)
@@ -59,7 +49,12 @@ internal sealed class StarTurnGenerator(
             prompt.Append($"{world.Player.Name}: {context.PlayerText}");
         }
 
-        ChatMessage[] messages = [new(ChatRole.System, policy), new(ChatRole.User, prompt.ToString())];
+        ChatMessage[] messages =
+        [
+            new(ChatRole.System, policy),
+            new(ChatRole.System, world.GetContextPrompt(context.PlayerAddress)),
+            new(ChatRole.User, prompt.ToString()),
+        ];
         await foreach (var update in chatClient.GetStreamingResponseAsync(messages, _chatOptions, cancellationToken))
         {
             yield return update;
