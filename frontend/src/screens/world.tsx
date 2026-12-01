@@ -5,6 +5,8 @@ import { usePlayer } from '../app/store'
 import { useNav } from '../app/nav'
 import { selectDraftOwner, setWorldDraft, worldEditSnapshot, type WorldDraft } from '../app/worldDraft'
 import { Button, TopBar } from '../ui'
+import { WorldCover } from '../ui/WorldCover'
+import { worldArt } from '../app/worldArt'
 import { AdvancedSetup, DescriptionSetup, WorldCreated } from './worldWizard'
 import { register } from '.'
 import { avatarPersonalization } from '../app/avatarPersonalization'
@@ -14,14 +16,24 @@ function WorldAboutScreen() {
   const { world } = usePlayer()
   const details = worldDocumentOf(world)
   const intro = details.summary.trim() && details.summary !== 'Твоя история' ? details.summary : details.description
+  const coverId = optionalWorldTemplate(details)?.id
+  const hasCover = !!(coverId && worldArt[coverId])
   const story = details.firstContext.trim()
   const rules = details.rules.filter(rule => !rule.locked && rule.text.trim())
   return <div className="screen no-tab">
     <TopBar onBack={nav.back} title="О мире" />
     <div className="pad world-details">
-      <h1>{details.emoji} {details.title}</h1>
-      {intro.trim() && <p className="muted world-details-pitch">{intro}</p>}
-      {story && story !== intro.trim() && <section className="world-about"><h2>С чего всё началось</h2><p>{story}</p></section>}
+      <header className={hasCover ? 'world-about-hero has-cover' : 'world-about-hero'}>
+        {hasCover && coverId && <WorldCover world={coverId} className="world-about-cover" priority />}
+        <div className="world-about-copy">
+          {!hasCover && <span className="world-about-emblem" aria-hidden="true">{details.emoji}</span>}
+          <h1>{details.title}</h1>
+          {intro.trim() && <p>{intro}</p>}
+        </div>
+      </header>
+      {story && story !== intro.trim() && <section className="card world-about-story">
+        <h2>С чего всё началось</h2><p>{story}</p>
+      </section>}
       {rules.length > 0 && <details className="editor-extra">
         <summary>Правила мира</summary>
         <div className="world-rule-list">{rules.map((rule, index) => <p key={index}>{rule.text}</p>)}</div>

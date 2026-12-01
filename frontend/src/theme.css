@@ -366,9 +366,18 @@ progress { width: 100%; height: 8px; accent-color: #b389ff; margin: 10px 0; }
 .profile-task-row > div { flex: 1; min-width: 0; }
 .profile-task-row p { margin-top: 6px; }
 .profile-task-row button { margin: 0; padding: 6px 0; white-space: nowrap; }
-.world-about { margin: 24px 0; }
-.world-about h2 { font-size: 17px; margin-bottom: 8px; }
-.world-about p { color: var(--soft); font-size: 15px; line-height: 1.5; }
+.world-about-hero { position: relative; overflow: hidden; border: 1px solid var(--line2); border-radius: 22px; background: linear-gradient(125deg, #332645, var(--card)); }
+.world-about-hero.has-cover { min-height: clamp(245px, 30vw, 350px); display: flex; align-items: flex-end; color: #fff; }
+.world-about-hero .world-about-cover { position: absolute; inset: 0; }
+.world-about-hero.has-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 12%, #0e0d16e8 89%); }
+.world-about-copy { position: relative; z-index: 1; padding: 20px; }
+.world-details .world-about-copy h1 { margin: 0; }
+.world-about-copy p { margin: 7px 0 0; color: var(--soft); font-size: 15px; line-height: 1.4; max-width: 62ch; }
+.world-about-hero.has-cover .world-about-copy p { color: #f0ebff; }
+.world-about-emblem { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 12px; border-radius: 16px; background: #c9abff23; font-size: 26px; }
+.world-about-story { padding: 16px; border-left: 3px solid var(--lilac); }
+.world-about-story h2 { font-size: 17px; margin: 0 0 8px; }
+.world-about-story p { margin: 0; color: var(--soft); font-size: 15px; line-height: 1.5; }
 
 .first-story > .btn { width: calc(100% - 40px); }
 .top-action { margin-left: auto; }
