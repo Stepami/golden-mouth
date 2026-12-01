@@ -200,6 +200,7 @@ Token JSON содержит `token_type=Bearer`, `access_token`, `expires_in`, `
 |---|---|---|
 | `GET /me` | Полностью зарегистрированный `Player` с обезличенным `id`, сохранённым остатком `energy` и актуальным `dailyChallenge`. Запрос обновляет `LastSeenAt` серверным временем UTC. Ответ не включает стрик, инвайты и отдельный флаг онбординга. | все |
 | `GET /me/streak` | Активный стрик игрока: `id`, `startedAt`, `count`, `isActive`; если активного нет, возвращается ещё не сохранённый стрик с `count = 0` | все |
+| `POST /me/survey-display` | Без тела; `boolean`: `true` только первому успешному запросу текущего аккаунта, последующие и параллельные запросы получают `false`. Атомарно расходует одноразовое разрешение показа; игрок определяется по JWT. Отсутствующий профиль не создаётся, ответ — `false`. | Опрос #414 |
 | `POST /auth/onboarding` | `200 OK` без тела; `Authorization: Basic <base64(UTF-8 ExternalUserId)>`, без игрового JWT; optional `referralCode` (`ref_` + 32 hex символа непрозрачного PlayerId); однократное создание сохраняет атрибуцию отдельным документом `invites` (пара InviterId/InviteeId, CreatedAtUtc, независимые флаги и время использования бонусов), для существующего игрока возвращает 409 без изменений; неизвестный/свой код игнорируется, переход не даёт наград. Аватар игрока детерминированно строится frontend из `handle`, отдельного поля `avatar` в запросе и ответе нет; затем frontend отдельно создаёт мир через `POST /worlds` с выбранными voice/drama | 01-5 |
 | `POST /posts?worldId=…` `{ text, ownWords, repostId }` | `{ post, result, predictedAuthorId }`; полный сохранённый ML-результат, без комментария, replay и moderation. `result.virality` принимает `none`, `viral`, `flop`, `viralCard` или `flopGuard` | 02-2, 02-3, 02-2b |
 | `POST /posts/:id/replies?worldId=…` `{ authorId, requestId, commentId: string | null, text }` | `{ commentId, authorId, post, energyLeft, subscribers }`; один сохранённый комментарий, повтор без списания | 02-6 |
@@ -231,6 +232,8 @@ Token JSON содержит `token_type=Bearer`, `access_token`, `expires_in`, `
 | `GET /cards/story/:playerId/:postId.png` | публичная картинка 9:16 для Telegram Stories, без TMA-авторизации | 02-7 |
 | `POST /events` `{ session, platform, experiments, events }` | 204 | все (app Bearer для игровых событий и landing_profile_link; ограниченные анонимные события лендинга; [analytics.md](analytics.md)) |
 | `POST /logs` `{ session, entries: LogEntry[] }` | 204 | все (app Bearer; пачками раз в 15 с, при ошибке сразу, при закрытии через `fetch` с `keepalive: true`) |
+
+`POST /me/survey-display` вызывается клиентом, когда точка показа доступна и другой диалог не открыт. Только ответ `true` разрешает показать опрос; при `false` или ошибке клиент его не открывает. Отметка `SurveyDisplayClaimed` в документе `players` означает использованное разрешение показа, а не отправленный ответ. Закрытие формы не возвращает разрешение. Потеря ответа сети после успешной записи может пропустить опрос, но не разрешить повтор. Обычные сохранения профиля сохраняют отметку, удаление аккаунта удаляет её вместе с профилем. Сервер не хранит ответы формы: они остаются в Яндекс Форме; PlayerId форме не передаётся. Отдельных API чтения и сброса отметки нет.
 
 ### Генерация карточек для сторис
 

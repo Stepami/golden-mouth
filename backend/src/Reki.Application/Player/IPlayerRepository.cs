@@ -8,6 +8,8 @@ public interface IPlayerRepository
 
     ValueTask<PlayerProfile?> GetPlayerAsync(PlayerId playerId, CancellationToken cancellationToken);
 
+    ValueTask<bool> ClaimSurveyDisplayAsync(PlayerId playerId, CancellationToken cancellationToken);
+
     ValueTask CreatePlayerAsync(
         PlayerProfile player,
         CancellationToken cancellationToken);
