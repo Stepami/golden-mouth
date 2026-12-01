@@ -6,6 +6,35 @@
   aspect-ratio: 3 / 2;
 }
 
+@media (min-width: 800px) {
+  .game-shell .game-page:has(.world-overview > .world-hero) { --work: min(940px, var(--available)); }
+  .world-overview:has(> .world-hero) {
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    gap: 14px 28px;
+    align-content: start;
+    align-items: start;
+    padding-inline: 16px;
+  }
+  .world-overview:has(> .world-hero) > .top { grid-column: 1 / -1; padding-inline: 0; }
+  .world-overview > .world-art.world-hero {
+    grid-column: 1; grid-row: 2 / span 2;
+    aspect-ratio: 4 / 3; border-radius: 20px;
+  }
+  .world-overview:has(> .world-hero) > .pad { grid-column: 2; grid-row: 2; min-width: 0; padding: 0; }
+  .world-overview:has(> .world-hero) > .pad > .card { margin-top: 12px; }
+  .world-overview:has(> .world-hero) .world-people {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    margin: 12px 0 0;
+  }
+  .world-overview:has(> .world-hero) .world-people > div { column-gap: 8px; overflow-wrap: anywhere; }
+  .game-shell .world-overview:has(> .world-hero) > .bottom-cta {
+    grid-column: 2; grid-row: 3; position: static; transform: none;
+    width: auto; max-width: none; padding: 0; background: none;
+  }
+}
+
 .worlds-home .world-cover-card {
   appearance: none;
   display: flex;
