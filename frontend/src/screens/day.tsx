@@ -1,3 +1,4 @@
+import { InviteShareButton } from '../ui/InviteShareButton'
 import './feed.css'
 import { trackInviteAction } from '../app/analytics'
 import { PostLikeAction } from '../ui/PostLikeAction'
@@ -312,7 +313,7 @@ function Me() {
     <div className="screen">
       <TopBar title="Я" rightPlain right={<button className="header-action" onClick={() => nav.push('05-8_settings')}>⚙ Настройки</button>} />
       <div style={{ padding: '0 16px', textAlign: 'center' }}><Avatar seed={p.handle} size={64} style={{ margin: '0 auto 6px' }} /><b style={{ fontSize: 18 }}>{p.name}</b>{p.handle && <div className="small muted" style={{ overflowWrap: 'anywhere' }}>{displayHandle(p.handle)}</div>}<div className="small muted profile-world-name">{worldOf(p.world).emoji} {worldOf(p.world).title}</div>
-        <div className="profile-share"><Button secondary onClick={() => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }}>Поделиться с другом</Button></div>
+        <div className="profile-share"><InviteShareButton onClick={() => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }} /></div>
       </div>
       <div className="pad">
         <Segmented options={[{ id: 'overview', label: 'Обзор' }, { id: 'marked', label: 'Отмеченные' }]} value={tab} onChange={value => { setTab(value); nav.replace('05-5_collection', { ...nav.params, profileTab: value }) }} />

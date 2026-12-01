@@ -27,6 +27,7 @@
   position: absolute;
   inset: 0;
 }
+.worlds-home .worlds-share { width: fit-content; margin-bottom: 12px; }
 .worlds-home .owned-stories + .btn { margin-top: 12px; }
 
 .owned-stories .world-resume .world-resume-body {
