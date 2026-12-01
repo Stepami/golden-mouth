@@ -40,10 +40,6 @@ services:
       Auth__SigningKey: ${AUTH_SIGNING_KEY:?AUTH_SIGNING_KEY is required}
       Auth__EncryptionKey: ${AUTH_ENCRYPTION_KEY:?AUTH_ENCRYPTION_KEY is required}
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
-      Llm__ApiKey: ${LLM_PAT:?LLM_PAT is required}
-      Llm__BaseUrl: ${LLM_BASE_URL:?LLM_BASE_URL is required}
-      Llm__Model: ${LLM_MODEL:?LLM_MODEL is required}
-      Llm__TimeoutSeconds: ${LLM_TIMEOUT_SECONDS:-20}
       Embedding__BaseUrl: http://infinity:7997/
       Embedding__Model: embedding
       Infinity__BaseUrl: http://infinity:7997/

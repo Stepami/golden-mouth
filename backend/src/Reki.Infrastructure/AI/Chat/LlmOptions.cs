@@ -7,11 +7,17 @@ internal sealed class LlmOptions
     public const string SectionName = "Llm";
 
     [Required]
-    public string BaseUrl { get; init; } = string.Empty;
+    public IReadOnlyList<Item> Items { get; init; } = [];
 
-    [Required]
-    public string ApiKey { get; init; } = string.Empty;
+    internal sealed class Item
+    {
+        [Required]
+        public string BaseUrl { get; init; } = string.Empty;
 
-    [Required]
-    public string Model { get; init; } = string.Empty;
+        [Required]
+        public string ApiKey { get; init; } = string.Empty;
+
+        [Required]
+        public IReadOnlyList<string> Models { get; init; } = [];
+    }
 }
