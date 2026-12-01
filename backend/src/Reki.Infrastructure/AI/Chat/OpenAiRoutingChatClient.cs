@@ -47,7 +47,7 @@ internal class OpenAiRoutingChatClient(
         {
             ClientLoggingOptions = new ClientLoggingOptions { EnableLogging = false },
             Endpoint = new Uri(options.BaseUrl),
-            NetworkTimeout = TimeSpan.FromSeconds(20),
+            NetworkTimeout = TimeSpan.FromMinutes(1),
             RetryPolicy = new ClientRetryPolicy(),
         };
 
