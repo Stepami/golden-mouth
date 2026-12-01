@@ -1,3 +1,4 @@
+import { InviteShareButton } from '../ui/InviteShareButton'
 import { clearGuestHandoff, readGuestHandoff, setRegistrationConsent } from '../app/landing/guestHandoff'
 import { draftKey, hasPostDraft, savePostDraft } from '../app/postDraft'
 import { event, tap, trackInviteAction } from '../app/analytics'
@@ -30,13 +31,19 @@ function SavedWorldCard({ world, player, duplicate, opening, onOpen }: { world: 
   const cover = optionalWorldTemplate(world)?.id ?? world.id
   return <button data-game-onboarding-world={world.id} className={`world-resume card${player ? ' world-resume-current' : ''}`} disabled={opening !== null} onClick={onOpen}>
     {worldArt[cover] && <WorldCover world={cover} catalog className="world-resume-cover" />}
-    <div className="world-resume-body"><Avatar seed={world.avatar} avatarStyle={world.avatarStyle} profile={player ? { address: player.address, ageBand: player.ageBand, personalizeAvatar: avatarPersonalization(player.id) } : undefined} size={42} />
-    <div>
-      <div className="world-resume-heading"><b>{world.emoji} {world.title}</b>{player && <span className="world-resume-label">Текущая</span>}</div>
-      <p className="small muted">{[world.name, world.role].filter(Boolean).join(' · ')}</p>
-      <p className="small muted">{fmt(world.subscribers)} {plural(world.subscribers, 'подписчик', 'подписчика', 'подписчиков')}{duplicate ? ` · История ${duplicate}` : ''}</p>
+    <div className="world-resume-body">
+      <b className="world-resume-title">{world.emoji} {world.title}</b>
+      <div className="world-resume-persona">
+        <Avatar seed={world.avatar} avatarStyle={world.avatarStyle} profile={player ? { address: player.address, ageBand: player.ageBand, personalizeAvatar: avatarPersonalization(player.id) } : undefined} size={28} />
+        {world.name && <span>{world.name}</span>}
+      </div>
+      {world.role && <p className="small muted world-resume-role">{world.role}</p>}
+      <div className="world-resume-meta">
+        <span className="small muted">{fmt(world.subscribers)} {plural(world.subscribers, 'подписчик', 'подписчика', 'подписчиков')}{duplicate ? ` · История ${duplicate}` : ''}</span>
+        {player && <span className="world-resume-label">Текущая</span>}
+      </div>
       <span className="world-resume-action">{opening === world.id ? 'Открываем…' : 'Продолжить'}</span>
-    </div></div>
+    </div>
   </button>
 }
 
@@ -79,8 +86,13 @@ export function ChooseWorld() {
     catch { setError('Не получилось открыть мир. Попробуй ещё раз.') }
     finally { setOpening(null) }
   }
-  return <div className="screen no-tab"><TopBar title="Миры" onBack={nav.params.nextStory === true ? nav.back : undefined} rightPlain right={player ? <Resources player={player} /> : undefined} />
-    <div className="pad world-catalog-page worlds-home"><InstallApp entry="banner" />{player && <PushNotifications key={player.id} playerId={player.id} entry="banner" />}{!player && <><h1>Выбери свою историю</h1><p className="muted">Готовые миры доступны сразу.</p></>}
+  const inviteFriend = () => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }
+  return <div className="screen no-tab"><TopBar title="Миры" onBack={nav.params.nextStory === true ? nav.back : undefined} rightPlain right={player ? <div className="worlds-status">
+    <div className="worlds-status-invite"><InviteShareButton label="Позвать друга" onClick={inviteFriend} /></div>
+    <Resources player={player} />
+  </div> : undefined} />
+    <div className="pad world-catalog-page worlds-home">
+      <InstallApp entry="banner" />{player && <PushNotifications key={player.id} playerId={player.id} entry="banner" />}{!player && <><h1>Выбери свою историю</h1><p className="muted">Готовые миры доступны сразу.</p></>}
       {getWorldDraft() && <Button secondary onClick={() => nav.push(getWorldDraft()?.definition.templateId === null ? '05-7b_own_world' : '01-4_channel')}>Продолжить настройку</Button>}
       {stories.length > 0 && <><h2>Мои истории</h2><div className="owned-stories">{stories.map(world => <SavedWorldCard key={world.id} world={world} player={world.id === currentWorld?.id ? player ?? undefined : undefined} duplicate={matching(world)} opening={opening} onOpen={() => resume(world)} />)}</div></>}
       {error && <p role="alert">{error}</p>}
@@ -93,7 +105,6 @@ export function ChooseWorld() {
         <div className="own-unlock-goal"><b>Пригласи 1 друга</b><span>0/1</span></div>
         <progress aria-label="Друзья с первым постом до открытия своего мира" value={0} max={1} />
         <p className="small muted">Мир откроется, когда друг зарегистрируется по твоей ссылке.</p>
-        {player && <Button onClick={() => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }}>Пригласить друга</Button>}
         <p className="small muted own-unlock-alternative">Или набери 500 подписчиков в одном мире.</p>
       </div>}
       {isDevWorldPrototype && new URLSearchParams(location.search).has('devtools') && <details className="editor-extra"><summary>DEV: пример настройки</summary><Button secondary onClick={() => startOwn(true)}>Попробовать быструю настройку · DEV</Button></details>}
