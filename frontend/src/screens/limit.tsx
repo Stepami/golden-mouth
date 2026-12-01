@@ -1,12 +1,15 @@
+import './invite.css'
 import { trackInviteAction } from '../app/analytics'
 import { useState } from 'react'
 import { copyTextToClipboard, shareURL } from '@tma.js/sdk'
 import { api } from '../api/client'
-import { worldOf } from '../api/worldContent'
+import { optionalWorldTemplate, worldOf } from '../api/worldContent'
 import { useNav } from '../app/nav'
 import { usePlayer, useStore } from '../app/store'
 import { inTelegram } from '../telegram'
 import { Avatar, BottomCTA, Button, Card, Gift, TopBar, fmt } from '../ui'
+import { inviteRewardCrystals } from '../ui/InviteShareButton'
+import { WorldCover } from '../ui/WorldCover'
 import { ChannelHead } from './onboarding'
 import { track } from '../app/log'
 import { useReferralLink } from '../app/useReferralLink'
@@ -105,25 +108,38 @@ function Invite() {
   const [copied, setCopied] = useState(false)
   const [copyError, setCopyError] = useState(false)
   const copy = async () => { if (!link) return; try { if (inTelegram) await copyTextToClipboard(link); else await navigator.clipboard.writeText(link); setCopied(true); setCopyError(false); trackInviteAction('invite_link_copied') } catch { setCopyError(true) } }
+  const world = worldOf(p.world)
   return (
-    <div className="screen no-tab">
+    <div className="screen no-tab invite-screen">
       <TopBar onBack={nav.back} title="Позвать друзей" />
-      <div className="pad">
-        <Card style={{ marginBottom: 20 }}>
-          <b>Награда за регистрацию друга</b>
-          <p style={{ marginTop: 8 }}>Когда друг зарегистрируется по твоей ссылке, ты получишь 3 💎 и реферальный бустер-пак. Откроется создание своего мира.</p>
-          <div className="small muted" style={{ marginTop: 8 }}>
-            <div>2 виральные карты ×5</div>
-            <div>2 флоп-гарда +10 просмотров</div>
+      <div className="pad invite-layout">
+        <section className="card invite-reward" aria-labelledby="invite-reward-title">
+          <h2 id="invite-reward-title">За регистрацию друга</h2>
+          <div className="invite-reward-crystals">
+            <span className="invite-reward-gem" aria-hidden="true">💎</span>
+            <strong>+{inviteRewardCrystals}</strong><span>кристалла</span>
           </div>
-        </Card>
-        <div className="label">Друг увидит твою карточку</div>
-        <div style={{ background: 'linear-gradient(160deg,#2A1236,#141420 60%,#12203A)', borderRadius: 16, padding: 14, textAlign: 'center', marginBottom: 12 }}>
-          <Avatar seed={p.handle} size={44} style={{ margin: '0 auto 6px' }} /><b>{p.name}</b>
-          <div style={{ fontSize: 28, fontWeight: 900, background: 'linear-gradient(90deg,#FF6B8B,#FFB86B)', WebkitBackgroundClip: 'text', color: 'transparent' }}>{fmt(p.subs)}</div>
-          <div className="small">подписчиков · {worldOf(p.world).emoji} {worldOf(p.world).title}</div><div className="small muted" style={{ marginTop: 4 }}>а ты кем будешь?</div>
+          <ul className="invite-perks" aria-label="Бустеры">
+            <li><span className="invite-perk-mark" aria-hidden="true">↗</span><div><b>2 виральные карты</b><span>Эффект ×5</span></div></li>
+            <li><span className="invite-perk-mark invite-perk-mark--guard" aria-hidden="true">✦</span><div><b>2 флоп-гарда</b><span>+10 просмотров</span></div></li>
+          </ul>
+          {!p.hitOwnWorldMilestone && <p className="small invite-unlock">Первая регистрация друга откроет создание своего мира.</p>}
+        </section>
+        <section className="invite-preview" aria-labelledby="invite-preview-title">
+          <WorldCover world={optionalWorldTemplate(world)?.id ?? p.world} />
+          <div className="invite-preview-content">
+            <h2 id="invite-preview-title">Твоя карточка</h2>
+            <div className="invite-persona">
+              <Avatar seed={p.handle} size={44} />
+              <div><b>{p.name}</b><p>{world.emoji} {world.title}</p></div>
+            </div>
+            <p className="invite-audience">{fmt(p.subs)} подписчиков</p>
+          </div>
+        </section>
+        <div className="card invite-link">
+          <b>Твоя ссылка</b>
+          <span className="small muted">{link ?? (linkError ? 'Не удалось загрузить' : 'Загружаем…')}</span>
         </div>
-        <Card style={{ color: 'var(--muted)', overflowWrap: 'anywhere' }}><span className="small">Твоя ссылка: {link ?? (linkError ? 'Не удалось загрузить' : 'Загружаем…')}</span></Card>
       </div>
       {linkError && <div className="pad" role="alert">Не удалось получить твою ссылку.<Button secondary onClick={retry}>Попробовать снова</Button></div>}
       {copyError && <div className="pad small" role="alert">Не удалось скопировать. Ссылка показана выше.</div>}

@@ -82,11 +82,10 @@ export function ChooseWorld() {
   }
   const inviteFriend = () => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }
   return <div className="screen no-tab"><TopBar title="Миры" onBack={nav.params.nextStory === true ? nav.back : undefined} rightPlain right={player ? <div className="worlds-status">
-    <div className="worlds-status-invite"><InviteShareButton label="Позвать друга" onClick={inviteFriend} /></div>
+    <div className="worlds-status-invite"><InviteShareButton label="Позвать друга" compactLabel="Позвать" onClick={inviteFriend} /></div>
     <Resources player={player} />
   </div> : undefined} />
     <div className="pad world-catalog-page worlds-home">
-      {player && <div className="worlds-share"><InviteShareButton onClick={inviteFriend} /></div>}
       <InstallApp entry="banner" />{player && <PushNotifications key={player.id} playerId={player.id} entry="banner" />}{!player && <><h1>Выбери свою историю</h1><p className="muted">Готовые миры доступны сразу.</p></>}
       {getWorldDraft() && <Button secondary onClick={() => nav.push(getWorldDraft()?.definition.templateId === null ? '05-7b_own_world' : '01-4_channel')}>Продолжить настройку</Button>}
       {stories.length > 0 && <><h2>Мои истории</h2><div className="owned-stories">{stories.map(world => <SavedWorldCard key={world.id} world={world} player={world.id === currentWorld?.id ? player ?? undefined : undefined} duplicate={matching(world)} opening={opening} onOpen={() => resume(world)} />)}</div></>}
