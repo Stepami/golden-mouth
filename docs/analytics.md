@@ -40,6 +40,7 @@
 | `session_start`, `app_hidden`, `app_visible` | открытие, сворачивание, возврат | platform, ms_on_screen |
 | `screen_view`, `screen_leave` | смена экрана | screen, prev, ms (время на экране) |
 | `tap` | вкладка, главная / вторая кнопка экрана | id (`tab`, `cta_main`, `cta_second`), to |
+| `tap` с `id=survey_shown` / `survey_closed` | показ внешнего опроса поверх канала / закрытие | у закрытия `kind=button\|backdrop\|escape\|back`; без ответов и признака отправки формы; DEV-предпросмотр эти события не отправляет |
 | `onboarding_step` | шаги онбординга | step (age / world / channel / world_settings / done), ok, world, address, star |
 | `post_publish`, `post_result` | пост и его итог | len, own_words (происхождение черновика); delta, virality (`none`, `viral`, `flop`, `viralCard`, `flopGuard`) |
 | `tap` с `id=result_card_viewed` | карточка фактически показалась после подтверждённого результата; один раз на публикацию в сессии | `kind=gain\|loss\|unchanged` |
