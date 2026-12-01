@@ -82,7 +82,7 @@ export function ChooseWorld() {
   }
   const inviteFriend = () => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }
   return <div className="screen no-tab"><TopBar title="Миры" onBack={nav.params.nextStory === true ? nav.back : undefined} rightPlain right={player ? <div className="worlds-status">
-    <div className="worlds-status-invite"><InviteShareButton label="Позвать друга" compactLabel="Позвать" onClick={inviteFriend} /></div>
+    <div className="worlds-status-invite"><InviteShareButton label="Позвать друга" onClick={inviteFriend} /></div>
     <Resources player={player} />
   </div> : undefined} />
     <div className="pad world-catalog-page worlds-home">

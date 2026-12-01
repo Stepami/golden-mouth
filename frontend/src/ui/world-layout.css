@@ -27,29 +27,25 @@
   position: absolute;
   inset: 0;
 }
-.worlds-status { display: flex; align-items: center; gap: 12px; }
+.top:has(.worlds-status) { flex-wrap: wrap; }
+.top:has(.worlds-status) .top-title { flex: 0 0 auto; white-space: nowrap; }
+.top:has(.worlds-status) .top-action { min-width: 0; max-width: 100%; }
+.worlds-status { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; }
 .worlds-status-invite .invite-share > .btn { padding-block: 4px; padding-inline: 10px 6px; white-space: nowrap; }
-.invite-share-compact-label { display: none; }
 
 @media (min-width: 1051px) {
   .worlds-status-invite .invite-share > .btn { min-height: 40px; }
 }
 
 @media (max-width: 480px) {
-  .worlds-status, .worlds-status .resources { gap: 5px; }
-  .worlds-status .crystal-button { padding-inline: 8px; }
-  .worlds-status-invite .invite-share > .btn { gap: 4px; padding-inline: 7px 4px; font-size: 13px; }
-  .worlds-status-invite .invite-share-reward { padding-inline: 5px; font-size: 13px; }
-  .worlds-status-invite .invite-share-full-label {
-    position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%);
-  }
-  .worlds-status-invite .invite-share-compact-label { display: inline; }
-}
-
-@media (max-width: 410px) {
-  .top:has(.back):has(.worlds-status) { padding-inline: 10px; gap: 5px; }
+  .top:has(.worlds-status) { padding-inline: 8px; gap: 4px; }
+  .top:has(.worlds-status) .top-title { font-size: 17px; }
   .top:has(.worlds-status) .back { width: 30px; }
-  .top:has(.back) .worlds-status-invite .invite-share-compact-label { display: none; }
+  .worlds-status, .worlds-status .resources { gap: 2px; }
+  .worlds-status .energy-ring { width: 34px; height: 34px; }
+  .worlds-status .crystal-button { padding-inline: 5px; }
+  .worlds-status-invite .invite-share > .btn { gap: 4px; padding-inline: 5px 3px; font-size: 12px; }
+  .worlds-status-invite .invite-share-reward { padding-inline: 4px; font-size: 12px; }
 }
 
 .worlds-home .owned-stories + .btn { margin-top: 12px; }
