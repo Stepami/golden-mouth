@@ -19,23 +19,53 @@ export function ResourcesWithInvite({ player }: { player: Player }) {
   </div>
 }
 
-export function Resources({ player, spentBooster }: { player: Player; spentBooster?: UsedBooster }) {
-  const { refresh } = useStore()
-  const [now, setNow] = useState(Date.now())
-  const wallet = player.energyWallet
-  const next = wallet?.nextEnergyAtUtc ? new Date(wallet.nextEnergyAtUtc).getTime() : null
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => window.clearInterval(timer)
-  }, [])
+function useEnergyTime(nextEnergyAtUtc?: string | null) {
+  const timestamp = nextEnergyAtUtc ? Date.parse(nextEnergyAtUtc) : NaN
+  const next = Number.isFinite(timestamp) ? timestamp : null
+  const [now, setNow] = useState(Date.now)
   useEffect(() => {
     if (next === null) return
-    const timer = window.setTimeout(() => { void refresh() }, Math.max(0, next - Date.now()) + 500)
-    return () => window.clearTimeout(timer)
+    setNow(Date.now())
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [next])
+  return { next, seconds: next === null ? null : Math.max(0, Math.ceil((next - now) / 1000)) }
+}
+
+function formatEnergyTime(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+}
+
+export function EnergyCountdown({ player }: { player: Player }) {
+  const { seconds } = useEnergyTime(player.energyWallet?.nextEnergyAtUtc)
+  if (player.postsLeft > 0) return <p className="muted">Энергия восстановилась.</p>
+  if (seconds === null) return <p className="muted">Энергия восстанавливается по одной каждые 10 минут.</p>
+  if (seconds === 0) return <p className="muted">Энергия скоро обновится.</p>
+  return <div className="energy-countdown" role="timer" aria-live="off">
+    <span className="energy-countdown-icon" aria-hidden="true">⚡</span>
+    <div><strong>{formatEnergyTime(seconds)}</strong><small>До следующей единицы энергии</small></div>
+  </div>
+}
+
+export function Resources({ player, spentBooster }: { player: Player; spentBooster?: UsedBooster }) {
+  const { refresh } = useStore()
+  const wallet = player.energyWallet
+  const { next, seconds } = useEnergyTime(wallet?.nextEnergyAtUtc)
+  useEffect(() => {
+    if (next === null) return
+    let cancelled = false
+    let timer: number
+    const check = async () => {
+      const updated = await refresh()
+      if (cancelled || (updated && Date.parse(updated.energyWallet?.nextEnergyAtUtc ?? '') !== next)) return
+      // The server can update the wallet up to two minutes after the timestamp.
+      if (Date.now() < next + 120_000) timer = window.setTimeout(check, 15_000)
+    }
+    timer = window.setTimeout(check, Math.max(0, next - Date.now()) + 500)
+    return () => { cancelled = true; window.clearTimeout(timer) }
   }, [next, refresh])
-  const seconds = next === null ? null : Math.max(0, Math.ceil((next - now) / 1000))
   return <div className="resources">
-    <div className="energy-resource"><span className="energy-ring" style={{ background: `conic-gradient(var(--gift) ${Math.min(100, Math.max(0, player.postsLeft / (wallet?.cap ?? 10) * 100))}%, var(--line) 0)` }}><span aria-label={`Осталось ${player.postsLeft} энергии`}>⚡{player.postsLeft}</span></span>{seconds !== null && <span className="energy-timer" aria-label="До восстановления энергии">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>}</div>
+    <div className="energy-resource"><span className="energy-ring" style={{ background: `conic-gradient(var(--gift) ${Math.min(100, Math.max(0, player.postsLeft / (wallet?.cap ?? 10) * 100))}%, var(--line) 0)` }}><span aria-label={`Осталось ${player.postsLeft} энергии`}>⚡{player.postsLeft}</span></span>{seconds !== null && <span className="energy-timer" aria-label="До восстановления энергии">{seconds === 0 ? '…' : formatEnergyTime(seconds)}</span>}</div>
     {wallet && <CrystalShop key={player.id} playerId={player.id} wallet={wallet} stock={player.boosterStock} spentBooster={spentBooster} />}
   </div>
 }
