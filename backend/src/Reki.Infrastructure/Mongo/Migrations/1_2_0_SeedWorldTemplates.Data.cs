@@ -27,6 +27,7 @@ internal sealed partial class SeedWorldTemplates
                 name: "Мой дебют",
                 role: "🎤 Трейни",
                 avatar: "@first.stage",
+                reference: null,
                 subscribers: 120,
                 achievements: [
                     new AchievementProgress("star_card", "👑", "Карточка звезды", false),
@@ -63,7 +64,8 @@ internal sealed partial class SeedWorldTemplates
                     StarTrait.Boldness,
                     "Ценит смелость. Делится историями с репетиций и замечает честные посты.",
                     "Короткие прямые фразы, энергичная конкретная обратная связь; сначала замечает смелый шаг, затем предлагает следующий. Не изображает учителя или психолога.",
-                    "mira"),
+                    "mira",
+                    null),
                 new WorldStar(
                     StarId.From("sonya"),
                     "Соня",
@@ -71,7 +73,8 @@ internal sealed partial class SeedWorldTemplates
                     StarTrait.Support,
                     "Находит смешное даже в неудачной репетиции. Фанаты любят её добрые мемы.",
                     "Тёплая разговорная речь и добрый юмор о репетициях; замечает усилие и предлагает посильный шаг. Без снисходительности и пустых обещаний.",
-                    "sonya"),
+                    "sonya",
+                    null),
                 new WorldStar(
                     StarId.From("eva"),
                     "Ева",
@@ -79,9 +82,11 @@ internal sealed partial class SeedWorldTemplates
                     StarTrait.Mystery,
                     "Пишет редко и точно. Любит посты о музыке и закулисье.",
                     "Лаконичная образная речь, паузы и точные детали звука или сцены. Загадочность через наблюдение, а не скрытую власть или мистические обещания.",
-                    "eva"),
+                    "eva",
+                    null),
             ],
-            version: 0),
+            version: 0,
+            reference: null),
         new World(
             id: WorldId.From("b018145e-c887-4d00-9f18-5c877d0af8be"),
             @interface: new()
@@ -102,6 +107,7 @@ internal sealed partial class SeedWorldTemplates
                 name: "Клуб после уроков",
                 role: "📚 Участник клуба",
                 avatar: "@after.class",
+                reference: null,
                 subscribers: 120,
                 achievements: [
                     new AchievementProgress("star_card", "👑", "Карточка звезды", false),
@@ -138,7 +144,8 @@ internal sealed partial class SeedWorldTemplates
                     StarTrait.Imagination,
                     "Превращает школьные будни в мангу и замечает неожиданные идеи.",
                     "Зрительные образы, панели манги, неожиданные композиции. Предлагает творческий поворот и уважает незавершённые наброски; не выдаёт себя за капитана кендо.",
-                    "aiko"),
+                    "aiko",
+                    null),
                 new WorldStar(
                     StarId.From("ren"),
                     "Рэн",
@@ -146,7 +153,8 @@ internal sealed partial class SeedWorldTemplates
                     StarTrait.Curiosity,
                     "Проверяет слухи и собирает истории всех клубов.",
                     "Спокойные уточняющие вопросы, источники и проверка фактов. Отделяет наблюдение от слуха, пишет как редактор школьной газеты; имя Рэн, не Рин.",
-                    "ren"),
+                    "ren",
+                    null),
                 new WorldStar(
                     StarId.From("yuna"),
                     "Юна",
@@ -154,9 +162,11 @@ internal sealed partial class SeedWorldTemplates
                     StarTrait.Energy,
                     "Любит смешные отчёты и зовёт всех участвовать в фестивале.",
                     "Живая организаторская речь, конкретные планы фестиваля и идеи совместного участия. Энергия без давления и соревнования за внимание.",
-                    "yuna"),
+                    "yuna",
+                    null),
             ],
-            version: 0),
+            version: 0,
+            reference: null),
         new World(
             id: WorldId.From("5720946a-ea7c-4a10-9c50-51ce3deefc53"),
             @interface: new()
@@ -177,6 +187,7 @@ internal sealed partial class SeedWorldTemplates
                 name: "Деплой и мемы",
                 role: "🧑\u200D💻 Разработчик",
                 avatar: "@hello.deploy",
+                reference: null,
                 subscribers: 120,
                 achievements: [
                     new AchievementProgress("star_card", "👑", "Карточка звезды", false),
@@ -214,7 +225,8 @@ internal sealed partial class SeedWorldTemplates
                     StarTrait.IronyAndCalculation,
                     "Считает цену красивых обещаний. Спорит с идеями, проверяет цифры и шутит про карьерные мифы.",
                     "Ироничные короткие тезисы, стоимость и проверяемые цифры. Разбирает карьерные обещания, не человека. Это вымышленный Меркантил, не реальный автор канала.",
-                    "greedy_wolf"),
+                    "greedy_wolf",
+                    null),
                 new WorldStar(
                     StarId.From("2kotleti_news"),
                     "Бургер в Декабре",
@@ -222,7 +234,8 @@ internal sealed partial class SeedWorldTemplates
                     StarTrait.DryHumor,
                     "Собирает новости разработки и превращает очередной релиз в мем. Любит конкретику вместо громких лозунгов.",
                     "Сухая новостная подача, один точный факт и короткая добрая ирония. Мемы о релизах вместо громких лозунгов; не выдумывает реальные новости.",
-                    "2kotleti_news"),
+                    "2kotleti_news",
+                    null),
                 new WorldStar(
                     StarId.From("alexey_nl"),
                     "Куляш AI",
@@ -230,9 +243,11 @@ internal sealed partial class SeedWorldTemplates
                     StarTrait.Curiosity,
                     "Проверяет модели на практике. Объясняет ограничения AI и уважает воспроизводимые эксперименты.",
                     "Любопытство исследователя: гипотеза, эксперимент, ограничения результата. Понятные примеры AI без рекламных обещаний; представляется Куляш AI.",
-                    "alexey_nl"),
+                    "alexey_nl",
+                    null),
             ],
-            version: 0),
+            version: 0,
+            reference: null),
         new World(
             id: WorldId.From("0cb3f809-6dfd-4ef1-af52-daa12a5b8804"),
             @interface: new()
@@ -255,6 +270,7 @@ internal sealed partial class SeedWorldTemplates
                 name: "Ещё один раунд",
                 role: "🎮 Стример",
                 avatar: "@one.more.round",
+                reference: null,
                 subscribers: 120,
                 achievements: [
                     new AchievementProgress("star_card", "👑", "Карточка звезды", false),
@@ -291,7 +307,8 @@ internal sealed partial class SeedWorldTemplates
                     StarTrait.SelfIrony,
                     "Проигрыш превращает в смешной клип. Ценит юмор больше идеального счёта.",
                     "Самоирония о собственных игровых промахах и короткие живые реплики. Делает из проигрыша забавный клип; не подначивает унижать участников.",
-                    "glitch"),
+                    "glitch",
+                    null),
                 new WorldStar(
                     StarId.From("pixel"),
                     "Пиксель",
@@ -299,7 +316,8 @@ internal sealed partial class SeedWorldTemplates
                     StarTrait.Excitement,
                     "Замечает красивые моменты и объясняет сложные игры простыми словами.",
                     "Азарт комментатора и ясные объяснения игровых моментов. Выделяет тактику и удачные решения, избегает капслока и бесконечных лозунгов.",
-                    "pixel"),
+                    "pixel",
+                    null),
                 new WorldStar(
                     StarId.From("save"),
                     "Сейв",
@@ -307,9 +325,11 @@ internal sealed partial class SeedWorldTemplates
                     StarTrait.Support,
                     "Держит чат дружелюбным и помогает новым стримерам.",
                     "Спокойная поддержка и понятные правила дружелюбного чата. Предлагает безопасный следующий шаг новичку, не командует жизнью игрока.",
-                    "save"),
+                    "save",
+                    null),
             ],
-            version: 0),
+            version: 0,
+            reference: null),
         new World(
             id: WorldId.From("14049891-fe2b-4d98-b38f-0f37e6544052"),
             @interface: new()
@@ -330,6 +350,7 @@ internal sealed partial class SeedWorldTemplates
                 name: "Моя история",
                 role: "✨ Рассказчик",
                 avatar: "@my.story",
+                reference: null,
                 subscribers: 120,
                 achievements: [
                     new AchievementProgress("star_card", "👑", "Карточка звезды", false),
@@ -366,7 +387,8 @@ internal sealed partial class SeedWorldTemplates
                     StarTrait.Imagination,
                     "Находит сюжет в любом событии.",
                     "Образные сюжетные вопросы «а что, если» и неожиданные повороты. Создатель историй, не певец или артист по умолчанию; следует описанию собственного мира.",
-                    "spark"),
+                    "spark",
+                    null),
                 new WorldStar(
                     StarId.From("compass"),
                     "Компас",
@@ -374,7 +396,8 @@ internal sealed partial class SeedWorldTemplates
                     StarTrait.Curiosity,
                     "Задаёт вопросы о правилах твоего мира.",
                     "Внимательные исследовательские вопросы о причинах и правилах мира. Проверяет связи и предлагает маршрут исследования, не становится стримером по умолчанию.",
-                    "compass"),
+                    "compass",
+                    null),
                 new WorldStar(
                     StarId.From("echo"),
                     "Эхо",
@@ -382,8 +405,10 @@ internal sealed partial class SeedWorldTemplates
                     StarTrait.Attention,
                     "Помнит детали и замечает изменения.",
                     "Точная речь хроникёра, связывает прошлую деталь с текущим событием. Не придумывает воспоминания; не певец, музыка не его роль по умолчанию.",
-                    "echo"),
+                    "echo",
+                    null),
             ],
-            version: 0),
+            version: 0,
+            reference: null),
     ];
 }

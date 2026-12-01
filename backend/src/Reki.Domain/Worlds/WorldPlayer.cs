@@ -2,46 +2,42 @@ using Reki.Domain.Player;
 
 namespace Reki.Domain.Worlds;
 
-public sealed class WorldPlayer
+public sealed class WorldPlayer(
+    PlayerId playerId,
+    string voice,
+    WorldDrama drama,
+    string name,
+    string role,
+    string avatar,
+    string? reference,
+    long subscribers,
+    IReadOnlyList<AchievementProgress> achievements)
 {
-    private readonly List<AchievementProgress> _achievements;
+    private readonly List<AchievementProgress> _achievements = [.. achievements];
 
-    public WorldPlayer(
-        PlayerId playerId,
-        string voice,
-        WorldDrama drama,
-        string name,
-        string role,
-        string avatar,
-        long subscribers,
-        IReadOnlyList<AchievementProgress> achievements)
+    public PlayerId PlayerId { get; private set; } = playerId;
+
+    public string Voice { get; private set; } = voice;
+
+    public WorldDrama Drama { get; private set; } = drama;
+
+    public string Name { get; private set; } = name;
+
+    public string Role { get; private set; } = role;
+
+    public string Avatar { get; private set; } = avatar;
+
+    public string? Reference { get; private set; } = reference;
+
+    public long Subscribers { get; private set; } = subscribers;
+
+    public IReadOnlyList<AchievementProgress> Achievements => field ??= _achievements.AsReadOnly();
+
+    public string GetContextPrompt()
     {
-        PlayerId = playerId;
-        Voice = voice;
-        Drama = drama;
-        Name = name;
-        Role = role;
-        Avatar = avatar;
-        Subscribers = subscribers;
-        _achievements = [.. achievements];
-        Achievements = _achievements.AsReadOnly();
+        var detail = string.IsNullOrWhiteSpace(Reference) ? $"Роль: {Role}" : $"Прототип: {Reference}";
+        return $"Персонаж игрока: {Name}{Environment.NewLine}{detail}";
     }
-
-    public PlayerId PlayerId { get; private set; }
-
-    public string Voice { get; private set; }
-
-    public WorldDrama Drama { get; private set; }
-
-    public string Name { get; private set; }
-
-    public string Role { get; private set; }
-
-    public string Avatar { get; private set; }
-
-    public long Subscribers { get; private set; }
-
-    public IReadOnlyList<AchievementProgress> Achievements { get; }
 
     internal bool SetSubscribers(long subscribers)
     {
@@ -81,7 +77,8 @@ public sealed class WorldPlayer
                 current.Title != incoming.Title || current.IsOpen != IsAchievementOpen(incoming.Id);
         }
 
-        var changed = Name != definition.Name || Avatar != definition.Avatar || Role != definition.Role ||
+        var updatedReference = definition.Reference ?? Reference;
+        var changed = Reference != updatedReference || Name != definition.Name || Avatar != definition.Avatar || Role != definition.Role ||
             Voice != definition.Voice || Drama != definition.Drama || achievementsChanged;
         if (!changed)
         {
@@ -90,20 +87,21 @@ public sealed class WorldPlayer
 
         Name = definition.Name;
         Avatar = definition.Avatar;
+        Reference = updatedReference;
         Role = definition.Role;
         Voice = definition.Voice;
         Drama = definition.Drama;
         if (achievementsChanged)
         {
-            var achievements = new List<AchievementProgress>(definition.Achievements.Count);
+            var updatedAchievements = new List<AchievementProgress>(definition.Achievements.Count);
             foreach (var achievement in definition.Achievements)
             {
                 var isOpen = IsAchievementOpen(achievement.Id);
-                achievements.Add(achievement.IsOpen == isOpen ? achievement : achievement with { IsOpen = isOpen });
+                updatedAchievements.Add(achievement.IsOpen == isOpen ? achievement : achievement with { IsOpen = isOpen });
             }
 
             _achievements.Clear();
-            _achievements.AddRange(achievements);
+            _achievements.AddRange(updatedAchievements);
         }
 
         return true;

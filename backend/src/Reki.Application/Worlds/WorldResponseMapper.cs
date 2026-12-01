@@ -10,12 +10,13 @@ public static partial class WorldResponseMapper
 {
     [MapNestedProperties(nameof(World.Interface))]
     [MapNestedProperties(nameof(World.Player))]
+    [MapProperty("Player.Reference", nameof(WorldResponse.PlayerReference))]
     [MapperIgnoreSource(nameof(World.Version))]
     [MapperIgnoreSource(nameof(World.TemplateId))]
     [MapperIgnoreSource(nameof(World.IsArchived))]
     public static partial WorldResponse ToResponse(this World source);
 
-    [MapperIgnoreTarget(nameof(WorldStarResponse.ChannelSubscribers))]
+    [MapValue(nameof(WorldStarResponse.ChannelSubscribers), null)]
     private static partial WorldStarResponse MapStar(WorldStar source);
 
     private static partial WorldRuleResponse MapRule(WorldRule source);

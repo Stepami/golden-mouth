@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
@@ -278,21 +277,19 @@ public sealed class StarFeedJobsTests(ApiFactory factory) : GameApiTestBase(fact
         await job.ExecuteAsync(context, CancellationToken.None);
 
         // Assert
-        var prompt = GetCapturedChatMessages().Single(message => message.Role == ChatRole.User && message.Text.StartsWith("Общая лента", StringComparison.Ordinal)).Text;
-        const string marker = "DATA_JSON:";
-        using var document = JsonDocument.Parse(prompt[(prompt.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]);
-        var history = document.RootElement.EnumerateArray().ToArray();
+        var messages = GetCapturedChatMessages();
+        await Assert.That(messages.Select(message => message.Role)).IsEquivalentTo([ChatRole.System, ChatRole.System, ChatRole.User]);
+        var prompt = messages[2].Text;
+        await Assert.That(messages[1].Text).Contains(otherStar.Name);
+        await Assert.That(prompt).StartsWith($"Ты — {selectedStar.Name}.");
+        await Assert.That(prompt.Contains("Справочник мира", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(prompt).Contains("Твои недавние посты. Выбери другую мысль или действие:" + Environment.NewLine + "Моя история звезды.");
+        var history = prompt.Split("Что пишут в ленте:" + Environment.NewLine, StringSplitOptions.None)[1]
+            .Split(Environment.NewLine + Environment.NewLine, StringSplitOptions.None)[0]
+            .Split(Environment.NewLine);
         await Assert.That(history.Length).IsEqualTo(10);
-        await Assert.That(history.Count(item => !item.GetProperty("isOwn").GetBoolean() && item.GetProperty("starId").GetString() == otherStar.Id.Value)).IsEqualTo(9);
-        await Assert.That(history.Single(item => item.GetProperty("text").GetString() == "История удалённой звезды.").GetProperty("author").GetString()).IsEqualTo("Удалённый аккаунт");
-        await Assert.That(history.Any(item => item.GetProperty("text").GetString() == "Моя история звезды.")).IsFalse();
-        var ownPrompt = GetCapturedChatMessages().Single(message => message.Role == ChatRole.User && message.Text.StartsWith("Собственные публикации", StringComparison.Ordinal)).Text;
-        using var ownDocument = JsonDocument.Parse(ownPrompt[(ownPrompt.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]);
-        var own = ownDocument.RootElement.EnumerateArray().Single();
-        await Assert.That(own.GetProperty("text").GetString()).IsEqualTo("Моя история звезды.");
-        await Assert.That(own.GetProperty("isOwn").GetBoolean()).IsTrue();
-        await Assert.That(own.GetProperty("starId").GetString()).IsEqualTo(selectedStar.Id.Value);
-        await Assert.That(own.GetProperty("author").GetString()).IsEqualTo(selectedStar.Name);
+        await Assert.That(history.Count(line => line.StartsWith(otherStar.Name + ": Другая запись", StringComparison.Ordinal))).IsEqualTo(9);
+        await Assert.That(history).Contains("Удалённый аккаунт: История удалённой звезды.");
         var saved = await postRepository.GetPostAsync(context.Request.PostId, CancellationToken.None);
         await Assert.That(saved?.AuthorId).IsEqualTo(selectedStar.Id.ToAuthorId());
     }
@@ -347,37 +344,33 @@ public sealed class StarFeedJobsTests(ApiFactory factory) : GameApiTestBase(fact
         await Assert.That((await GetStoredPlayerAsync(9511)).ToJson()).IsEqualTo(before.ToJson());
         await Assert.That((await GetStoredWorldAsync(9511)).ToJson()).IsEqualTo(worldBefore.ToJson());
         var messages = GetCapturedChatMessages();
-        using var profile = ParsePlayerLayer(messages.Single(message =>
-            message.Role == ChatRole.System && message.Text.Contains("DATA_JSON:", StringComparison.Ordinal)));
-        var generatedWorld = profile.RootElement.GetProperty("world");
-        var selectedId = profile.RootElement.GetProperty("starId").GetString();
-        await Assert.That(generatedWorld.GetProperty("player").GetProperty("name").GetString()).IsEqualTo(world.Player.Name);
-        await Assert.That(generatedWorld.GetProperty("player").GetProperty("role").GetString()).IsEqualTo(world.Player.Role);
-        await Assert.That(generatedWorld.GetProperty("stars").EnumerateArray()
-            .Select(star => star.GetProperty("id").GetString() ?? throw new InvalidOperationException("Missing star ID."))).IsEquivalentTo(world.Stars.Select(star => star.Id.Value));
-        await Assert.That(messages[0].Text).Contains($"id={selectedId}");
-        var prompt = messages.Single(message => message.Role == ChatRole.User && message.Text.TrimStart().StartsWith("Исходный контент", StringComparison.Ordinal)).Text;
-        const string marker = "DATA_JSON:";
-        using var document = JsonDocument.Parse(prompt[(prompt.IndexOf(marker, StringComparison.Ordinal) + marker.Length)..]);
-        var content = document.RootElement;
-        await Assert.That(content.GetProperty("text").GetString()).IsEqualTo(source.Text);
-        await Assert.That(content.GetProperty("authorId").GetString()).IsEqualTo(source.AuthorId.Value);
-        await Assert.That(messages[0].Text.Contains(sourceEvent == StarFeedEventType.PostPublished ? "исходного поста игрока" : "комментария игрока", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(messages.Count).IsEqualTo(3);
+        await Assert.That(messages[0].Role).IsEqualTo(ChatRole.System);
+        await Assert.That(messages[1].Role).IsEqualTo(ChatRole.System);
+        await Assert.That(messages[2].Role).IsEqualTo(ChatRole.User);
+        var prompt = messages[2].Text;
+        await Assert.That(messages[1].Text).IsEqualTo(world.GetContextPrompt(player.Address));
+        await Assert.That(prompt).Contains($"{world.GetAuthorName(source.AuthorId)}: {source.Text}");
+        await Assert.That(prompt.Split(source.Text).Length).IsEqualTo(2);
+        await Assert.That(prompt).Contains(StarFeedEvent.From(sourceEvent).GetInstruction());
         if (sourceEvent == StarFeedEventType.CommentPublished)
         {
-            await Assert.That(content.GetProperty("comment").GetProperty("text").GetString()).IsEqualTo(comment.Text);
-            var branch = content.GetProperty("branch").EnumerateArray().ToArray();
-            await Assert.That(branch.Length).IsEqualTo(2);
-            await Assert.That(branch[0].GetProperty("text").GetString()).IsEqualTo(parent.Text);
-            await Assert.That(branch[1].GetProperty("authorId").GetString()).IsEqualTo(player.Id.ToAuthorId().Value);
-            var replies = content.GetProperty("existingReplies").EnumerateArray().ToArray();
-            await Assert.That(replies.Single().GetProperty("text").GetString()).IsEqualTo(answer.Text);
+            await Assert.That(prompt).Contains("Переписка:" + Environment.NewLine + $"{world.GetAuthorName(parent.AuthorId)}: {parent.Text}");
+            await Assert.That(prompt).Contains("Комментарий игрока:" + Environment.NewLine + $"{world.Player.Name}: {comment.Text}");
+            await Assert.That(prompt.Split(comment.Text).Length).IsEqualTo(2);
+            await Assert.That(prompt).Contains("Уже ответили:" + Environment.NewLine + $"{world.GetAuthorName(answer.AuthorId)}: {answer.Text}");
             await Assert.That(prompt.Contains(unrelated.Text, StringComparison.Ordinal)).IsFalse();
+        }
+        else
+        {
+            await Assert.That(prompt).Contains("Комментарии под постом:");
+            await Assert.That(prompt).Contains(unrelated.Text);
         }
 
         var saved = await repository.GetPostAsync(postId, CancellationToken.None);
-        await Assert.That(saved?.AuthorId).IsEqualTo(
-            world.Stars.Single(star => star.Id.Value == selectedId).Id.ToAuthorId());
+        var selectedStar = world.Stars.Single(star => prompt.StartsWith($"Ты — {star.Name}.", StringComparison.Ordinal));
+        await Assert.That(saved?.AuthorId).IsEqualTo(selectedStar.Id.ToAuthorId());
+        await Assert.That(prompt).StartsWith($"Ты — {selectedStar.Name}.");
         await Assert.That(saved?.Text).IsEqualTo("На новой карте я тоже не вижу мост.");
         await Assert.That(saved?.CreatedAtUtc).IsEqualTo(now);
         await Assert.That(await Database.GetCollection<GamePost>("posts").CountDocumentsAsync(FilterDefinition<GamePost>.Empty)).IsEqualTo(2);

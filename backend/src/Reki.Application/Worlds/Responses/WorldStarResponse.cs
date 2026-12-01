@@ -10,4 +10,5 @@ public sealed record WorldStarResponse(
     string About,
     string Voice,
     string AvatarSeed,
-    long? ChannelSubscribers = null);
+    long? ChannelSubscribers,
+    string? Reference);

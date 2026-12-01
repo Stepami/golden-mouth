@@ -7,6 +7,10 @@ public sealed record CreateWorldRequest
 {
     public WorldId? TemplateId { get; init; }
 
+    public string? Reference { get; init; }
+
+    public string? PlayerReference { get; init; }
+
     [Required]
     [MaxLength(80)]
     public required string Name { get; init; }

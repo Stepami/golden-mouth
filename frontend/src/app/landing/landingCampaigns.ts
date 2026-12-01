@@ -70,7 +70,7 @@ export const afterHoursCover = {
 }
 
 export const eveningLera: WorldDefinition['stars'][number] = {
-  id: 'lera', name: 'Лера', role: 'Участница фотоклуба', avatarSeed: 'lera.fotoclub', trait: 6,
+  id: 'lera', name: 'Лера', role: 'Участница фотоклуба', avatarSeed: 'lera.fotoclub', trait: 6, reference: null, channelSubscribers: null,
   about: 'Соперничает с Изабеллой за внимание фотоклуба, замечает детали в роликах и язвит, когда чувствует себя на втором плане.',
   voice: 'Говорит коротко, с колкостью. Не сводит каждый разговор к Эдуарду.',
 }

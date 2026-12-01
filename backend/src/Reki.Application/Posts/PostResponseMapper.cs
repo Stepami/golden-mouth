@@ -1,6 +1,4 @@
 using System.Globalization;
-using Reki.Application.Posts.AI;
-using Reki.Application.Posts.AI.Feed;
 using Reki.Application.Posts.Responses;
 using Reki.Application.Posts.Responses.Comment;
 using Reki.Application.Posts.Responses.FeedItem;
@@ -17,33 +15,6 @@ public static partial class PostResponseMapper
 {
     public static QuoteResponse MapQuote(this Quote quote) =>
         new(quote.Id, quote.StarId, quote.WorldId, quote.Content);
-
-    public static StarFeedSourceComment ToFeedSourceComment(this GameComment comment) =>
-        new(comment.Id, comment.ParentCommentId, comment.AuthorId, comment.Text);
-
-    public static StarFeedSourceContent ToFeedSourceContent(
-        this GamePost post,
-        GameComment? comment,
-        IReadOnlyList<GameComment> branch,
-        IReadOnlyList<GameComment> existingReplies) =>
-        new(
-            post.Id,
-            post.AuthorId,
-            post.Text,
-            comment?.ToFeedSourceComment(),
-            branch.Select(ToFeedSourceComment).ToArray(),
-            existingReplies.Select(ToFeedSourceComment).ToArray());
-
-    public static StarFeedHistoryPost ToFeedHistoryPost(this GamePost post, StarAgentProfile profile)
-    {
-        var isPlayer = post.AuthorId == profile.World.Player.PlayerId.ToAuthorId();
-        var author = profile.World.FindStar(post.AuthorId) ?? WorldStar.DeletedAccount;
-        return new StarFeedHistoryPost(
-            isPlayer ? null : author.Id,
-            isPlayer ? "Игрок" : author.Name,
-            post.AuthorId == profile.StarId?.ToAuthorId(),
-            post.Text);
-    }
 
     public static FeedItemResponse MapFeedItem(
         this GamePost post,

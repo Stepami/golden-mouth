@@ -528,6 +528,7 @@ public sealed class GameIndexMigrationTests(TestSessionFixture mongo)
             source.Player.Name,
             source.Player.Role,
             "legacy-avatar",
+            source.Player.Reference,
             9876,
             [new AchievementProgress("saved", "⭐", "Достижение", true)]);
         var expected = new World(
@@ -543,7 +544,8 @@ public sealed class GameIndexMigrationTests(TestSessionFixture mongo)
             source.DemoPosts,
             source.Rules,
             source.Stars,
-            source.Version);
+            source.Version,
+            source.Reference);
         var original = expected.ToBsonDocument();
         original["Interface"]["Difficulty"] = original["Difficulty"];
         original.Remove("Difficulty");
@@ -1151,10 +1153,10 @@ public sealed class GameIndexMigrationTests(TestSessionFixture mongo)
         var templates = database.GetCollection<World>(MongoCollections.WorldTemplates);
         var stageId = WorldId.From(Guid.Parse("edfccf53-65c6-4eaf-8321-2391bc1758bd"));
         var template = await templates.Find(world => world.Id == stageId).SingleAsync();
-        var edited = new World(template.Id, template.Interface with { Title = "Обновлённый шаблон" }, template.Player, template.TemplateId, template.Difficulty, template.IsArchived, template.Roles, template.Voices, template.PostIdeas, template.DemoPosts, template.Rules, template.Stars, template.Version);
+        var edited = new World(template.Id, template.Interface with { Title = "Обновлённый шаблон" }, template.Player, template.TemplateId, template.Difficulty, template.IsArchived, template.Roles, template.Voices, template.PostIdeas, template.DemoPosts, template.Rules, template.Stars, template.Version, template.Reference);
         await templates.ReplaceOneAsync(world => world.Id == stageId, edited);
         var instance = template.Instantiate(PlayerId.From("7914ac6b4a791783fb72443b5461c5e8"), 987);
-        var owned = new World(instance.Id, instance.Interface, instance.Player, instance.TemplateId, instance.Difficulty, instance.IsArchived, instance.Roles, instance.Voices, instance.PostIdeas, instance.DemoPosts, instance.Rules, [template.Stars[0] with { Name = "Своя звезда" }], instance.Version);
+        var owned = new World(instance.Id, instance.Interface, instance.Player, instance.TemplateId, instance.Difficulty, instance.IsArchived, instance.Roles, instance.Voices, instance.PostIdeas, instance.DemoPosts, instance.Rules, [template.Stars[0] with { Name = "Своя звезда" }], instance.Version, instance.Reference);
         await database.GetCollection<World>(MongoCollections.Worlds).InsertOneAsync(owned);
 
         await migration.UpAsync(database, session, CancellationToken.None);

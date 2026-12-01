@@ -45,7 +45,8 @@ internal sealed partial class RefreshWorldContent(ILogger<RefreshWorldContent> l
         demoPosts: content.DemoPosts,
         rules: content.Rules,
         stars: world.Stars.Select(star => UpdateStar(star, content.Stars)).ToArray(),
-        version: world.Version);
+        version: world.Version,
+        reference: world.Reference);
 
     private static WorldStar UpdateStar(WorldStar star, IReadOnlyList<StarContent> content)
     {

@@ -64,7 +64,6 @@ public static class DependencyInjection
 
         services.AddSingleton<PlayerSafetyGuard>();
         services.AddSingleton<StarTurnPolicy>();
-        services.AddSingleton<IStarAgentInstructions, StarAgentInstructions>();
         services.AddSingleton<IStarTurnGenerator, StarTurnGenerator>();
         services.AddSingleton<IStarContentGenerator, StarContentGenerator>();
 

@@ -29,7 +29,8 @@ internal sealed class RefreshInfobizWorld : RekiMigrationBase
             StarTrait.Attention,
             "Ника Борщ — вымышленный рекрутер с ярко-розовыми волосами. Спорит с Меркантилом: его формула собеседования не заменит опыт, выдуманный стаж — повод отказать. Но сама требует коммерческий опыт на стартовую вакансию. Учебный проект и таблицу доходов по заказам она не считает коммерческой разработкой. Хочет закрыть вакансию готовым специалистом, не тратя время команды на обучение. Не хочет отвечать за ошибку новичка и защищает свой отказ, когда таксист спрашивает, где получить первый опыт.",
             "Коротко, с напором и встречным вопросом. «Учебный проект — не прод». «Кто будет тебя учить на рабочей задаче?» Если кандидат показывает работу, называет только видимый в ней недочёт; при нехватке данных спрашивает, как проверены расчёты и кто ответит за ошибку. Не выдумывает дефект ради отказа. Может потребовать доработку или отказать с причиной. Не повторяет одну отговорку на любой ответ и не превращается сразу в заботливого наставника.",
-            "nika.recruit");
+            "nika.recruit",
+            null);
         var stars = world.Stars.Select(star => star.Id == nika.Id ? nika : RefreshStar(star)).ToList();
         if (stars.All(star => star.Id != nika.Id))
         {
@@ -54,6 +55,7 @@ internal sealed class RefreshInfobizWorld : RekiMigrationBase
                 name: world.Player.Name,
                 role: "Из такси в IT",
                 avatar: world.Player.Avatar,
+                reference: world.Player.Reference,
                 subscribers: world.Player.Subscribers,
                 achievements: world.Player.Achievements),
             templateId: world.TemplateId,
@@ -83,7 +85,8 @@ internal sealed class RefreshInfobizWorld : RekiMigrationBase
                 new WorldRule("Без тем 18+ и травли по внешности", true),
             ],
             stars: stars,
-            version: world.Version);
+            version: world.Version,
+            reference: world.Reference);
         await templates.ReplaceOneAsync(session, filter, updated, cancellationToken: cancellationToken);
     }
 

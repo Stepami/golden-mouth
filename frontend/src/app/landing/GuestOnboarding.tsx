@@ -334,7 +334,7 @@ export function GuestOnboarding({ worldId, campaign, onSave }: {
     return {
       ...blankWorld(), templateId: worldId, drama: 'mid', difficulty: 'normal', title: fixture.title, emoji: fixture.emoji, avatarStyle: fixture.avatarStyle,
       description: art.pitch, summary: art.pitch, firstContext: fixture.intro.context,
-      stars: fixture.heroes.map(hero => ({ id: hero.id, name: hero.name, avatarSeed: hero.seed, role: hero.role, about: '', voice: '', trait: 0 })),
+      stars: fixture.heroes.map(hero => ({ id: hero.id, name: hero.name, avatarSeed: hero.seed, role: hero.role, about: '', voice: '', trait: 0, reference: null, channelSubscribers: null })),
     }
   })
   const [draft, setDraft] = useState<GuestDraft>(() => {

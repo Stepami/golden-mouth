@@ -10,7 +10,7 @@ internal static class TestGameData
     internal static World CreateWorld() => new(
         WorldId.From(Guid.Parse("1c6b59c8-9abe-434b-929a-3db01b8d1ab8")),
         new WorldInterface(),
-        new WorldPlayer(PlayerId.From(Guid.Parse("31eb7a8322194c548f535274fdf67b2f")), "neutral", WorldDrama.Mid, "Канал", "creator", "avatar", 1000, AchievementCatalog.Create()),
+        new WorldPlayer(PlayerId.From(Guid.Parse("31eb7a8322194c548f535274fdf67b2f")), "neutral", WorldDrama.Mid, "Канал", "creator", "avatar", null, 1000, AchievementCatalog.Create()),
         null,
         WorldDifficulty.Easy,
         false,
@@ -19,6 +19,7 @@ internal static class TestGameData
         [],
         [],
         [],
-        [new WorldStar(StarId, "Мира", "лидер BLESK", StarTrait.Boldness, "Ценит смелость", "коротко", "mira")],
-        0);
+        [new WorldStar(StarId, "Мира", "лидер BLESK", StarTrait.Boldness, "Ценит смелость", "коротко", "mira", null)],
+        0,
+        null);
 }
