@@ -528,6 +528,7 @@ public sealed class GameIndexMigrationTests(TestSessionFixture mongo)
             source.Player.Name,
             source.Player.Role,
             "legacy-avatar",
+            source.Player.Reference,
             9876,
             [new AchievementProgress("saved", "⭐", "Достижение", true)]);
         var expected = new World(

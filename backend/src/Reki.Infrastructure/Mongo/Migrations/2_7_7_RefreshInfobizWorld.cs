@@ -55,6 +55,7 @@ internal sealed class RefreshInfobizWorld : RekiMigrationBase
                 name: world.Player.Name,
                 role: "Из такси в IT",
                 avatar: world.Player.Avatar,
+                reference: world.Player.Reference,
                 subscribers: world.Player.Subscribers,
                 achievements: world.Player.Achievements),
             templateId: world.TemplateId,

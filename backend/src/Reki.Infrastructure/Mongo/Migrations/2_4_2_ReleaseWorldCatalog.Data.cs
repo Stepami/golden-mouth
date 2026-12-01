@@ -27,6 +27,7 @@ internal sealed partial class ReleaseWorldCatalog
                 name: "Моя история",
                 role: "Автор хроники",
                 avatar: "@evening.story",
+                reference: null,
                 subscribers: 120,
                 achievements: [
                     new AchievementProgress("star_card", "👑", "Карточка звезды", false),
@@ -82,6 +83,7 @@ internal sealed partial class ReleaseWorldCatalog
                 name: "Моя история",
                 role: "Автор хроники",
                 avatar: "@sorcerers.story",
+                reference: null,
                 subscribers: 120,
                 achievements: [
                     new AchievementProgress("star_card", "👑", "Карточка звезды", false),
@@ -137,6 +139,7 @@ internal sealed partial class ReleaseWorldCatalog
                 name: "Моя история",
                 role: "Автор хроники",
                 avatar: "@houses.story",
+                reference: null,
                 subscribers: 120,
                 achievements: [
                     new AchievementProgress("star_card", "👑", "Карточка звезды", false),

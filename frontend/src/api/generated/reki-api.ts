@@ -2051,6 +2051,7 @@ export interface CreatePostResponse {
 export interface CreateWorldRequest {
     templateId?: string | null;
     reference?: string | null;
+    playerReference?: string | null;
     name: string;
     avatar: string;
     role: string;
@@ -2449,6 +2450,7 @@ export type WorldDrama = "soft" | "mid" | "hot" | "off";
 export interface WorldResponse {
     id: string;
     reference?: string | null;
+    playerReference?: string | null;
     title: string;
     description: string;
     avatarStyle: string;

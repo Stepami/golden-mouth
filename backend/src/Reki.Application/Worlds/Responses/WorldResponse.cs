@@ -8,6 +8,8 @@ public sealed record WorldResponse
 
     public string? Reference { get; init; }
 
+    public string? PlayerReference { get; init; }
+
     public required string Title { get; init; }
 
     public required string Description { get; init; }

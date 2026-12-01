@@ -3,7 +3,7 @@ import type { Address, Player, WorldDefinition } from '../api/types'
 import type { AgeBand } from './ageBand'
 import { avatarPersonalization } from './avatarPersonalization'
 export interface WorldDraft {
-  definition: WorldDefinition; heroOrder?: string[]; personaChosen?: boolean; advanced?: boolean; previewOnly?: boolean; persona?: { star: WorldDefinition['stars'][number]; description: string; name: string; avatar: string; role: string }; editingId?: string; createdWorldId?: string; reason?: string; address: Address; group: '14-17' | '18+'; ageBand?: AgeBand; birthYear?: number; personalizeAvatar?: boolean
+  definition: WorldDefinition; heroOrder?: string[]; personaChosen?: boolean; advanced?: boolean; previewOnly?: boolean; persona?: { star: WorldDefinition['stars'][number]; description: string; name: string; avatar: string; role: string; playerReference?: string | null }; editingId?: string; createdWorldId?: string; reason?: string; address: Address; group: '14-17' | '18+'; ageBand?: AgeBand; birthYear?: number; personalizeAvatar?: boolean
   customEditing?: boolean
   ownCharacter?: { heroId?: string; role?: string }
   ownRoleEdited?: boolean
@@ -23,9 +23,9 @@ export function ownWorldRole(draft: WorldDraft) {
 export function withPersona(draft: WorldDraft, star?: WorldDefinition['stars'][number]): WorldDraft {
   const d = draft.definition; const previous = draft.persona
   const heroOrder = draft.heroOrder ?? [...d.stars, ...(previous ? [previous.star] : [])].map(value => value.id)
-  const restored = { ...d, stars: [...d.stars, ...(previous ? [previous.star] : [])], description: previous?.description ?? d.description, name: previous?.name ?? d.name, avatar: previous?.avatar ?? d.avatar, role: previous?.role ?? d.role }
+  const restored = { ...d, playerReference: previous ? previous.playerReference ?? null : d.playerReference, stars: [...d.stars, ...(previous ? [previous.star] : [])], description: previous?.description ?? d.description, name: previous?.name ?? d.name, avatar: previous?.avatar ?? d.avatar, role: previous?.role ?? d.role }
   if (!star) return { ...draft, heroOrder, personaChosen: true, persona: undefined, definition: restored }
-  return { ...draft, heroOrder, personaChosen: true, persona: { star, description: restored.description, name: restored.name, avatar: restored.avatar, role: restored.role }, definition: { ...restored, name: star.name, avatar: star.avatarSeed, role: star.role, description: `${restored.description}\nПерсона игрока: ${star.name}. ${star.about}`.slice(0, 2000), stars: restored.stars.filter(value => value.id !== star.id) } }
+  return { ...draft, heroOrder, personaChosen: true, persona: { star, description: restored.description, name: restored.name, avatar: restored.avatar, role: restored.role, playerReference: restored.playerReference }, definition: { ...restored, playerReference: star.reference, name: star.name, avatar: star.avatarSeed, role: star.role, description: `${restored.description}\nПерсона игрока: ${star.name}. ${star.about}`.slice(0, 2000), stars: restored.stars.filter(value => value.id !== star.id) } }
 }
 const key = 'reki:world-setup:v2'
 let current: WorldDraft | null = null

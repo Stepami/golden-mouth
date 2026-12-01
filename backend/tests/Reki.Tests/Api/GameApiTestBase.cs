@@ -128,6 +128,7 @@ public abstract class GameApiTestBase(ApiFactory factory)
         {
             TemplateId = template.Id,
             Reference = template.Reference,
+            PlayerReference = template.PlayerReference,
             Title = template.Title,
             Description = template.Description,
             AvatarStyle = template.AvatarStyle,

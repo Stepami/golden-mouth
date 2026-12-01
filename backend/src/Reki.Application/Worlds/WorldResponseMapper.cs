@@ -10,6 +10,7 @@ public static partial class WorldResponseMapper
 {
     [MapNestedProperties(nameof(World.Interface))]
     [MapNestedProperties(nameof(World.Player))]
+    [MapProperty("Player.Reference", nameof(WorldResponse.PlayerReference))]
     [MapperIgnoreSource(nameof(World.Version))]
     [MapperIgnoreSource(nameof(World.TemplateId))]
     [MapperIgnoreSource(nameof(World.IsArchived))]

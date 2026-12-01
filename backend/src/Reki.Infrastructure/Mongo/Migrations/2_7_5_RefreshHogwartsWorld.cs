@@ -49,6 +49,7 @@ internal sealed class RefreshHogwartsWorld : RekiMigrationBase
                 name: world.Player.Name,
                 role: "Участник спора о будущем Хогвартса",
                 avatar: world.Player.Avatar,
+                reference: world.Player.Reference,
                 subscribers: world.Player.Subscribers,
                 achievements: world.Player.Achievements),
             templateId: world.TemplateId,

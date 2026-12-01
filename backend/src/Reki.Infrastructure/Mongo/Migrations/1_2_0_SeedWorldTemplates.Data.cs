@@ -27,6 +27,7 @@ internal sealed partial class SeedWorldTemplates
                 name: "Мой дебют",
                 role: "🎤 Трейни",
                 avatar: "@first.stage",
+                reference: null,
                 subscribers: 120,
                 achievements: [
                     new AchievementProgress("star_card", "👑", "Карточка звезды", false),
@@ -106,6 +107,7 @@ internal sealed partial class SeedWorldTemplates
                 name: "Клуб после уроков",
                 role: "📚 Участник клуба",
                 avatar: "@after.class",
+                reference: null,
                 subscribers: 120,
                 achievements: [
                     new AchievementProgress("star_card", "👑", "Карточка звезды", false),
@@ -185,6 +187,7 @@ internal sealed partial class SeedWorldTemplates
                 name: "Деплой и мемы",
                 role: "🧑\u200D💻 Разработчик",
                 avatar: "@hello.deploy",
+                reference: null,
                 subscribers: 120,
                 achievements: [
                     new AchievementProgress("star_card", "👑", "Карточка звезды", false),
@@ -267,6 +270,7 @@ internal sealed partial class SeedWorldTemplates
                 name: "Ещё один раунд",
                 role: "🎮 Стример",
                 avatar: "@one.more.round",
+                reference: null,
                 subscribers: 120,
                 achievements: [
                     new AchievementProgress("star_card", "👑", "Карточка звезды", false),
@@ -346,6 +350,7 @@ internal sealed partial class SeedWorldTemplates
                 name: "Моя история",
                 role: "✨ Рассказчик",
                 avatar: "@my.story",
+                reference: null,
                 subscribers: 120,
                 achievements: [
                     new AchievementProgress("star_card", "👑", "Карточка звезды", false),

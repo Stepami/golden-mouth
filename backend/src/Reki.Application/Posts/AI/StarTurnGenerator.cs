@@ -26,8 +26,8 @@ internal sealed class StarTurnGenerator(
         var policy = """
             Ты пишешь сообщение в публичной соцсети вроде Twitter или Threads.
             Коротко и естественно ответь собеседнику от лица своего персонажа.
-            Верни только текст сообщения.
-            """ + (context.HateEnabled ? string.Empty : "Без хейта.");
+            Верни только текст сообщения. Не добавляй имя, двоеточие или подпись - это показано в интерфейсе.
+            """ + (context.HateEnabled ? string.Empty : Environment.NewLine + "Без хейта.");
         var world = context.World;
         var prompt = new StringBuilder().AppendLine($"Ты — {context.Star.Name}.").AppendLine();
         prompt.AppendLine(context.PlayerText is null ? "Ответь на пост." : "Пост:");

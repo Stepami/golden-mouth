@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Kot.MongoDB.Migrations;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -72,5 +73,39 @@ internal sealed class AddWorldReferences : RekiMigrationBase
         var updateNames = Builders<World>.Update.Pipeline(pipeline);
         await templates.UpdateManyAsync(session, hogwartsTemplate, updateNames, cancellationToken: cancellationToken);
         await worlds.UpdateManyAsync(session, hogwartsWorlds, updateNames, cancellationToken: cancellationToken);
+
+        var catalog = await templates.Find(session, Builders<World>.Filter.In(world => world.Id, references.Select(item => item.Id)))
+            .Project(world => new { world.Id, world.Stars })
+            .ToListAsync(cancellationToken);
+        var filter = Builders<World>.Filter;
+        var personas = catalog.SelectMany(template => template.Stars
+            .Where(star => !string.IsNullOrWhiteSpace(star.Reference))
+            .Select(star => (TemplateId: template.Id, Star: star)));
+        foreach (var (templateId, star) in personas)
+        {
+            // withPersona records the original name in Description even if the player later changes their display name.
+            var names = Regex.Escape(star.Name);
+            if (templateId == hogwarts)
+            {
+                var previousName = star.Id.Value switch
+                {
+                    "gosha" => "Гоша Гончаров",
+                    "georgina" => "Георгина Гречихина",
+                    "roman" => "Роман Ласкин",
+                    _ => null,
+                };
+                if (previousName is not null)
+                {
+                    names += "|" + Regex.Escape(previousName);
+                }
+            }
+
+            var selectedPersona = filter.Eq(world => world.TemplateId, templateId)
+                & filter.Eq(world => world.Player.Reference, null)
+                & !filter.ElemMatch(world => world.Stars, item => item.Id == star.Id)
+                & filter.Regex(world => world.Interface.Description, new BsonRegularExpression($@"\nПерсона игрока: (?:{names})\."));
+            var updatePlayer = Builders<World>.Update.Set(world => world.Player.Reference, star.Reference);
+            await worlds.UpdateManyAsync(session, selectedPersona, updatePlayer, cancellationToken: cancellationToken);
+        }
     }
 }

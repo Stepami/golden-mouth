@@ -140,6 +140,7 @@ internal static partial class MongoClassMappings
                 classMap.SetIgnoreExtraElements(true);
                 classMap.MapMember(item => item.Achievements).SetDefaultValue(Array.Empty<AchievementProgress>());
                 classMap.MapMember(item => item.Voice).SetDefaultValue("default");
+                classMap.MapMember(item => item.Reference).SetDefaultValue((object?)null).SetIgnoreIfNull(true);
                 classMap.MapMember(item => item.Drama).SetDefaultValue(WorldDrama.Mid);
                 classMap.MapMember(item => item.Name).SetDefaultValue(string.Empty);
                 classMap.MapMember(item => item.Role).SetDefaultValue(string.Empty);
@@ -152,6 +153,7 @@ internal static partial class MongoClassMappings
                     item.Name,
                     item.Role,
                     item.Avatar,
+                    item.Reference,
                     item.Subscribers,
                     item.Achievements));
             });

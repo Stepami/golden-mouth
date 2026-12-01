@@ -26,6 +26,7 @@ internal static partial class WorldRequestMapper
     // Project only interface settings from the flat HTTP request.
     [MapperIgnoreSource(nameof(CreateWorldRequest.TemplateId))]
     [MapperIgnoreSource(nameof(CreateWorldRequest.Reference))]
+    [MapperIgnoreSource(nameof(CreateWorldRequest.PlayerReference))]
     [MapperIgnoreSource(nameof(CreateWorldRequest.Name))]
     [MapperIgnoreSource(nameof(CreateWorldRequest.Avatar))]
     [MapperIgnoreSource(nameof(CreateWorldRequest.Role))]
@@ -43,6 +44,7 @@ internal static partial class WorldRequestMapper
 
     [MapValue(nameof(WorldPlayer.PlayerId), Use = "Reki.Domain.Player.PlayerId.Zero")]
     [MapValue(nameof(WorldPlayer.Subscribers), 0L)]
+    [MapProperty(nameof(CreateWorldRequest.PlayerReference), nameof(WorldPlayer.Reference))]
     [MapperIgnoreSource(nameof(CreateWorldRequest.TemplateId))]
     [MapperIgnoreSource(nameof(CreateWorldRequest.Reference))]
     [MapperIgnoreSource(nameof(CreateWorldRequest.Title))]

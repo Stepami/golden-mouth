@@ -30,7 +30,16 @@ public sealed class World(
 
     public WorldInterface Interface { get; private set; } = @interface;
 
-    public WorldPlayer Player { get; private set; } = new(player.PlayerId, player.Voice, player.Drama, player.Name, player.Role, player.Avatar, player.Subscribers, player.Achievements);
+    public WorldPlayer Player { get; private set; } = new(
+        player.PlayerId,
+        player.Voice,
+        player.Drama,
+        player.Name,
+        player.Role,
+        player.Avatar,
+        player.Reference,
+        player.Subscribers,
+        player.Achievements);
 
     public WorldId? TemplateId { get; private set; } = templateId;
 
@@ -61,7 +70,7 @@ public sealed class World(
             throw new ArgumentException("Star identifiers must be unique in a world.");
         }
 
-        var newPlayer = new WorldPlayer(owner, Player.Voice, Player.Drama, Player.Name, Player.Role, Player.Avatar, startingSubscribers ?? Player.Subscribers, Player.Achievements.Select(item => item with { IsOpen = false }).ToArray());
+        var newPlayer = new WorldPlayer(owner, Player.Voice, Player.Drama, Player.Name, Player.Role, Player.Avatar, Player.Reference, startingSubscribers ?? Player.Subscribers, Player.Achievements.Select(item => item with { IsOpen = false }).ToArray());
         return new World(WorldId.New(), Interface, newPlayer, TemplateId, Difficulty, IsArchived, Roles, Voices, PostIdeas, DemoPosts, Rules, Stars, 0, Reference);
     }
 
@@ -81,7 +90,7 @@ public sealed class World(
             lines.Add($"Описание: {Interface.Description}");
         }
 
-        lines.Add($"Персонаж игрока: {Player.Name}, роль: {Player.Role}");
+        lines.Add(Player.GetContextPrompt());
         lines.Add(playerAddress.GetPlayerNamePolicy(Player.Name));
         lines.AddRange(Stars.Select(star => star.GetContextPrompt()));
         return string.Join(Environment.NewLine, lines);
