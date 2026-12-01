@@ -49,7 +49,7 @@ function Shell({ signup, onCancelSignup }: { signup: boolean; onCancelSignup?: (
   const { player, playerState, setPlayer, unlockCelebration } = useStore()
   const onboarding = useGameOnboarding()
   const learning = gameOnboardingActive(onboarding)
-  const survey = usePlayerSurvey(playerState === 'ready' ? player?.id : undefined, top.id === '03-5_stage' && !learning && (!onboarding || !!onboarding.completionSeen) && !onboarding?.crystalShopIntroPending && !unlockCelebration)
+  const survey = usePlayerSurvey(playerState === 'ready' ? player?.id : undefined, top, !hasExplicitStart() && !learning && (!onboarding || !!onboarding.completionSeen) && !onboarding?.crystalShopIntroPending && !unlockCelebration)
   const [lockedSection, setLockedSection] = useState(false)
   useEffect(() => setLockedSection(false), [top.id, onboarding?.phase])
   const personalizeAvatar = useAvatarPersonalization(player?.id ?? 'onboarding')
@@ -123,7 +123,7 @@ function Shell({ signup, onCancelSignup }: { signup: boolean; onCancelSignup?: (
       <AvatarPeople.Provider value={people}><div className={`app game-shell${wideTab !== undefined ? ' game-with-rail' : ''}`}>
         {isGameOnboardingPreview() && <div className="game-onboarding-preview-label">DEV-обучение · действия сохраняются в игре <button onClick={() => restartGameOnboardingPreview(player?.worldInstanceId ?? player?.world)}>Начать просмотр заново</button><button onClick={() => { restartGameOnboardingPreview(); nav.push('01-3_world') }}>С выбора мира</button></div>}
         <div key={top.id} className={top.id === '01-3_world' ? 'game-page game-catalog-page worlds-arrival' : 'game-page'}><Screen /></div><DailyTaskNotice player={player} screen={top.id} /><WorldUnlockCelebration /><GameOnboarding lockedSection={lockedSection} />
-        {survey.open && <PlayerSurvey onClose={survey.close} />}
+        {survey.open && survey.source && <PlayerSurvey source={survey.source} onClose={survey.close} />}
         {wideTab !== undefined && (
           <nav className={tab === undefined ? 'game-wide-nav' : 'tabbar'} aria-label="Основная навигация">
             <div className="game-brand"><img src="/android-chrome-192x192.png" alt="" />Реки</div>

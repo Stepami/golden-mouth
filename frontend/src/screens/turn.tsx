@@ -1,6 +1,5 @@
 import { guestSignupLabel, useGuestSession } from '../app/landing/guestSession'
 import { tap } from '../app/analytics'
-import { surveyActionSaved } from '../app/survey'
 import { gameOnboardingState, onboardingPostSaved, onboardingReplyStarted, onboardingReplySaved, gameOnboardingActive, updateGameOnboarding, useGameOnboarding, nextStoryPostSaved, isGameOnboardingPreview, isNextStoryPreview } from '../app/GameOnboardingState'
 import { rememberDailyTaskPost } from '../app/dailyTaskIntro'
 import { NextStoryEditorHint } from '../app/NextStory'
@@ -194,7 +193,6 @@ export function Live() {
         nav.replace('02-2b_publish_error', { text, repostId: nav.params.repostId, status: cause instanceof ApiError ? cause.status : undefined, uncertain: !(cause instanceof ApiError) || (cause.status >= 500 && cause.status !== 503) })
         return
       }
-      surveyActionSaved(p.id)
       if (!nav.params.repostId) {
         const worldId = p.worldInstanceId ?? p.world
         if (!created.post.repostId && !isGameOnboardingPreview() && !isNextStoryPreview()) {
@@ -665,7 +663,6 @@ export function Thread() {
       if (!found) { setPost(null); setLoad('unavailable'); return }
       setPost(found); setLoad('ready')
       const saved = found.comments.find(comment => comment.requestId === draft.requestId && (comment.parentCommentId ?? null) === draft.commentId && comment.text === draft.text)
-      if (saved) surveyActionSaved(player.id)
       if (saved && onboarding?.postId && ['reaction', 'reply'].includes(onboarding.phase)) {
         const recipient = saved.parentCommentId ? found.comments.find(comment => comment.id === saved.parentCommentId)?.authorId : found.authorId
         if (stars.some(star => `Star_${star.id}` === recipient) && found.id === (onboarding.conversationPostId ?? onboarding.postId)) {
@@ -755,7 +752,6 @@ export function Thread() {
           if (ctrl.signal.aborted || activeKey.current !== key) return
           if (!playerSaved && saved.post.comments.some(comment => comment.requestId === draft.requestId)) {
             playerSaved = true
-            surveyActionSaved(player.id)
             onboardingReplySaved(post.id, draft.requestId)
             if (commentsPending) commentingProgress = refresh()
           }
@@ -776,7 +772,6 @@ export function Thread() {
         } })
       if (ctrl.signal.aborted || activeKey.current !== key) return
       if (event.post.comments.some(comment => comment.requestId === draft.requestId)) {
-        surveyActionSaved(player.id)
         onboardingReplySaved(post.id, draft.requestId)
       }
       const { postId: id, ...detail } = event.post
