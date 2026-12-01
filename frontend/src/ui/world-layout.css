@@ -27,10 +27,8 @@
   position: absolute;
   inset: 0;
 }
-.top:has(.worlds-status) { flex-wrap: wrap; }
 .top:has(.worlds-status) .top-title { flex: 0 0 auto; white-space: nowrap; }
-.top:has(.worlds-status) .top-action { min-width: 0; max-width: 100%; }
-.worlds-status { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; }
+.worlds-status { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
 .worlds-status-invite .invite-share > .btn { padding-block: 4px; padding-inline: 10px 6px; white-space: nowrap; }
 
 @media (min-width: 1051px) {
@@ -38,14 +36,23 @@
 }
 
 @media (max-width: 480px) {
-  .top:has(.worlds-status) { padding-inline: 8px; gap: 3px; }
-  .top:has(.worlds-status) .top-title { font-size: 17px; }
+  .top:has(.worlds-status) { padding-inline: 8px; gap: 4px; }
   .top:has(.worlds-status) .back { width: 30px; }
   .worlds-status, .worlds-status .resources { gap: 2px; }
   .worlds-status .energy-ring { width: 34px; height: 34px; }
   .worlds-status .crystal-button { padding-inline: 5px; }
   .worlds-status-invite .invite-share > .btn { gap: 3px; padding-inline: 5px 3px; font-size: 12px; }
   .worlds-status-invite .invite-share-reward { padding-inline: 3px; font-size: 12px; }
+}
+
+@media (max-width: 365px) {
+  .top:has(.worlds-status) { padding-inline: 6px; gap: 3px; }
+  .worlds-status .energy-ring > span { min-width: 0; font-size: 10px; white-space: nowrap; }
+  .worlds-status .crystal-button { padding-inline: 3px; gap: 2px; }
+  .top .worlds-status .booster-button { min-width: 30px; }
+  .worlds-status-invite .invite-share > .btn { font-size: 11px; }
+  .worlds-status-invite .invite-share-reward { padding-inline: 2px; font-size: 11px; }
+  .top:has(.back) .worlds-status-invite { display: none; }
 }
 
 .worlds-home .owned-stories + .btn { margin-top: 12px; }
