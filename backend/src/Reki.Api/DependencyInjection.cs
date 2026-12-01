@@ -13,6 +13,7 @@ using Vogen;
 
 namespace Reki.Api;
 
+[OpenApiMarker<QuoteId>]
 [OpenApiMarker<WorldId>]
 [OpenApiMarker<StarId>]
 [OpenApiMarker<SessionId>]
