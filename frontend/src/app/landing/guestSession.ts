@@ -7,12 +7,14 @@ export const guestSignupLabel = 'Зарегистрироваться и отв�
 interface GuestSession {
   world: WorldDefinition
   player: GuestPlayer
+  coverArt?: { cover: string; smallCover: string; focus: string }
   goal?: { goal: string; firstStep: string; context?: string }
   post: Post
   result: PostResult
   published: boolean
   speaker: string
   postIdea: string
+  postPrompt?: { name: string; avatar: string; text: string; label: string }
   text?: string
   editPost: (text: string) => void
   reply: string

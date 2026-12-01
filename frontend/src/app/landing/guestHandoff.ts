@@ -1,7 +1,10 @@
-export type GuestDialogue = { starId: string; first: string; final?: string }
+import type { EveningCampaign } from './experiment'
+
+export type GuestDialogue = { starId: string; first: string; final?: string; otherReaction?: { starId: string; text: string; response?: string } }
 export type GuestHandoff = {
   id?: string
   worldId: string
+  campaign?: EveningCampaign
   hero?: string
   text: string
   reply: string
@@ -12,6 +15,8 @@ export type GuestHandoff = {
   postPending?: boolean
   postId?: string
   initialCommentId?: string
+  otherReactionId?: string
+  otherReactionResponseId?: string
   playerCommentId?: string
   finalCommentId?: string
   claim?: 'pending' | 'confirmed' | 'declined'

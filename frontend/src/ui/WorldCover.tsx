@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { worldArt } from '../app/worldPrototype'
+import { useGuestSession } from '../app/landing/guestSession'
 import { trackImage } from '../app/imageTiming'
 
 import './world-layout.css'
@@ -30,7 +31,8 @@ export function WorldCover({ world, className = '', alt = '', catalog = false, p
     observer.observe(root.current)
     return () => observer.disconnect()
   }, [visible])
-  const art = worldArt[world]
+  const guest = useGuestSession()
+  const art = (guest?.player.world === world ? guest.coverArt : undefined) ?? worldArt[world]
   if (!art) return null
   return <div ref={root} className={`world-art ${className}`} aria-busy={!loaded}>
     {visible && <img src={art.cover} srcSet={`${art.smallCover} 480w, ${art.cover} 960w`} style={{ objectPosition: art.focus }} sizes={catalog ? catalogCoverSizes : fullCoverSizes} alt={alt} decoding="async" fetchPriority={priority ? 'high' : 'auto'} className={loaded ? 'loaded' : ''} onLoad={e => { setLoaded(true); trackImage(e.currentTarget, `cover_${world}`) }} onError={() => trackImage(null, `cover_${world}`)} />}

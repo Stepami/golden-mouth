@@ -57,6 +57,7 @@
   }
   p {
     max-width:440px;
+    margin-bottom:24px;
     color:#cbc5d2;
     font-size:21px;
   }
@@ -221,4 +222,9 @@
   to {
     transform:translateX(-50%);
   }
+}
+
+.story-entry--campaign h1 { font-size: clamp(42px, 4.7vw, 65px); }
+@media (max-width: 700px) {
+  .story-entry--campaign h1 { font-size: clamp(33px, 9.1vw, 40px); line-height: 1.03; }
 }

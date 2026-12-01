@@ -1,4 +1,4 @@
-import { isStoryLanding, requestedVariant } from './experiment'
+import { isStoryLanding, requestedVariant, type EveningCampaign } from './experiment'
 import { trackLandingAuth } from '../analytics'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Avatar, Button } from '../../ui'
@@ -12,6 +12,9 @@ import { blankWorld } from '../worldDraft'
 import { GuestSessionContext, type GuestPlayer } from './guestSession'
 import { worldArt } from '../worldArt'
 import type { GuestDialogue } from './guestHandoff'
+import { afterHoursCover, eveningCampaigns, eveningLera, withEveningCampaign } from './eveningCampaigns'
+import { eveningGuestStory } from './eveningGuestStory'
+import { hogwartsGuestStory } from './hogwartsGuestStory'
 import './guestOnboarding.css'
 
 type Hero = { id: string; name: string; seed: string; role: string }
@@ -25,7 +28,16 @@ type GuestWorld = {
   intro: { goal: string; context: string; firstStep: string }
   firstPostIdea: string
   replyIdea: string
+  otherReaction?: GuestDialogue['otherReaction']
+  postPrompt?: { starId: string; text: string; label: string }
 }
+const eveningWorld = 'b3a1a522-0263-4796-a197-57a8731fc291'
+const legacyEvening = {
+  speaker: { id: 'eduard', first: 'Я самый опасный хищник в мире, всё, что есть во мне, привлекает тебя: мой голос, моё лицо, даже мой запах... Я бы и без этого обошёлся... От меня не убежать! Меня не победить!... Я создан убивать...', second: 'Это кожа убийцы, Изабелла!' },
+  firstPost: 'Ты невероятно быстр и силён, у тебя бледная ледяная кожа, твои глаза меняют цвет и иногда ты говоришь так, будто ты из другого времени. Ты никогда не пьёшь и не ешь, ты избегаешь солнца...',
+  replyIdea: 'Раньше я мало думала о смерти... но, по-моему, отдать жизнь за любимого человека — не худшая смерть!',
+}
+
 const worlds: Record<string, GuestWorld> = {
   '5720946a-ea7c-4a10-9c50-51ce3deefc53': {
     title: 'Последние инфобизеры',
@@ -53,7 +65,7 @@ const worlds: Record<string, GuestWorld> = {
 Неожиданно, она скамит гоев на кредиты!`,
     replyIdea: 'Именно так ведут себя люди, когда делают курсы по доступному прайсу без косяков)))',
   },
-  'b3a1a522-0263-4796-a197-57a8731fc291': {
+  [eveningWorld]: {
     title: 'Вечерело',
     emoji: '🌲',
     avatarStyle: 'lorelei',
@@ -63,16 +75,18 @@ const worlds: Record<string, GuestWorld> = {
       { id: 'yakov', name: 'Яков Чернов', seed: 'nessssssie', role: 'Проводник' },
     ],
     speakers: [
-      { id: 'eduard', first: 'Я самый опасный хищник в мире, всё, что есть во мне, привлекает тебя: мой голос, моё лицо, даже мой запах... Я бы и без этого обошёлся... От меня не убежать! Меня не победить!... Я создан убивать...', second: 'Это кожа убийцы, Изабелла!' },
+      { id: 'eduard', first: eveningGuestStory.firstReaction, second: eveningGuestStory.followup },
       { id: 'isabella', first: 'Ты просил меня не возвращаться. Но как я могла уйти, если ты остался там один?', second: 'Договорились. Только в следующий раз скажи, что случилось. Я хочу понять, чего ты так испугался.' },
     ],
     intro: {
-      goal: 'Дать Изабелле рассказать свою версию',
-      context: 'Гроза сорвала бейсбол. Все разбежались, а Эдуард остался у леса. Он просил не возвращаться. Изабелла всё равно вернулась.',
-      firstStep: 'Расскажи в посте, что показалось необычным в Эдуарде.',
+      goal: 'Узнать, кто попал в кадр',
+      context: eveningGuestStory.setup,
+      firstStep: 'Спроси Эдуарда, кого ты сняла у деревьев.',
     },
-    firstPostIdea: 'Ты невероятно быстр и силён, у тебя бледная ледяная кожа, твои глаза меняют цвет и иногда ты говоришь так, будто ты из другого времени. Ты никогда не пьёшь и не ешь, ты избегаешь солнца...',
-    replyIdea: 'Раньше я мало думала о смерти... но, по-моему, отдать жизнь за любимого человека — не худшая смерть!',
+    postPrompt: { starId: 'eduard', text: eveningGuestStory.challenge, label: 'Твой пост за Изабеллу' },
+    otherReaction: { starId: 'yakov', text: eveningGuestStory.otherReaction },
+    firstPostIdea: eveningGuestStory.firstPost,
+    replyIdea: eveningGuestStory.replyIdea,
   },
   'aec9494b-4118-4525-8458-e85d759c8dd9': {
     title: 'Спасти Хогвартс',
@@ -85,16 +99,18 @@ const worlds: Record<string, GuestWorld> = {
       { id: 'draco', name: 'Драко Малфой', seed: 'dracom', role: 'За коммерческий проект замка' },
     ],
     speakers: [
+      { id: 'draco', first: 'Поттер, лозунгами крышу не починишь. В пятницу совет голосует за отель. Где твой план???', second: 'Договорились. К пятнице у совета будут два плана. Посмотрим, за какой проголосуют.' },
       { id: 'georgina', first: 'Гарри, ты великий волшебник...', second: 'А что я? Это всё ум и книги...' },
-      { id: 'draco', first: 'Свечи в Большом зале всё ещё летают. На крыше, похоже, держатся только свечи. Что будем чинить первым?', second: 'Окей, прикину цену для того же крыла. К пятнице у совета будут две сметы.' },
     ],
     intro: {
       goal: 'Вернуть Хогвартс ученикам',
       context: 'Хогвартс закрыли. Драко уже прикидывает, сколько брать за ночь в замке 👀 Гермиона хочет вернуть уроки, а Рон спрашивает, кто оплатит форму и учебники.',
-      firstStep: 'Напиши, с чего начнём спасать школу.',
+      firstStep: 'Ответь Драко, почему Хогвартс должен остаться школой.',
     },
-    firstPostIdea: 'Ты стоишь десяти Малфоев, и ты достойна быть в Гриффиндоре',
-    replyIdea: 'Но я не так хорош как ты...',
+    firstPostIdea: 'Драко, Хогвартс — школа, а не отель для богачей. Скажи честно: куда денутся ученики, когда ты сдашь их спальни туристам?',
+    postPrompt: { starId: 'draco', text: hogwartsGuestStory.challenge, label: 'Твой пост за Гарри' },
+    otherReaction: { starId: 'georgina', text: 'У меня есть смета и список выпускников. Гарри, давай покажем совету, как открыть школу 🙏' },
+    replyIdea: 'Начнём с крыши. Я соберу выпускников, готовых помочь. А ты покажи совету смету на ремонт.',
   },
   '8c02a7fb-3b55-4eb0-b957-1b4869ed9834': {
     title: 'Игра домов',
@@ -119,7 +135,15 @@ const worlds: Record<string, GuestWorld> = {
   },
 }
 
-const storageKey = 'reki:guest-demo:v1'
+const oldHogwartsDraco: Speaker = {
+  id: 'draco',
+  first: 'Свечи в Большом зале всё ещё летают. На крыше, похоже, держатся только свечи. Что будем чинить первым?',
+  second: 'Окей, прикину цену для того же крыла. К пятнице у совета будут две сметы.',
+}
+
+const startingSubscribers = 120
+const storageKey = (campaign?: EveningCampaign) =>
+  campaign ? `reki:guest-demo:v1:${campaign}` : 'reki:guest-demo:v1'
 const screens = {
   '03-5_stage': Home,
   '02-1_compose': Compose,
@@ -132,7 +156,7 @@ const hints: Record<Screen, [number, string]> = {
   '03-5_stage': [1, 'Открой редактор и напиши первый пост в своём канале.'],
   '02-1_compose': [1, 'Дополни готовую идею или напиши свою.'],
   '02-2_live': [2, 'Герои вот-вот увидят твой пост.'],
-  '02-3_result': [2, 'Зарегистрируйся, чтобы сохранить пост и ответить герою.'],
+  '02-3_result': [2, 'После регистрации продолжишь это обсуждение.'],
   '02-6_thread': [3, 'Продолжишь разговор после регистрации.'],
 }
 
@@ -156,11 +180,13 @@ type GuestDraft = {
   replySubmitted?: boolean
   replyDone?: boolean
   collected?: boolean
+  speakerId?: string
+  eveningPhoto?: boolean
 }
 
-function readGuestDemo(): GuestDraft | undefined {
+function readGuestDemo(campaign?: EveningCampaign): GuestDraft | undefined {
   try {
-    const draft = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
+    const draft = JSON.parse(localStorage.getItem(storageKey(campaign)) ?? 'null')
     if (!draft || !Object.hasOwn(worlds, draft.worldId) || !worlds[draft.worldId].heroes.some(hero => hero.id === draft.hero)) return
     if (draft.text !== undefined && typeof draft.text !== 'string' || draft.reply !== undefined && typeof draft.reply !== 'string') return
     if (['01-3b_world_overview', '01-4_channel', '01-4b_world_setup'].includes(draft.screen)) return { ...draft, screen: '03-5_stage' }
@@ -177,12 +203,12 @@ function readGuestDemo(): GuestDraft | undefined {
   } catch { /* The current demo still works in memory. */ }
 }
 
-export function readGuestWorld(): string | undefined {
-  return readGuestDemo()?.worldId
+export function readGuestWorld(campaign?: EveningCampaign): string | undefined {
+  return readGuestDemo(campaign)?.worldId
 }
 
-export function clearGuestDemo(): void {
-  try { localStorage.removeItem(storageKey) } catch { /* Storage may be unavailable. */ }
+export function clearGuestDemo(campaign?: EveningCampaign): void {
+  try { localStorage.removeItem(storageKey(campaign)) } catch { /* Storage may be unavailable. */ }
 }
 
 function GuestFinish({ worldId, collected, selected, avatarStyle, onClaim, onCollect, onSave }: {
@@ -273,14 +299,30 @@ function GuestFinish({ worldId, collected, selected, avatarStyle, onClaim, onCol
   </>
 }
 
-export function GuestOnboarding({ worldId, onSave }: {
+export function GuestOnboarding({ worldId, campaign, onSave }: {
   worldId: string
+  campaign?: EveningCampaign
   onSave: (draft: { text: string; reply: string; hero: string; dialogue: GuestDialogue }) => boolean
 }) {
-  const fixture = worlds[worldId]
+  const base = worlds[worldId]
+  const story = campaign ? eveningCampaigns[campaign] : undefined
+  const campaignHero = story && base.heroes.find(candidate => candidate.id === story.playerId)
+  const cast = campaignHero ? [campaignHero, ...base.heroes.filter(candidate => candidate.id !== campaignHero.id)] : base.heroes
+  const fixture: GuestWorld = story ? {
+    ...base,
+    heroes: campaign === 'evening-off-camera'
+      ? [...cast, { ...eveningLera, seed: eveningLera.avatarSeed }] : cast,
+    speakers: [{ id: story.speakerId, first: story.firstReaction, second: story.followup }, base.speakers.find(speaker => speaker.id !== story.speakerId)!],
+    intro: campaign === 'evening-after-hours'
+      ? { goal: 'Понять, чего хочет Изабелла', context: story.setup, firstStep: 'Ответь Изабелле постом от лица Калинина.' }
+      : { goal: 'Узнать, что он имел в виду', context: story.setup, firstStep: 'Ответь Эдуарду постом от лица Изабеллы.' },
+    postPrompt: { starId: story.speakerId, text: story.challenge, label: story.postLabel },
+    firstPostIdea: story.firstPost, replyIdea: story.replyIdea, otherReaction: story.otherReaction,
+  } : base
   const [world] = useState<WorldDefinition>(() => {
     if (templates.some(template => template.id === worldId)) {
-      const template = worldDefinitionOf(worldId)
+      const original = worldDefinitionOf(worldId)
+      const template = campaign ? withEveningCampaign(original, campaign) : original
       if (fixture.heroes.every(hero => template.stars.some(star => star.id === hero.id))) {
         return { ...template, firstContext: fixture.intro.context, drama: 'mid', difficulty: 'normal', stars: fixture.heroes.map(hero => template.stars.find(star => star.id === hero.id)!) }
       }
@@ -294,41 +336,66 @@ export function GuestOnboarding({ worldId, onSave }: {
     }
   })
   const [draft, setDraft] = useState<GuestDraft>(() => {
-    const saved = readGuestDemo()
+    const saved = readGuestDemo(campaign)
     if (saved?.worldId === worldId) return saved
-    return { worldId, screen: isStoryLanding(requestedVariant()) ? '02-1_compose' : '03-5_stage', hero: fixture.heroes[0].id }
+    return { worldId, screen: isStoryLanding(requestedVariant()) ? '02-1_compose' : '03-5_stage', hero: fixture.heroes[0].id, eveningPhoto: worldId === eveningWorld || undefined }
   })
   const { screen, hero, published, replySubmitted, replyDone, collected } = draft
   const [storageAvailable, setStorageAvailable] = useState(true)
   const [signupError, setSignupError] = useState(false)
   const selected = world.stars.find(star => star.id === hero)!
-  const speaker = fixture.speakers.find(speaker => speaker.id !== hero)!
+  // Resume older guest stories with the premise and replies already shown to the guest.
+  const resumeLegacyEvening = worldId === eveningWorld && !campaign && !draft.eveningPhoto
+  const legacyHogwarts = published && !draft.speakerId && worldId === 'aec9494b-4118-4525-8458-e85d759c8dd9'
+  const speaker = legacyHogwarts && hero === 'georgina' ? oldHogwartsDraco
+    : resumeLegacyEvening && hero !== 'eduard' ? legacyEvening.speaker
+    : fixture.speakers.find(speaker => speaker.id === (draft.speakerId ?? (legacyHogwarts ? 'georgina' : undefined)))
+      ?? fixture.speakers.find(speaker => speaker.id !== hero)!
   const other = world.stars.find(star => star.id === speaker.id)!
-  const reply = draft.reply ?? (replySubmitted ? fixture.replyIdea : '')
-  const text = draft.text ?? fixture.firstPostIdea
-  const goal = fixture.intro
+  const prompt = resumeLegacyEvening ? undefined : fixture.postPrompt
+  const promptStar = world.stars.find(star => star.id === prompt?.starId)
+  const postPrompt = prompt && promptStar && hero === fixture.heroes[0].id
+    ? { name: promptStar.name, avatar: promptStar.avatarSeed, text: prompt.text, label: prompt.label }
+    : undefined
+  const otherReaction = postPrompt && speaker.id === prompt?.starId ? fixture.otherReaction : undefined
+  const reactingStar = world.stars.find(star => star.id === otherReaction?.starId)
+  const postIdea = resumeLegacyEvening ? legacyEvening.firstPost : fixture.firstPostIdea
+  const replyIdea = resumeLegacyEvening ? legacyEvening.replyIdea : fixture.replyIdea
+  const reply = draft.reply ?? (replySubmitted ? replyIdea : '')
+  const text = draft.text ?? postIdea
+  const goal = resumeLegacyEvening
+    ? { goal: 'Дать Изабелле рассказать свою версию', context: 'Гроза сорвала бейсбол. Эдуард остался у леса. Он просил не возвращаться, но Изабелла вернулась.', firstStep: 'Расскажи в посте, что показалось необычным в Эдуарде.' }
+    : fixture.intro
   const player: GuestPlayer = {
     id: 'guest', world: worldId, name: selected.name, handle: selected.avatarSeed,
-    subs: published ? 4 : 0, postsLeft: replySubmitted ? 8 : published ? 9 : 10,
+    subs: startingSubscribers, postsLeft: replySubmitted ? 8 : published ? 9 : 10,
     streak: { days: 0, week: [], nextReward: '' },
   }
   const firstComment: CommentT = {
     id: 'guest-first', author: other.name, avatar: other.avatarSeed, authorId: `Star_${other.id}`, handle: '', star: true, text: speaker.first,
   }
-  const post: Post = { id: 'guest-post', text, views: 27, likes: 4, likedBy: [], authorId: 'Player_guest', comments: [firstComment] }
+  const stats = worldId === eveningWorld ? { views: 169_000, likes: 8_003 } : { views: 140_000, likes: 8_400 }
+  const post: Post = { id: 'guest-post', text, ...stats, likedBy: [], authorId: 'Player_guest', comments: [firstComment] }
+  if (otherReaction && reactingStar) post.comments.push({
+    id: 'guest-other', author: reactingStar.name, avatar: reactingStar.avatarSeed, authorId: `Star_${reactingStar.id}`,
+    handle: '', star: true, text: otherReaction.text,
+  })
+  if (otherReaction?.response && reactingStar) post.comments.push({
+    ...firstComment, id: 'guest-other-response', parentCommentId: 'guest-other', depth: 1, text: otherReaction.response,
+  })
   if (replySubmitted) post.comments.push({
     id: 'guest-reply', parentCommentId: firstComment.id, depth: 1, author: selected.name, avatar: selected.avatarSeed,
     authorId: post.authorId, handle: '', me: true, text: reply,
   })
   if (replyDone) post.comments.push({ ...firstComment, id: 'guest-second', parentCommentId: 'guest-reply', depth: 2, text: speaker.second })
   const result: PostResult = {
-    postId: post.id, delta: 4, views: post.views, headline: 'Персонаж заметил твой первый пост.', virality: 'none',
-    whys: [{ icon: '⭐', label: 'Герой заметил пост', value: '+4' }], ribbons: [],
+    postId: post.id, delta: 0, views: post.views, headline: 'Персонаж заметил твой первый пост.', virality: 'none',
+    whys: [], ribbons: [],
   }
   useLayoutEffect(() => {
-    try { localStorage.setItem(storageKey, JSON.stringify(draft)) }
+    try { localStorage.setItem(storageKey(campaign), JSON.stringify(draft)) }
     catch { setStorageAvailable(false) }
-  }, [draft])
+  }, [draft, campaign])
 
   useEffect(() => {
     if (!replySubmitted || replyDone) return
@@ -348,7 +415,7 @@ export function GuestOnboarding({ worldId, onSave }: {
   const guestAction = (action: string) => trackLandingAuth('landing_guest_action', {
     guest_action: action, guest_world: worldId, guest_hero: hero,
   })
-  const signUp = () => setSignupError(!onSave({ text, reply, hero, dialogue: { starId: other.id, first: speaker.first, final: replySubmitted ? speaker.second : undefined } }))
+  const signUp = () => setSignupError(!onSave({ text, reply, hero, dialogue: { starId: other.id, first: speaker.first, final: replySubmitted ? speaker.second : undefined, otherReaction } }))
 
   function go(id: string, params?: Record<string, unknown>) {
     if (!Object.hasOwn(screens, id)) return
@@ -365,7 +432,7 @@ export function GuestOnboarding({ worldId, onSave }: {
     setDraft(current => ({
       ...current, screen: id as Screen,
       ...(id === '02-2_live' && typeof params?.text === 'string' ? { text: params.text } : {}),
-      ...(id === '02-3_result' ? { published: true } : {}),
+      ...(id === '02-3_result' ? { published: true, speakerId: speaker.id } : {}),
     }))
     window.scrollTo(0, 0)
   }
@@ -392,8 +459,8 @@ export function GuestOnboarding({ worldId, onSave }: {
 
   const View = screens[screen]
   return <NavContext.Provider value={nav}><AvatarWorld.Provider value={worldId}><GuestSessionContext.Provider value={{
-    world, player, goal, post, result, published: !!published, speaker: other.name,
-    postIdea: fixture.firstPostIdea, text: draft.text,
+    world, player, goal, post, result, coverArt: campaign === 'evening-after-hours' ? afterHoursCover : undefined, published: !!published, speaker: reactingStar ? `${other.name} и ${reactingStar.name}` : other.name,
+    postIdea, postPrompt, text: draft.text,
     editPost: value => setDraft(current => ({ ...current, text: value })), reply, replySubmitted: !!replySubmitted, replyDone: !!replyDone,
     editReply: value => setDraft(current => ({ ...current, reply: value })),
     signUp,
@@ -410,7 +477,7 @@ export function GuestOnboarding({ worldId, onSave }: {
       <div key={screen} className="game-page"><View /></div>
       {!replyDone && (screen === '02-2_live' || (screen === '02-6_thread' && replySubmitted)) && <GuestHint screen={screen} inline={false} />}
       {replyDone && <GuestFinish worldId={worldId} selected={selected} avatarStyle={world.avatarStyle} collected={!!collected} onClaim={() => guestAction('claim_demo_reward')}
-        onCollect={() => setDraft(current => ({ ...current, collected: true }))} onSave={() => onSave({ text, reply, hero, dialogue: { starId: other.id, first: speaker.first, final: speaker.second } })} />}
+        onCollect={() => setDraft(current => ({ ...current, collected: true }))} onSave={() => onSave({ text, reply, hero, dialogue: { starId: other.id, first: speaker.first, final: speaker.second, otherReaction } })} />}
       {!storageAvailable && <p className="small muted pad" role="status">Хранилище недоступно. Черновик останется в этой вкладке до обновления страницы.</p>}
     </main>
   </GuestSessionContext.Provider></AvatarWorld.Provider></NavContext.Provider>

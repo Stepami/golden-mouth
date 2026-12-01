@@ -22,7 +22,7 @@ import { GuestImport } from './app/landing/GuestImport'
 import { Landing, landingWorldForVariant } from './app/landing/Landing'
 import { GuestOnboarding, readGuestWorld, clearGuestDemo } from './app/landing/GuestOnboarding'
 import { acceptedRegistrationConsent, clearGuestHandoff, readGuestHandoff, saveGuestHandoff, setRegistrationConsent } from './app/landing/guestHandoff'
-import { beginLandingAuth, clearLandingWorld, completeLandingAuth, landingAuthPending, landingEntryPending, isLandingPreview, pendingLandingWorld, requestedVariant } from './app/landing/experiment'
+import { assignLanding, beginLandingAuth, clearLandingWorld, completeLandingAuth, landingAuthPending, landingEntryPending, isLandingPreview, pendingLandingWorld, requestedVariant, eveningCampaign } from './app/landing/experiment'
 
 type Entry = { id: ScreenId; params: Record<string, unknown> }
 
@@ -68,8 +68,8 @@ function Shell({ signup, onCancelSignup }: { signup: boolean; onCancelSignup?: (
     clearLandingWorld()
     setRegistrationConsent(false)
     nav.reset('02-6_thread', { post, guestImportNotice: notice, replyCommentId, focusReply: !!replyCommentId })
+    clearGuestDemo(readGuestHandoff()?.campaign)
     clearGuestHandoff()
-    clearGuestDemo()
   }, [nav, setPlayer])
   const exitGuestImport = () => {
     clearLandingWorld()
@@ -143,9 +143,14 @@ export function App() {
   const explicitStart = hasExplicitStart()
   const [landingAccepted, setLandingAccepted] = useState(landingEntryPending)
   const [landingPreview, setLandingPreview] = useState(isLandingPreview)
+  const variant = requestedVariant()
+  const campaign = eveningCampaign(variant)
   const [guestWorld, setGuestWorld] = useState(() => {
-    const savedWorld = readGuestWorld()
-    const linkedWorld = landingWorldForVariant(requestedVariant())
+    const savedWorld = readGuestWorld(campaign)
+    const linkedWorld = landingWorldForVariant(variant)
+    if (campaign && savedWorld && savedWorld === linkedWorld && !authenticated && !registration && !resumable && !landingAccepted) {
+      assignLanding()
+    }
     return !linkedWorld || linkedWorld === savedWorld ? savedWorld : undefined
   })
   const [signup, setSignup] = useState(() => !!readGuestHandoff() && !!pendingLandingWorld() && landingEntryPending())
@@ -215,11 +220,14 @@ export function App() {
         : 'Не получилось войти. Проверь подключение и попробуй снова.')
     }).finally(() => setBusy(false))
   }
-  if (showGuest && guestWorld) return <GuestOnboarding key={guestWorld} worldId={guestWorld} onSave={draft => {
+  if (showGuest && guestWorld) return <GuestOnboarding key={guestWorld} worldId={guestWorld} campaign={campaign} onSave={draft => {
     const saved = readGuestHandoff()
-    const sameStory = saved?.id && saved.worldId === guestWorld && saved.hero === draft.hero && saved.text === draft.text
+    const sameStory = saved?.id && saved.worldId === guestWorld && saved.campaign === campaign && saved.hero === draft.hero && saved.text === draft.text
       && saved.dialogue?.starId === draft.dialogue.starId && saved.dialogue.final === draft.dialogue.final
-    if (!saveGuestHandoff(sameStory ? { ...saved, reply: saved.playerId ? saved.reply : draft.reply } : { ...draft, id: crypto.randomUUID(), worldId: guestWorld })) return false
+    const handoff = sameStory
+      ? saved.playerId ? saved : { ...saved, reply: draft.reply, dialogue: draft.dialogue }
+      : { ...draft, id: crypto.randomUUID(), worldId: guestWorld, campaign }
+    if (!saveGuestHandoff(handoff)) return false
     setRegistrationConsent(false)
     beginLandingAuth(guestWorld)
     trackLandingAuth('landing_guest_save_click')
