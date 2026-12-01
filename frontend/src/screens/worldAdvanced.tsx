@@ -3,9 +3,9 @@ import { flushSync } from 'react-dom'
 import { heroHandle } from '../app/handle'
 import { useNav } from '../app/nav'
 import { useStore } from '../app/store'
-import { isOwnWorldSetup, ownWorldRole, setWorldDraft, updateWorldDraft, type WorldDraft } from '../app/worldDraft'
+import { hasWorldEdits, isOwnWorldSetup, ownWorldRole, setWorldDraft, updateWorldDraft, type WorldDraft } from '../app/worldDraft'
 import type { Address, WorldDefinition, WorldDocument } from '../api/types'
-import { Avatar, Button, Segmented, TopBar, plural } from '../ui'
+import { Avatar, BottomCTA, Button, Segmented, TopBar, plural } from '../ui'
 import { AvatarPersonalization } from '../ui/AvatarPersonalization'
 import { DifficultyPicker, DramaPicker } from './worldQuick'
 import { heroTraits, WorldCardPreview, WorldEditorHelp, type WorldHelpTarget } from './worldEditorHelp'
@@ -164,8 +164,10 @@ export function WorldAdvanced({ draft, saving, error, uncertain, onSave, onCheck
     if (detail) detail.open = true
     control?.focus()
   }
-  return <div className="screen no-tab advanced-world"><TopBar title="Настрой свой мир" onBack={saving ? undefined : nav.back} /><div className="pad">
-    {!ownWorld && <button className="text-link" onClick={quickSettings}>← Быстрые настройки</button>}
+  const editing = !!draft.editingId
+  const save = () => missing ? focusMissing(missing) : onSave()
+  return <div className={`screen no-tab advanced-world${editing ? ' world-editing' : ''}`}><TopBar title={editing ? 'Редактировать мир' : 'Настрой свой мир'} onBack={saving ? undefined : nav.back} /><div className="pad">
+    {!ownWorld && !editing && <button className="text-link" onClick={quickSettings}>← Быстрые настройки</button>}
     {custom && <div className="world-editor-progress">
       <div role="status">
         <b>{missingSections ? `Осталось заполнить ${missingSections} ${plural(missingSections, 'раздел', 'раздела', 'разделов')}` : 'Можно выбрать персонажа'}</b>
@@ -265,8 +267,9 @@ export function WorldAdvanced({ draft, saving, error, uncertain, onSave, onCheck
     </>)}
     {error && <p className="down" role="alert">{error}</p>}
     {uncertain && <Button secondary onClick={onCheck}>Проверить список миров</Button>}
-    <Button disabled={saving || uncertain} onClick={() => missing ? focusMissing(missing) : onSave()}>{saving ? 'Сохраняем…' : custom ? 'Выбрать персонажа' : draft.previewOnly ? 'Посмотреть демо' : draft.editingId ? 'Сохранить изменения' : 'Начать историю'}</Button>
-  </div>{guide && <WorldEditorHelp target={guide} draft={draft} onClose={closeGuide} />}
+    {!editing && <Button disabled={saving || uncertain} onClick={save}>{saving ? 'Сохраняем…' : custom ? 'Выбрать персонажа' : draft.previewOnly ? 'Посмотреть демо' : 'Начать историю'}</Button>}
+  </div>{editing && <BottomCTA main={saving ? 'Сохраняем…' : 'Сохранить изменения'} disabled={saving || uncertain || !hasWorldEdits(draft)} onMain={save} />}
+    {guide && <WorldEditorHelp target={guide} draft={draft} onClose={closeGuide} />}
     {choosingCharacter && <WorldCharacterPicker currentWorldId={player?.worldInstanceId} onChoose={copyCharacter} onClose={closePicker} />}
   </div>
 }

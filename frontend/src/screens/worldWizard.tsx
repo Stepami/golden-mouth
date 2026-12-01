@@ -114,7 +114,7 @@ function Ready({ children }: { children: (draft: NonNullable<ReturnType<typeof u
 export function ChannelSetup() {
   return <Ready>{draft => draft.advanced ? <StarsForm draft={draft} /> : <QuickChannelForm draft={draft} />}</Ready>
 }
-export function DescriptionSetup() { return <Ready>{draft => draft.advanced || draft.customEditing || isOwnWorldSetup(draft) ? <StarsForm draft={draft} /> : <QuickWorldForm draft={draft} />}</Ready> }
+export function DescriptionSetup() { return <Ready>{draft => draft.editingId || draft.advanced || draft.customEditing || isOwnWorldSetup(draft) ? <StarsForm draft={draft} /> : <QuickWorldForm draft={draft} />}</Ready> }
 export function VoiceSetup() { return <Ready>{draft => <StarsForm draft={draft} quick={!draft.advanced} />}</Ready> }
 export function AdvancedSetup() { return <Ready>{draft => <StarsForm draft={draft} />}</Ready> }
 export function StarsSetup() { return <Ready>{draft => <StarsForm draft={draft} />}</Ready> }
@@ -179,7 +179,7 @@ function StarsForm({ draft, quick = false }: { draft: NonNullable<ReturnType<typ
       clearLandingWorld(); setWorldDraft(null); setPlayer(player)
       if (own) nav.reset('05-7d_world_created')
       else if (nextStory) nav.reset('03-5_stage', { firstPostConfirmed: creatingWorld })
-      else nav.replace('03-5_stage', { firstPostConfirmed: creatingWorld })
+      else nav.replace('03-5_stage', { firstPostConfirmed: creatingWorld, ...(draft.editingId ? { worldSavedAt: Date.now() } : {}) })
     } catch (cause) {
       event('onboarding_step', { step: 'world_save', ok: false, kind: cause instanceof ApiError ? String(cause.status) : 'unconfirmed' })
       if (createdWorldId) setError('Мир создан. Не получилось его открыть. Попробуй войти ещё раз.')

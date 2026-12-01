@@ -231,6 +231,15 @@ function FriendChannel() {
 // 03-5: канал: баннер этапа, навыки, коллекция, посты
 function Stage() {
   const nav = useNav(); const p = usePlayer(); const { refresh } = useStore()
+  const worldSavedAt = typeof nav.params.worldSavedAt === 'number' ? nav.params.worldSavedAt : 0
+  const [saveNoticeDismissed, setSaveNoticeDismissed] = useState(false)
+  const showSaveNotice = !saveNoticeDismissed && Date.now() - worldSavedAt < 4000
+  useEffect(() => {
+    if (!worldSavedAt) return
+    const timer = window.setTimeout(() => setSaveNoticeDismissed(true), Math.max(0, worldSavedAt + 4000 - Date.now()))
+    return () => window.clearTimeout(timer)
+  }, [worldSavedAt])
+  const saveNotice = showSaveNotice && <div className="toast" role="status">Изменения сохранены</div>
   const [skillHelp, setSkillHelp] = useState(false)
   const cacheKey = `channel-keyset-v1:${p.id}:${p.worldInstanceId ?? p.world}`
   useEffect(() => { void refresh() }, [refresh, cacheKey])
@@ -245,9 +254,10 @@ function Stage() {
   const pullIndicator = <div className="post-list-pull" role="status" aria-hidden={!gestures.distance && !(list.pending === 'first' && list.ready)} style={{ height: list.pending === 'first' && list.ready ? 44 : gestures.distance }}>{list.pending === 'first' ? 'Обновляем…' : gestures.releaseToRefresh ? 'Отпусти, чтобы обновить' : 'Потяни вниз, чтобы обновить'}</div>
   const firstPostConfirmed = nav.params.firstPostConfirmed === true
   const openingOwnWorld = firstPostConfirmed && !list.ready && !optionalWorldTemplate(worldOf(p.world))
-  if (!list.error && (openingOwnWorld || list.ready && list.items.length === 0)) return <div ref={gestures.screenRef} className="post-list-screen">{pullIndicator}<Home firstPostConfirmed={firstPostConfirmed || list.pending === null && !list.hasNext} /></div>
+  if (!list.error && (openingOwnWorld || list.ready && list.items.length === 0)) return <div ref={gestures.screenRef} className="post-list-screen">{saveNotice}{pullIndicator}<Home firstPostConfirmed={firstPostConfirmed || list.pending === null && !list.hasNext} /></div>
   return (
     <div className="screen channel-screen post-list-screen game-columns" ref={gestures.screenRef}>
+      {saveNotice}
       {pullIndicator}
       <ChannelHead hideDaily />
       <WorldContext world={p.world}>
