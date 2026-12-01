@@ -3,7 +3,7 @@ import { api } from '../api/client'
 import { optionalWorldTemplate, worldDocumentOf } from '../api/worldContent'
 import { usePlayer, useStore } from '../app/store'
 import { useNav } from '../app/nav'
-import { selectDraftOwner, setWorldDraft } from '../app/worldDraft'
+import { selectDraftOwner, setWorldDraft, worldEditSnapshot, type WorldDraft } from '../app/worldDraft'
 import { Button, Sheet, TopBar } from '../ui'
 import { AdvancedSetup, DescriptionSetup, WorldCreated } from './worldWizard'
 import { register } from '.'
@@ -22,7 +22,13 @@ function WorldDetailsScreen() {
       const world = (await api.ownedWorlds()).find(item => item.id === p.worldInstanceId)
       if (!world) throw new Error('World not found')
       const { id, subscribers: _subscribers, lock: _lock, ...definition } = world
-      selectDraftOwner(p.id); setWorldDraft({ definition: { ...definition, templateId: null, rules: definition.rules.map(rule => ({ ...rule, locked: rule.text === 'Без тем 18+ и травли по внешности' })) }, advanced: custom, editingId: id, customEditing: custom, address: p.address, group: p.ageBand === '14-17' ? '14-17' : '18+', ageBand: p.ageBand, personalizeAvatar: avatarPersonalization(p.id) })
+      const draft: WorldDraft = {
+        definition: { ...definition, templateId: null, rules: definition.rules.map(rule => ({ ...rule, locked: rule.text === 'Без тем 18+ и травли по внешности' })) },
+        advanced: true, editingId: id, customEditing: custom, address: p.address,
+        group: p.ageBand === '14-17' ? '14-17' : '18+', ageBand: p.ageBand, personalizeAvatar: avatarPersonalization(p.id),
+      }
+      selectDraftOwner(p.id)
+      setWorldDraft({ ...draft, editingBaseline: worldEditSnapshot(draft) })
       nav.push('05-7b_own_world', { world: p.world })
     } catch { setError('Не получилось загрузить настройки. Попробуй ещё раз.') } finally { setLoading(false) }
   }
