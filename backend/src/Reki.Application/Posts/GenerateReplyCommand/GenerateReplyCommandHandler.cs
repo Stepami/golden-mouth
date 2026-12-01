@@ -51,8 +51,10 @@ internal sealed partial class GenerateReplyCommandHandler(
             ? await posts.GetPostAsync(repostId, cancellationToken)
             : null;
         var turnContext = new StarReplyContext(
-            new StarAgentProfile(world, star.Id, player.Address),
-            star.Id,
+            world,
+            star,
+            player.Address,
+            post.AuthorId,
             original is null ? post.Text : $"Оригинал {world.FindStar(original.AuthorId)?.Name}: {original.Text}\nТекст игрока: {post.Text}",
             branch,
             source?.Text,

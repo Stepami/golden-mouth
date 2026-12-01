@@ -65,6 +65,14 @@ public sealed class World(
         return new World(WorldId.New(), Interface, newPlayer, TemplateId, Difficulty, IsArchived, Roles, Voices, PostIdeas, DemoPosts, Rules, Stars, 0, Reference);
     }
 
+    public string GetContextPrompt() => string.IsNullOrWhiteSpace(Reference)
+        ? $"О мире: {Interface.Description}"
+        : $"Первоисточник мира «{Interface.Title}»: {Reference}";
+
+    public string GetAuthorName(AuthorId authorId) => authorId == Player.PlayerId.ToAuthorId()
+        ? Player.Name
+        : (FindStar(authorId) ?? WorldStar.DeletedAccount).Name;
+
     public WorldStar? FindStar(AuthorId authorId) => Stars.FirstOrDefault(star => star.Id.ToAuthorId() == authorId);
 
     public World PublishPost(PostProgression progression)

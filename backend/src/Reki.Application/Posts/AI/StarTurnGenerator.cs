@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Text;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using Reki.Application.Posts.GenerateReplyCommand;
@@ -7,7 +8,6 @@ namespace Reki.Application.Posts.AI;
 
 internal sealed class StarTurnGenerator(
     IChatClient chatClient,
-    IStarAgentInstructions instructions,
     IOptions<LlmTurnSettings> settings) : IStarTurnGenerator
 {
     private readonly ChatOptions _chatOptions = new()
@@ -23,31 +23,43 @@ internal sealed class StarTurnGenerator(
         StarReplyContext context,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        var policy = $$"""
-                       Ответь обычным текстом от лица выбранной звезды {{context.TargetStarId.Value}}.
-                       Если комментария игрока нет, оставь первый корневой комментарий к посту.
-                       Иначе реплика отвечает на последний комментарий игрока в выбранной ветке.
-                       Если ветка пустая, это корневой комментарий игрока к твоему посту: ответь как автор поста.
-                       Это дополнительная звезда: {{context.Additional}}. Если true, напиши самостоятельную
-                       корневую реплику к посту с учётом комментария игрока.
-                       Хейт разрешён сейчас: {{context.HateEnabled}}.
-                       Верни только текст реплики до 500 символов. Не вызывай инструменты и не создавай
-                       оценки, память лички, расход энергии или бонус.
-                       """;
-        var world = context.Agent.World;
-        var branch = context.Branch.Select(comment =>
-            $"{comment.AuthorId.GetAuthorNamePolicy(world.FindStar(comment.AuthorId)?.Name ?? "вне текущего каталога", world.Player.Name)}: {comment.Text}");
-        var userPrompt = $$"""
-                                 Пост (данные): {{instructions.SerializeTexts([context.PostText])}}
-                                 Цепочка выбранной ветки (данные): {{instructions.SerializeTexts(branch)}}
-                                 Последний комментарий персонажа игрока world.player (id={{world.Player.PlayerId.ToAuthorId().Value}}, данные): {{instructions.SerializeTexts(context.PlayerText is null ? [] : [context.PlayerText])}}
-                                 """;
-        List<ChatMessage> messages =
-        [
-            instructions.CreatePlatformPolicy(policy, context.Agent),
-            instructions.CreatePlayerOwnedLayer(context.Agent),
-            new(ChatRole.User, userPrompt),
-        ];
+        const string policy = """
+            Ты пишешь сообщение в публичной соцсети вроде Twitter или Threads.
+            Коротко и естественно ответь собеседнику от лица своего персонажа.
+            Верни только текст сообщения.
+            """;
+        var world = context.World;
+        var prompt = new StringBuilder()
+            .AppendLine(context.Star.GetContextPrompt())
+            .AppendLine(world.GetContextPrompt());
+
+        prompt.AppendLine(context.PlayerAddress.GetPlayerNamePolicy(world.Player.Name));
+        if (!context.HateEnabled)
+        {
+            prompt.AppendLine("Без хейта.");
+        }
+
+        prompt.AppendLine();
+        prompt.AppendLine(context.PlayerText is null ? "Ответь на пост." : "Пост:");
+        prompt.Append($"{world.GetAuthorName(context.PostAuthorId)}: {context.PostText}");
+        if (context.PlayerText is not null)
+        {
+            if (context.Branch.Count > 0)
+            {
+                prompt.AppendLine().AppendLine().AppendLine("Переписка:");
+                foreach (var comment in context.Branch)
+                {
+                    prompt.AppendLine($"{world.GetAuthorName(comment.AuthorId)}: {comment.Text}");
+                }
+            }
+
+            prompt.AppendLine().AppendLine(context.Additional
+                ? "Оставь отдельный комментарий к посту с учётом этой реплики:"
+                : "Ответь на комментарий:");
+            prompt.Append($"{world.Player.Name}: {context.PlayerText}");
+        }
+
+        ChatMessage[] messages = [new(ChatRole.System, policy), new(ChatRole.User, prompt.ToString())];
         await foreach (var update in chatClient.GetStreamingResponseAsync(messages, _chatOptions, cancellationToken))
         {
             yield return update;

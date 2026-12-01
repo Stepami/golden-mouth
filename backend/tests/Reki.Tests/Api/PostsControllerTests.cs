@@ -1001,9 +1001,9 @@ public sealed class PostsControllerTests(ApiFactory factory) : GameApiTestBase(f
         // Assert
         await Assert.That(prompt).Contains("пост для треда");
         await Assert.That(prompt).Contains(post.Comments[0].Text);
-        await Assert.That(prompt).Contains("player-response-marker");
-        await Assert.That(prompt).Contains("Ответь обычным текстом");
-        await Assert.That(prompt).Contains("DATA_JSON:");
+        await Assert.That(messages[1].Text).EndsWith(": player-response-marker");
+        await Assert.That(messages.Count).IsEqualTo(2);
+        await Assert.That(messages[1].Text).Contains("Переписка:");
         await Assert.That(prompt.Contains("unrelated-sibling-marker", StringComparison.Ordinal)).IsFalse();
         await Assert.That(prompt.Contains("любит короткие посты", StringComparison.Ordinal)).IsFalse();
     }

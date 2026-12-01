@@ -46,7 +46,7 @@ public abstract class GameApiTestBase(ApiFactory factory)
 
     protected static ChatResponse CreateChatResponse(IEnumerable<ChatMessage> messages)
     {
-        var threadReply = messages.Any(message => message.Text.Contains("Ответь обычным текстом", StringComparison.Ordinal));
+        var threadReply = messages.Any(message => message.Role == ChatRole.System && message.Text.Contains("Twitter или Threads", StringComparison.Ordinal));
         if (threadReply)
         {
             return CreateReplyTextResponse();

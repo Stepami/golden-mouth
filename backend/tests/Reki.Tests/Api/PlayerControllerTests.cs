@@ -508,8 +508,7 @@ public sealed class PlayerControllerTests(ApiFactory factory) : GameApiTestBase(
             CancellationToken.None);
         await api.Worlds.CreateWorldAsync(await CreateWorldDefinitionAsync(api), CancellationToken.None);
         await PublishAsync(8400, "Новый пост");
-        using var profile = ParsePlayerLayer(GetCapturedChatMessages()[1]);
-        await Assert.That(profile.RootElement.GetProperty("address").GetString()).IsEqualTo("she");
+        await Assert.That(GetCapturedChatMessages()[1].Text).Contains("обращайся в женском роде");
     }
 
     [Test]

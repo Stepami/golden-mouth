@@ -1,12 +1,14 @@
-using Reki.Application.Posts.AI;
+using Reki.Domain.Player;
 using Reki.Domain.Posts;
 using Reki.Domain.Worlds;
 
 namespace Reki.Application.Posts.GenerateReplyCommand;
 
 public sealed record StarReplyContext(
-    StarAgentProfile Agent,
-    StarId TargetStarId,
+    World World,
+    WorldStar Star,
+    Address PlayerAddress,
+    AuthorId PostAuthorId,
     string PostText,
     IReadOnlyList<GameComment> Branch,
     string? PlayerText,
