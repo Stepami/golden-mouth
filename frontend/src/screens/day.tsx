@@ -345,7 +345,7 @@ function Me() {
           <Button onClick={() => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }}>Пригласить друга</Button>
           <p className="small muted own-unlock-alternative">Или набери 500 подписчиков в одном мире.</p>
         </>}</div>
-        <div className="profile-world-settings"><Button secondary onClick={() => nav.push('05-11_world_rules')}>Настройки мира</Button></div>
+        <div className="profile-world-settings"><Button secondary onClick={() => nav.push('05-13_world_edit')}>Настройки мира</Button></div>
         <Card style={{ marginBottom: 10 }}>
           <div className="row" style={{ justifyContent: 'space-between', marginBottom: 8 }}><b>Навыки · из 10</b><button className="text-button small" onClick={() => setSkillHelp(true)}>как поднять ›</button></div>
           {(Object.keys(SKILL_NAMES) as (keyof typeof SKILL_NAMES)[]).map(k => <SkillBar key={k} name={SKILL_NAMES[k]} level={p.skills[k].level} progress={p.skills[k].progress} />)}

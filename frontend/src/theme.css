@@ -268,7 +268,8 @@ summary { cursor: pointer; padding: 6px 0; font-weight: 700; }
 .screen.no-tab .bottom-cta { background: var(--bg); border-top: 1px solid var(--line2); }
 .screen.no-tab { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
 .screen.no-tab:is(.advanced-world, .own-world-role, .own-world-arrival) { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
-.screen.no-tab.advanced-world.world-editing { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+.screen.no-tab.advanced-world.world-editing { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
+.world-edit-delete { align-self: flex-start; margin-top: 12px; }
 .own-world-role > .pad, .own-world-arrival > .pad { display: grid; gap: 14px; overflow-wrap: anywhere; }
 .own-world-role .editor-preview p { margin-top: 4px; }
 .own-persona-options .persona-option:last-child { margin-bottom: 0; }
