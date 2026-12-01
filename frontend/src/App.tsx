@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { NavContext, TABS, type Nav, type ScreenId } from './app/nav'
 import { StoreProvider, useStore } from './app/store'
 import { SCREENS, TAB_OF } from './screens'
-import { screenView, tap, trackInviteAction, trackLanding, trackLandingAuth } from './app/analytics'
+import { screenView, tap, trackLanding, trackLandingAuth } from './app/analytics'
 import { setScreen } from './app/log'
 import { TelegramLaunch } from './app/TelegramLaunch'
 import { syncBackButton } from './telegram'
@@ -15,7 +15,6 @@ import { isSurveyPreview } from './app/survey'
 import { runtimeConfig } from './app/runtimeConfig'
 import { AvatarWorld, AvatarPeople } from './ui/avatar'
 import { DailyTaskNotice } from './ui/DailyTaskResult'
-import { InviteShareButton } from './ui/InviteShareButton'
 import { useAvatarPersonalization } from './app/avatarPersonalization'
 import { GameOnboarding, isGameOnboardingPreview } from './app/GameOnboarding'
 import { beginGameOnboarding, gameOnboardingActive, useGameOnboarding, restartGameOnboardingPreview, isNextStoryPreview } from './app/GameOnboardingState'
@@ -128,9 +127,6 @@ function Shell({ signup, onCancelSignup }: { signup: boolean; onCancelSignup?: (
         {wideTab !== undefined && (
           <nav className={tab === undefined ? 'game-wide-nav' : 'tabbar'} aria-label="Основная навигация">
             <div className="game-brand"><img src="/android-chrome-192x192.png" alt="" />Реки</div>
-            {player && <div className="desktop-invite">
-              <InviteShareButton label="Позвать друга" onClick={() => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }} />
-            </div>}
             {[5, 0, 1, 2, 3, 4].map(i => { const t = TABS[i]; const locked = learning && (!player || i !== 4 && !(i === 5 && top.id === '01-3_world') && !(i === 0 && onboarding?.phase !== 'setup')); return (i === 2 && !runtimeConfig.features.dm) || (i === 3 && !runtimeConfig.features.friends) ? null : <button key={t.title} aria-current={i === wideTab ? 'page' : undefined} aria-disabled={locked || undefined} className={`${i === wideTab ? 'on' : ''}${locked ? ' locked' : ''}`} onClick={() => { if (locked) { setLockedSection(true); return } setLockedSection(false); if (top.id === t.screen) return; tap('tab', { to: t.screen }); nav.tab(i) }}><b>{t.icon}</b>{t.title}</button> })}
           </nav>
         )}

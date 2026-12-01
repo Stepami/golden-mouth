@@ -28,6 +28,16 @@
   inset: 0;
 }
 .worlds-home .worlds-share { width: fit-content; margin-bottom: 12px; }
+.worlds-status { display: flex; align-items: center; gap: 16px; }
+.worlds-status-invite { display: none; }
+
+@media (min-width: 1051px) {
+  .worlds-status-invite { display: block; }
+  .worlds-status-invite .invite-share { gap: 2px; }
+  .worlds-status-invite .invite-share > p { font-size: 11px; }
+  .worlds-home .worlds-share { display: none; }
+}
+
 .worlds-home .owned-stories + .btn { margin-top: 12px; }
 
 .owned-stories .world-resume .world-resume-body {
