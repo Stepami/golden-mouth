@@ -12,6 +12,8 @@ import { inviteRewardCrystals } from '../ui/InviteShareButton'
 import { WorldCover } from '../ui/WorldCover'
 import { ChannelHead } from './onboarding'
 import { track } from '../app/log'
+import { draftKey, readPostDraft } from '../app/postDraft'
+import { EnergyCountdown } from '../ui/Resources'
 import { useReferralLink } from '../app/useReferralLink'
 import { register } from '.'
 
@@ -24,18 +26,23 @@ const shareInvite = (link: string) => {
 // 04-1: «звёзды отдыхают»; звёздам не пишем, бесплатное остаётся
 function Limit() {
   const nav = useNav()
+  const player = usePlayer()
+  const draft = readPostDraft(draftKey(player))
+  const openInvite = () => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }
   return (
     <div className="screen no-tab">
       <ChannelHead />
       <div style={{ padding: '14px 20px', textAlign: 'center' }}>
         <Avatar seed="mira" mode="default" size={72} style={{ margin: '2px auto 10px' }} />
-        <div style={{ fontSize: 22, fontWeight: 800, marginBottom: 6 }}>Мира ответит, когда появится энергия</div>
-        <div className="muted" style={{ marginBottom: 14 }}>Она сказала «надо подумать 👀». Энергия восстанавливается по одной каждые 10 минут.</div>
+        <div style={{ fontSize: 22, fontWeight: 800, marginBottom: 6 }}>{player.postsLeft > 0 ? 'Можно снова писать' : 'Энергия закончилась'}</div>
+        <EnergyCountdown player={player} />
         <Card style={{ textAlign: 'left', marginBottom: 12 }}><div className="small" style={{ color: 'var(--soft)', marginBottom: 4 }}>А пока бесплатно</div>читать треды · комментировать друзей · листать ленту</Card>
         <Gift style={{ textAlign: 'left', fontSize: 15, padding: '12px 14px' }}>Позови друга и получи 3 кристалла после его регистрации по ссылке</Gift>
         <button onClick={() => nav.push('04-2_fake_door')} style={{ marginTop: 14, fontSize: 14, color: 'var(--muted2)', background: 'none', border: 'none' }}>Реки+: +10 энергии и все миры ›</button>
       </div>
-      <BottomCTA main="Позвать друга" onMain={() => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }} />
+      <BottomCTA main="В ленту" onMain={() => nav.replace('03-3_feed')}
+        second={draft.text ? 'К черновику' : 'Позвать друга'}
+        onSecond={draft.text ? () => nav.replace('02-1_compose', { text: draft.text }) : openInvite} />
     </div>
   )
 }
