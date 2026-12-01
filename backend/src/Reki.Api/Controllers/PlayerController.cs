@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Reki.Api.Requests.Player;
 using Reki.Application.Player;
-using Reki.Application.Player.ClaimSurveyDisplayCommand;
 using Reki.Application.Player.DeletePlayerCommand;
 using Reki.Application.Player.GetReferral;
 using Reki.Application.Player.MergePlayersCommand;
@@ -41,11 +40,6 @@ public sealed class PlayerController(
     [HttpGet("streak", Name = "GetPlayerStreak")]
     public async Task<Ok<PlayerStreakResponse>> GetPlayerStreakAsync(CancellationToken cancellationToken) =>
         TypedResults.Ok((await sender.Send(new PlayerStreakQuery(rekiContext.PlayerId), cancellationToken)).ToPlayerStreakResponse());
-
-    [HttpPost("survey-display", Name = "ClaimSurveyDisplay")]
-    [ActionName("ClaimSurveyDisplay")]
-    public async Task<Ok<bool>> ClaimSurveyDisplayAsync(CancellationToken cancellationToken) =>
-        TypedResults.Ok(await sender.Send(new ClaimSurveyDisplay(rekiContext.PlayerId), cancellationToken));
 
     [HttpPatch("settings", Name = "UpdateSettings")]
     [ActionName("UpdateSettings")]

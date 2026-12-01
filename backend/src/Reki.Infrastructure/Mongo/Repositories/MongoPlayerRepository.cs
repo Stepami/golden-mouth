@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using MongoDB.Bson;
 using MongoDB.Driver;
 using Reki.Application.Player;
 using Reki.Domain.Player;
@@ -11,13 +10,8 @@ internal sealed class MongoPlayerRepository(
     IMongoDatabase database,
     MongoSessionProvider sessionProvider) : IPlayerRepository
 {
-    private const string SurveyDisplayClaimedField = nameof(PlayerSurveyDisplayDocument.SurveyDisplayClaimed);
-
     private readonly IMongoCollection<PlayerProfile> _players =
         database.GetCollection<PlayerProfile>(MongoCollections.Players);
-
-    private readonly IMongoCollection<PlayerSurveyDisplayDocument> _playerSurveyDisplays =
-        database.GetCollection<PlayerSurveyDisplayDocument>(MongoCollections.Players);
 
     public async ValueTask<PlayerProfile?> GetPlayerAsync(
         ExternalUserId externalUserId,
@@ -30,18 +24,6 @@ internal sealed class MongoPlayerRepository(
         CancellationToken cancellationToken) =>
         await _players.Find(sessionProvider, item => item.Id == playerId)
             .FirstOrDefaultAsync(cancellationToken);
-
-    public async ValueTask<bool> ClaimSurveyDisplayAsync(
-        PlayerId playerId,
-        CancellationToken cancellationToken)
-    {
-        var filters = Builders<PlayerSurveyDisplayDocument>.Filter;
-        var claimed = await _playerSurveyDisplays.FindOneAndUpdateAsync(
-            filters.Eq(item => item.Id, playerId) & filters.Ne(item => item.SurveyDisplayClaimed, true),
-            Builders<PlayerSurveyDisplayDocument>.Update.Set(item => item.SurveyDisplayClaimed, true),
-            cancellationToken: cancellationToken);
-        return claimed is not null;
-    }
 
     public async IAsyncEnumerable<PlayerProfile> GetPlayersForEnergyRecoveryAsync(
         int cap,
@@ -106,21 +88,8 @@ internal sealed class MongoPlayerRepository(
         return result.ModifiedCount == 1 ? player.Wallet.Crystals - previousCrystals : 0;
     }
 
-    public async ValueTask ReplacePlayerAsync(PlayerProfile player, CancellationToken cancellationToken)
-    {
-        // Preserve the claim even when gameplay loaded the profile before the survey was displayed.
-        var replacement = new BsonDocument("$mergeObjects", new BsonArray
-        {
-            new BsonDocument("$literal", player.ToBsonDocument()),
-            new BsonDocument(SurveyDisplayClaimedField, "$" + SurveyDisplayClaimedField),
-        });
-        var pipeline = PipelineDefinition<PlayerProfile, PlayerProfile>.Create(new BsonDocument("$replaceWith", replacement));
-        await _players.UpdateOneAsync(
-            sessionProvider,
-            Builders<PlayerProfile>.Filter.Eq(item => item.Id, player.Id),
-            Builders<PlayerProfile>.Update.Pipeline(pipeline),
-            cancellationToken);
-    }
+    public async ValueTask ReplacePlayerAsync(PlayerProfile player, CancellationToken cancellationToken) =>
+        await _players.ReplaceOneAsync(sessionProvider, item => item.Id == player.Id, player, cancellationToken);
 
     public async ValueTask SaveDailyChallengeAsync(PlayerProfile player, int previousVersion, CancellationToken cancellationToken)
     {
