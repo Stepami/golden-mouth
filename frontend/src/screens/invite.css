@@ -1,0 +1,46 @@
+.invite-screen { padding-bottom: calc(164px + env(safe-area-inset-bottom)); }
+.invite-layout { display: grid; gap: 12px; }
+.invite-reward {
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--lilac) 20%, var(--line2));
+  background: radial-gradient(ellipse at 12% 0, color-mix(in srgb, var(--lilac) 16%, transparent), transparent 68%), var(--card);
+}
+.invite-reward h2, .invite-preview h2 { font-size: 14px; }
+.invite-reward-crystals { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 12px; color: var(--lilac); }
+.invite-reward-crystals strong { font-size: 38px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.invite-reward-gem { align-self: center; font-size: 26px; }
+.invite-perks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.invite-perks li { display: flex; gap: 7px; align-items: center; min-width: 0; padding: 8px; border-radius: 12px; background: var(--card2); }
+.invite-perks li b { display: block; font-size: 12px; line-height: 1.2; }
+.invite-perks li div > span { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+.invite-perk-mark {
+  display: grid; flex: 0 0 25px; height: 25px; place-items: center; border-radius: 8px;
+  background: #3a3048; color: var(--lilac); font-weight: 800;
+}
+.invite-perk-mark--guard { background: #1a3538; color: #8ee6d3; }
+.invite-unlock { margin-top: 10px; color: var(--soft); }
+.invite-preview {
+  position: relative; isolation: isolate; display: flex; align-items: flex-end; overflow: hidden;
+  min-height: 130px; padding: 15px; border-radius: 18px; background: var(--card2);
+}
+.invite-preview > .world-art, .invite-preview::after { position: absolute; inset: 0; z-index: -1; }
+.invite-preview > .world-art img { object-position: center 26%; }
+.invite-preview::after { content: ''; background: linear-gradient(90deg, #12121aef 8%, #12121a94 64%, #12121a42); }
+.invite-preview-content { min-width: 0; }
+.invite-preview h2 { margin-bottom: 8px; color: var(--soft); }
+.invite-persona { display: flex; align-items: center; gap: 9px; }
+.invite-persona p, .invite-audience { color: var(--soft); font-size: 12px; }
+.invite-audience { margin-top: 4px; }
+.invite-link { display: grid; gap: 4px; padding: 12px 14px; overflow-wrap: anywhere; }
+.invite-link b { font-size: 13px; }
+
+@media (min-width: 800px) {
+  .game-shell .game-page:has(.invite-screen) { --work: min(640px, var(--available)); }
+  .invite-layout { gap: 16px; }
+  .invite-reward, .invite-preview { padding: 20px; }
+  .invite-preview { min-height: 162px; }
+  .game-shell .invite-screen > .bottom-cta {
+    position: static; transform: none; flex-direction: row;
+    width: auto; margin: 0 16px; padding: 0; background: none;
+  }
+}
