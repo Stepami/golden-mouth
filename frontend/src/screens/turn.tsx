@@ -879,7 +879,11 @@ export function Thread() {
               const name = star?.name ?? (heroHandle(reaction.author) ? reaction.author : '')
               return <span key={`${reaction.authorId}:${reaction.emoji}`} title={star ? [name, heroHandle(star.avatarSeed)].filter(Boolean).join(' · ') : name} className="react">{reaction.emoji} {name}</span>
             })}</div>}
-            {!guest?.replySubmitted && isStarComment(comment) && <button data-game-onboarding-post={!targetAvailable ? shownPost.id : undefined} className="small" disabled={sending} onClick={() => focusReply(comment.id)} style={{ display: 'block', margin: '-8px 0 12px 44px', background: 'none', border: 'none', color: focused ? 'var(--accent)' : 'var(--lilac)' }}>{focused ? 'Отвечаешь этому комментарию' : `Ответить герою ${comment.author}`}</button>}
+            {!guest?.replySubmitted && isStarComment(comment) && <button
+              type="button" className="small thread-reply-target" data-game-onboarding-post={!targetAvailable ? shownPost.id : undefined}
+              aria-pressed={focused} aria-label={`Ответить герою ${comment.author}`}
+              disabled={sending} onClick={() => focusReply(comment.id)}
+            >{focused ? 'Отвечаешь' : 'Ответить'}</button>}
           </div>
         })}
         {activeTypingName && <div className="card" role="status" aria-live="polite"><div className="small muted">{activeTypingName} печатает...</div><div className="live-current" aria-hidden="true"><span /></div></div>}
