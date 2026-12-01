@@ -9,12 +9,22 @@ internal sealed class StarContentGenerator(
     IStarAgentInstructions instructions,
     IOptions<LlmTurnSettings> settings) : IStarContentGenerator
 {
+    private readonly ChatOptions _chatOptions = new()
+    {
+        Temperature = settings.Value.Temperature,
+        Reasoning = new()
+        {
+            Effort = ReasoningEffort.None,
+        },
+    };
+
     public async ValueTask<string?> GenerateContentAsync(IStarFeedContext context, CancellationToken cancellationToken)
     {
         var messages = context.GetChatMessages(instructions);
+
         var response = await chatClient.GetResponseAsync(
             messages,
-            new ChatOptions { Temperature = settings.Value.Temperature },
+            _chatOptions,
             cancellationToken);
         var text = response.Text.Trim();
         return !string.IsNullOrWhiteSpace(text) && text.Length <= 1000 && PlayerSafetyGuard.IsOutputAllowed(text)

@@ -10,6 +10,15 @@ internal sealed class StarTurnGenerator(
     IStarAgentInstructions instructions,
     IOptions<LlmTurnSettings> settings) : IStarTurnGenerator
 {
+    private readonly ChatOptions _chatOptions = new()
+    {
+        Temperature = settings.Value.Temperature,
+        Reasoning = new()
+        {
+            Effort = ReasoningEffort.None,
+        },
+    };
+
     public async IAsyncEnumerable<ChatResponseUpdate> StreamReplyTurnAsync(
         StarReplyContext context,
         [EnumeratorCancellation] CancellationToken cancellationToken)
@@ -39,8 +48,7 @@ internal sealed class StarTurnGenerator(
             instructions.CreatePlayerOwnedLayer(context.Agent),
             new(ChatRole.User, userPrompt),
         ];
-        var options = new ChatOptions { Temperature = settings.Value.Temperature };
-        await foreach (var update in chatClient.GetStreamingResponseAsync(messages, options, cancellationToken))
+        await foreach (var update in chatClient.GetStreamingResponseAsync(messages, _chatOptions, cancellationToken))
         {
             yield return update;
         }
