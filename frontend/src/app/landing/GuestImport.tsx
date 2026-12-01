@@ -7,8 +7,8 @@ import { Button } from '../../ui'
 import { withPersona } from '../worldDraft'
 import { trackLanding } from '../analytics'
 import { completeLandingPost } from './experiment'
-import { withEveningCampaign } from './eveningCampaigns'
-import { eveningCampaign } from './experiment'
+import { withLandingCampaign } from './landingCampaigns'
+import { landingCampaign } from './experiment'
 import { recordEntryStep } from './openobserve'
 import { saveGuestOnboarding } from '../GameOnboardingState'
 import { readReplyDraft, replyDraftKey, saveReplyDraft } from '../postDraft'
@@ -57,8 +57,8 @@ async function transferGuestStory(birthYear?: number): Promise<Imported> {
   if (!state.worldInstanceId) {
     await api.loadWorldTemplates()
     const original = worldDefinitionOf(state.worldId)
-    const campaign = eveningCampaign(state.campaign)
-    const template = campaign ? withEveningCampaign(original, campaign) : original
+    const campaign = landingCampaign(state.campaign)
+    const template = campaign ? withLandingCampaign(original, campaign) : original
     const hero = template.stars.find(star => star.id === handoff.hero)
     if (!hero || hero.id === dialogue.starId || !template.stars.some(star => star.id === dialogue.starId)) {
       throw new GuestImportError('В выбранном мире больше нет героя из гостевой истории.')

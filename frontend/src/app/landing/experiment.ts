@@ -1,17 +1,27 @@
-export type EveningCampaign = 'evening-dinner' | 'evening-off-camera' | 'evening-after-hours'
-export type LandingVariant = 'worlds' | 'hogwarts' | 'infobiz' | 'evening' | 'houses' | EveningCampaign
-export const eveningCampaign = (value: unknown): EveningCampaign | undefined =>
-  value === 'evening-dinner' || value === 'evening-off-camera' || value === 'evening-after-hours' ? value : undefined
-export const landingWorldVariant = (variant: LandingVariant | undefined) => eveningCampaign(variant) ? 'evening' : variant
+const campaignWorlds = {
+  'evening-dinner': 'evening',
+  'evening-off-camera': 'evening',
+  'evening-after-hours': 'evening',
+  'hogwarts-five-minutes': 'hogwarts',
+  'hogwarts-after-council': 'hogwarts',
+} as const
+export type LandingCampaign = keyof typeof campaignWorlds
+export type LandingVariant = 'worlds' | 'hogwarts' | 'infobiz' | 'evening' | 'houses' | LandingCampaign
+export const landingCampaign = (value: unknown): LandingCampaign | undefined =>
+  typeof value === 'string' && Object.hasOwn(campaignWorlds, value) ? value as LandingCampaign : undefined
+export const landingWorldVariant = (variant: LandingVariant | undefined) => {
+  const campaign = landingCampaign(variant)
+  return campaign ? campaignWorlds[campaign] : variant
+}
 type Assignment = { entryId?: string; variant: LandingVariant; source: 'link' | 'direct'; utm: Record<string, string>; firstPost?: boolean; initialVariant?: LandingVariant; switched?: boolean; worldId?: string }
 const key = 'reki:landing:entry-v1'
 const authKey = `${key}:auth`
 const worldKey = `${key}:world`
 let worldFallback: string | undefined
 let fallback: Assignment | undefined
-const valid = (value: unknown): value is LandingVariant => value === 'worlds' || value === 'hogwarts' || value === 'infobiz' || value === 'evening' || value === 'houses' || !!eveningCampaign(value)
+const valid = (value: unknown): value is LandingVariant => value === 'worlds' || value === 'hogwarts' || value === 'infobiz' || value === 'evening' || value === 'houses' || !!landingCampaign(value)
 export const isLandingPreview = () => !!import.meta.env?.DEV && new URLSearchParams(location.search).get('preview') === 'landing'
-export const isStoryLanding = (v: LandingVariant | undefined) => landingWorldVariant(v) === 'evening' || v === 'hogwarts'
+export const isStoryLanding = (v: LandingVariant | undefined) => landingWorldVariant(v) === 'evening' || landingWorldVariant(v) === 'hogwarts'
 export function requestedVariant(): LandingVariant | undefined {
   const value = new URLSearchParams(location.search).get('landing')
   return valid(value) ? value : undefined
@@ -56,7 +66,7 @@ export function assignLanding(): LandingVariant {
 export function landingContext(): Record<string, string> | undefined {
   const value = read()
   if (!value) return
-  const campaign = eveningCampaign(value.variant)
+  const campaign = landingCampaign(value.variant)
   const initial = valid(value.initialVariant) ? value.initialVariant : value.variant
   return {
     ...(campaign ? { utm_content: campaign } : {}), ...value.utm,
