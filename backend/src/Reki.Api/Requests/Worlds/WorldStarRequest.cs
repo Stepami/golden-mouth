@@ -9,4 +9,5 @@ public sealed record WorldStarRequest(
     int Trait,
     string About,
     string Voice,
-    string AvatarSeed);
+    string AvatarSeed,
+    string? Reference);

@@ -19,6 +19,7 @@ internal static class TestGameData
         [],
         [],
         [],
-        [new WorldStar(StarId, "Мира", "лидер BLESK", StarTrait.Boldness, "Ценит смелость", "коротко", "mira")],
-        0);
+        [new WorldStar(StarId, "Мира", "лидер BLESK", StarTrait.Boldness, "Ценит смелость", "коротко", "mira", null)],
+        0,
+        null);
 }

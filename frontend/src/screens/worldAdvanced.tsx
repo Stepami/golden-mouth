@@ -158,7 +158,7 @@ export function WorldAdvanced({ draft, saving, error, uncertain, onSave, onCheck
   const addHero = () => {
     const id = crypto.randomUUID().replaceAll('-', '')
     const avatarSeed = custom ? '' : crypto.randomUUID()
-    flushSync(() => update({ stars: [...d.stars, { id, name: '', role: '', about: '', voice: '', avatarSeed, trait: 1 }] }))
+    flushSync(() => update({ stars: [...d.stars, { id, name: '', role: '', about: '', voice: '', avatarSeed, trait: 1, reference: null, channelSubscribers: null }] }))
     const control = document.getElementById(starField(id, 'name'))
     const detail = control?.closest('details')
     if (detail) detail.open = true

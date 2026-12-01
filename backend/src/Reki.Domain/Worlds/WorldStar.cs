@@ -7,7 +7,8 @@ public sealed record WorldStar(
     StarTrait Trait,
     string About,
     string Voice,
-    string AvatarSeed)
+    string AvatarSeed,
+    string? Reference)
 {
     public static readonly WorldStar DeletedAccount = new(
         StarId.From("deleted"),
@@ -16,5 +17,6 @@ public sealed record WorldStar(
         default,
         string.Empty,
         string.Empty,
-        string.Empty);
+        string.Empty,
+        null);
 }

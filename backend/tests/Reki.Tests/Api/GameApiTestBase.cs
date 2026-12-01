@@ -181,6 +181,7 @@ public abstract class GameApiTestBase(ApiFactory factory)
     protected CreateWorldRequest DefinitionOf(WorldResponse template) => new()
         {
             TemplateId = template.Id,
+            Reference = template.Reference,
             Title = template.Title,
             Description = template.Description,
             AvatarStyle = template.AvatarStyle,
@@ -197,7 +198,7 @@ public abstract class GameApiTestBase(ApiFactory factory)
             PostIdeas = template.PostIdeas,
             DemoPosts = template.DemoPosts,
             Rules = template.Rules.Select(rule => new WorldRuleRequest(rule.Text, rule.Locked)).ToArray(),
-            Stars = template.Stars.Select(star => new WorldStarRequest(star.Id, star.Name, star.Role, star.Trait, star.About, star.Voice, star.AvatarSeed)).ToArray(),
+            Stars = template.Stars.Select(star => new WorldStarRequest(star.Id, star.Name, star.Role, star.Trait, star.About, star.Voice, star.AvatarSeed, star.Reference)).ToArray(),
             Achievements = template.Achievements.Select(card => new CollectionCardRequest(card.Id, card.Emoji, card.Title, card.Open)).ToArray(),
             Name = "Player",
             Avatar = "player",

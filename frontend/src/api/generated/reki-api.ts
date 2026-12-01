@@ -2050,6 +2050,7 @@ export interface CreatePostResponse {
 
 export interface CreateWorldRequest {
     templateId?: string | null;
+    reference?: string | null;
     name: string;
     avatar: string;
     role: string;
@@ -2447,6 +2448,7 @@ export type WorldDrama = "soft" | "mid" | "hot" | "off";
 
 export interface WorldResponse {
     id: string;
+    reference?: string | null;
     title: string;
     description: string;
     avatarStyle: string;
@@ -2497,6 +2499,7 @@ export interface WorldStarRequest {
     about: string;
     voice: string;
     avatarSeed: string;
+    reference: string | null;
 
     [key: string]: any;
 }
@@ -2509,7 +2512,8 @@ export interface WorldStarResponse {
     about: string;
     voice: string;
     avatarSeed: string;
-    channelSubscribers?: number | null;
+    channelSubscribers: number | null;
+    reference: string | null;
 
     [key: string]: any;
 }

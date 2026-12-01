@@ -163,6 +163,8 @@ internal static partial class MongoClassMappings
             {
                 classMap.AutoMap();
                 classMap.SetIgnoreExtraElements(true);
+                classMap.MapMember(item => item.Reference).SetDefaultValue((object?)null);
+                classMap.MapCreator(item => new WorldStar(item.Id, item.Name, item.Role, item.Trait, item.About, item.Voice, item.AvatarSeed, item.Reference));
             });
         }
 
@@ -232,6 +234,7 @@ internal static partial class MongoClassMappings
             classMap.MapMember(item => item.Difficulty).SetDefaultValue(WorldDifficulty.Normal);
             classMap.MapMember(item => item.IsArchived).SetDefaultValue(false);
             classMap.MapMember(item => item.TemplateId).SetDefaultValue((object?)null);
+            classMap.MapMember(item => item.Reference).SetDefaultValue((object?)null);
             classMap.MapCreator(item => new World(
                     item.Id,
                     item.Interface,
@@ -245,7 +248,8 @@ internal static partial class MongoClassMappings
                     item.DemoPosts,
                     item.Rules,
                     item.Stars,
-                    item.Version));
+                    item.Version,
+                    item.Reference));
         });
         RegisterWithMongoId<Notification, NotificationId>(
             item => item.Id,

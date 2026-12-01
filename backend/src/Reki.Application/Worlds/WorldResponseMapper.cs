@@ -15,7 +15,7 @@ public static partial class WorldResponseMapper
     [MapperIgnoreSource(nameof(World.IsArchived))]
     public static partial WorldResponse ToResponse(this World source);
 
-    [MapperIgnoreTarget(nameof(WorldStarResponse.ChannelSubscribers))]
+    [MapValue(nameof(WorldStarResponse.ChannelSubscribers), null)]
     private static partial WorldStarResponse MapStar(WorldStar source);
 
     private static partial WorldRuleResponse MapRule(WorldRule source);

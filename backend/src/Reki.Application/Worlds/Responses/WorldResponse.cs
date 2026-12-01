@@ -6,6 +6,8 @@ public sealed record WorldResponse
 {
     public required WorldId Id { get; init; }
 
+    public string? Reference { get; init; }
+
     public required string Title { get; init; }
 
     public required string Description { get; init; }

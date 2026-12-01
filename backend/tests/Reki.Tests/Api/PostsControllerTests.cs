@@ -650,7 +650,8 @@ public sealed class PostsControllerTests(ApiFactory factory) : GameApiTestBase(f
             world.DemoPosts,
             world.Rules,
             [selected],
-            world.Version);
+            world.Version,
+            world.Reference);
         await Factory.Services.GetRequiredService<IStarVectorStore>().WarmUpAsync(selectedWorld);
         using var primaryStream = await api.Posts.GenerateReplyAsync(
             postId,
