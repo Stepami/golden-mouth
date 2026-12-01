@@ -72,8 +72,19 @@ input, textarea { font: inherit; color: inherit; background: none; border: none;
 .btn:disabled { opacity: .45; }
 .screen.thread-screen { padding-bottom: calc(210px + env(safe-area-inset-bottom)); }
 .bottom-cta.thread-reply { flex-direction: row; align-items: flex-end; bottom: var(--reply-keyboard-inset, 0px); }
-.thread-reply-field { flex: 1; min-width: 0; padding: 12px 14px; }
+.thread-reply-field { flex: 1; min-width: 0; padding: 11px 13px; border: 1px solid transparent; }
+.thread-reply-field:focus-within { border-color: color-mix(in srgb, var(--lilac) 58%, var(--line2)); }
 .thread-reply-input { display: block; font-size: 16px; line-height: 24px; max-height: 120px; overflow-y: auto; overflow-wrap: anywhere; }
+.game-shell .game-page .thread-reply-input:focus-visible { outline: none; }
+.thread-reply-input::placeholder { color: var(--muted); opacity: 1; }
+.thread-reply-target {
+  display: block; margin: -8px 0 12px 44px; padding: 0; border: 0;
+  background: none; color: var(--lilac); text-align: left;
+}
+.thread-reply-target[aria-pressed="true"] { color: var(--muted); }
+@media (forced-colors: active) {
+  .thread-reply-field:focus-within { border-color: Highlight; }
+}
 .thread-reply-send { flex-shrink: 0; }
 .thread-reply-input:disabled, .thread-reply-send:disabled { opacity: .45; cursor: default; }
 .thread-world-hint { margin: 0 0 14px 44px; }
