@@ -257,7 +257,6 @@ export const api = {
     exchangeEnergy: async () => data(sdk.bonus.exchangeEnergy()),
     buyBoosterPack: (): Promise<boolean> => data(sdk.bonus.claimBooster(AbortSignal.timeout(15000))),
     claimOnboardingBonus: (postId: string, signal?: AbortSignal): Promise<boolean> => data(sdk.bonus.claimOnboardingBonus(postId, signal)),
-    claimSurveyDisplay: (): Promise<boolean> => data(sdk.player.claimSurveyDisplay(AbortSignal.timeout(15000))),
     playerId: (): string | undefined => sessionIdentity?.id,
     hasPlayer: (): boolean => sessionIdentity !== undefined,
     onboardingProfile: () => sessionIdentity,

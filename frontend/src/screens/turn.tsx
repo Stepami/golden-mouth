@@ -771,9 +771,7 @@ export function Thread() {
           setTypingName(authorId ? stars.find(star => `Star_${star.id}` === authorId)?.name ?? recipient ?? 'Звезда' : null)
         } })
       if (ctrl.signal.aborted || activeKey.current !== key) return
-      if (event.post.comments.some(comment => comment.requestId === draft.requestId)) {
-        onboardingReplySaved(post.id, draft.requestId)
-      }
+      if (event.post.comments.some(comment => comment.requestId === draft.requestId)) onboardingReplySaved(post.id, draft.requestId)
       const { postId: id, ...detail } = event.post
       setPost(current => ({ ...detail, id, likes: current?.likes ?? detail.likes, likedBy: current?.likedBy ?? detail.likedBy })); patch({ subs: event.subscribers, postsLeft: event.energyLeft })
       setDraft(fresh()); setTypingName(null)
