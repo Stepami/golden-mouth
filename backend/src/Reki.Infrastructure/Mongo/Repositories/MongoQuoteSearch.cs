@@ -10,7 +10,9 @@ internal sealed class MongoQuoteSearch(
     IMongoDatabase database,
     IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator) : IQuoteSearch
 {
-    public async ValueTask<string?> FindAsync(WorldId templateId, StarId starId, string content, CancellationToken cancellationToken)
+    private const double MinimumCosineSimilarity = 0.65;
+
+    public async ValueTask<Quote?> FindAsync(WorldId templateId, StarId starId, string content, CancellationToken cancellationToken)
     {
         var embedding = await embeddingGenerator.GenerateVectorAsync(content, cancellationToken: cancellationToken);
         var quotes = database.GetCollection<Quote>(MongoCollections.Quotes);
@@ -30,14 +32,15 @@ internal sealed class MongoQuoteSearch(
             }),
             new BsonDocument("$project", new BsonDocument
             {
+                { "StarId", 1 },
+                { "WorldId", 1 },
                 { "Content", 1 },
                 { "score", new BsonDocument("$meta", "vectorSearchScore") },
             }),
-            new BsonDocument("$match", new BsonDocument("score", new BsonDocument("$gte", 0.825))),
+            new BsonDocument("$match", new BsonDocument("score", new BsonDocument("$gte", (MinimumCosineSimilarity + 1) / 2))),
+            new BsonDocument("$project", new BsonDocument("score", 0)),
         };
-        using var cursor = await database.GetCollection<BsonDocument>(MongoCollections.Quotes)
-            .AggregateAsync<BsonDocument>(pipeline, cancellationToken: cancellationToken);
-        var result = await cursor.FirstOrDefaultAsync(cancellationToken);
-        return result?["Content"].AsString;
+        using var cursor = await quotes.AggregateAsync<Quote>(pipeline, cancellationToken: cancellationToken);
+        return await cursor.FirstOrDefaultAsync(cancellationToken);
     }
 }

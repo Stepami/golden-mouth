@@ -831,7 +831,7 @@ export class PostsClient {
     /**
      * @return OK
      */
-    getQuote(worldId: string, starId: string, content: string, signal?: AbortSignal): Promise<SwaggerResponse<string | null>> {
+    getQuote(worldId: string, starId: string, content: string, signal?: AbortSignal): Promise<SwaggerResponse<QuoteResponse | null>> {
         let url_ = this.baseUrl + "/posts/{worldId}/quotes/{starId}?";
         if (worldId === undefined || worldId === null)
             throw new globalThis.Error("The parameter 'worldId' must be defined.");
@@ -858,13 +858,13 @@ export class PostsClient {
         });
     }
 
-    protected processGetQuote(response: Response): Promise<SwaggerResponse<string | null>> {
+    protected processGetQuote(response: Response): Promise<SwaggerResponse<QuoteResponse | null>> {
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
         if (status === 200) {
             return response.text().then((_responseText) => {
             let result200: any = null;
-            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as string;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as QuoteResponse;
             return new SwaggerResponse(status, _headers, result200);
             });
         } else if (status !== 200 && status !== 204) {
@@ -872,7 +872,7 @@ export class PostsClient {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
             });
         }
-        return Promise.resolve<SwaggerResponse<string | null>>(new SwaggerResponse(status, _headers, null as any));
+        return Promise.resolve<SwaggerResponse<QuoteResponse | null>>(new SwaggerResponse(status, _headers, null as any));
     }
 
     /**
@@ -2304,6 +2304,15 @@ export interface ProblemDetails {
     status?: number | null;
     detail?: string | null;
     instance?: string | null;
+
+    [key: string]: any;
+}
+
+export interface QuoteResponse {
+    id: string;
+    starId: string;
+    worldId: string;
+    content: string;
 
     [key: string]: any;
 }

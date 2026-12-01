@@ -162,7 +162,7 @@ async function quoteOrGenerated(replyWorldId: string, authorId: string, content:
     try {
         const quote = await data(sdk.posts.getQuote(replyWorldId, authorId.replace(/^Star_/, ''), content, signal));
         signal?.throwIfAborted();
-        return quote ?? content;
+        return quote?.content ?? content;
     } catch (cause) {
         if (signal?.aborted || (cause instanceof Error && cause.name === 'AbortError')) throw cause;
         return content;

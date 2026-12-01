@@ -80,6 +80,7 @@ namespace Reki.Api.Serialization;
 [JsonSerializable(typeof(CreatePostRequest))]
 [JsonSerializable(typeof(LikePostRequest))]
 [JsonSerializable(typeof(CreatePostResponse))]
+[JsonSerializable(typeof(QuoteResponse))]
 [JsonSerializable(typeof(ReplyRequest))]
 [JsonSerializable(typeof(GenerateReplyRequest))]
 [JsonSerializable(typeof(ReplyResponse))]

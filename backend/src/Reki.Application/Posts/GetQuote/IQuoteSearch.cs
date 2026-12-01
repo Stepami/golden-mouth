@@ -4,5 +4,5 @@ namespace Reki.Application.Posts.GetQuote;
 
 public interface IQuoteSearch
 {
-    ValueTask<string?> FindAsync(WorldId templateId, StarId starId, string content, CancellationToken cancellationToken);
+    ValueTask<Quote?> FindAsync(WorldId templateId, StarId starId, string content, CancellationToken cancellationToken);
 }
