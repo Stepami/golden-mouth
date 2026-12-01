@@ -31,12 +31,12 @@ public sealed class PostsController(ISender sender) : ControllerBase
     [HttpGet("{worldId}/quotes/{starId}", Name = "GetQuote")]
     [ActionName("GetQuote")]
     [ProducesResponseType<QuoteResponse>(StatusCodes.Status200OK, "application/json")]
-    public async Task<JsonHttpResult<QuoteResponse?>> GetQuoteAsync(
+    public async Task<JsonResult> GetQuoteAsync(
         WorldId worldId,
         StarId starId,
         [FromQuery, BindRequired] string content,
         CancellationToken cancellationToken) =>
-        TypedResults.Json<QuoteResponse?>((await sender.Send(new QuoteQuery(worldId, starId, content), cancellationToken))?.MapQuote());
+        new((await sender.Send(new QuoteQuery(worldId, starId, content), cancellationToken))?.MapQuote());
 
     [HttpPost(Name = "CreatePost")]
     [ActionName("CreatePost")]
