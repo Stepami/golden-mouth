@@ -58,13 +58,16 @@
 .worlds-home .owned-stories + .btn { margin-top: 12px; }
 
 .owned-stories .world-resume .world-resume-body {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 14px;
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  padding: 12px;
   min-width: 0;
 }
-.owned-stories .world-resume-body > :first-child { flex-shrink: 0; }
+.owned-stories .world-resume-title { line-height: 1.25; }
+.owned-stories .world-resume-persona { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; }
+.owned-stories .world-resume-role, .owned-stories .world-resume-action { margin: 0; }
+.owned-stories .world-resume-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
 .game-shell .worlds-home .owned-stories .world-resume {
   display: flex;
   align-items: stretch;
@@ -81,8 +84,8 @@
   inset: auto;
   z-index: auto;
   display: block;
-  flex: 0 0 30%;
-  max-width: 155px;
+  flex: 0 0 26%;
+  max-width: 140px;
   height: auto;
   min-height: 118px;
 }

@@ -31,13 +31,19 @@ function SavedWorldCard({ world, player, duplicate, opening, onOpen }: { world: 
   const cover = optionalWorldTemplate(world)?.id ?? world.id
   return <button data-game-onboarding-world={world.id} className={`world-resume card${player ? ' world-resume-current' : ''}`} disabled={opening !== null} onClick={onOpen}>
     {worldArt[cover] && <WorldCover world={cover} catalog className="world-resume-cover" />}
-    <div className="world-resume-body"><Avatar seed={world.avatar} avatarStyle={world.avatarStyle} profile={player ? { address: player.address, ageBand: player.ageBand, personalizeAvatar: avatarPersonalization(player.id) } : undefined} size={42} />
-    <div>
-      <div className="world-resume-heading"><b>{world.emoji} {world.title}</b>{player && <span className="world-resume-label">Текущая</span>}</div>
-      <p className="small muted">{[world.name, world.role].filter(Boolean).join(' · ')}</p>
-      <p className="small muted">{fmt(world.subscribers)} {plural(world.subscribers, 'подписчик', 'подписчика', 'подписчиков')}{duplicate ? ` · История ${duplicate}` : ''}</p>
+    <div className="world-resume-body">
+      <b className="world-resume-title">{world.emoji} {world.title}</b>
+      <div className="world-resume-persona">
+        <Avatar seed={world.avatar} avatarStyle={world.avatarStyle} profile={player ? { address: player.address, ageBand: player.ageBand, personalizeAvatar: avatarPersonalization(player.id) } : undefined} size={28} />
+        {world.name && <span>{world.name}</span>}
+      </div>
+      {world.role && <p className="small muted world-resume-role">{world.role}</p>}
+      <div className="world-resume-meta">
+        <span className="small muted">{fmt(world.subscribers)} {plural(world.subscribers, 'подписчик', 'подписчика', 'подписчиков')}{duplicate ? ` · История ${duplicate}` : ''}</span>
+        {player && <span className="world-resume-label">Текущая</span>}
+      </div>
       <span className="world-resume-action">{opening === world.id ? 'Открываем…' : 'Продолжить'}</span>
-    </div></div>
+    </div>
   </button>
 }
 
