@@ -38,14 +38,14 @@
 }
 
 @media (max-width: 480px) {
-  .top:has(.worlds-status) { padding-inline: 8px; gap: 4px; }
+  .top:has(.worlds-status) { padding-inline: 8px; gap: 3px; }
   .top:has(.worlds-status) .top-title { font-size: 17px; }
   .top:has(.worlds-status) .back { width: 30px; }
   .worlds-status, .worlds-status .resources { gap: 2px; }
   .worlds-status .energy-ring { width: 34px; height: 34px; }
   .worlds-status .crystal-button { padding-inline: 5px; }
-  .worlds-status-invite .invite-share > .btn { gap: 4px; padding-inline: 5px 3px; font-size: 12px; }
-  .worlds-status-invite .invite-share-reward { padding-inline: 4px; font-size: 12px; }
+  .worlds-status-invite .invite-share > .btn { gap: 3px; padding-inline: 5px 3px; font-size: 12px; }
+  .worlds-status-invite .invite-share-reward { padding-inline: 3px; font-size: 12px; }
 }
 
 .worlds-home .owned-stories + .btn { margin-top: 12px; }

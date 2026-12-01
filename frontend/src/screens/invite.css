@@ -35,10 +35,10 @@
 .invite-link b { font-size: 13px; }
 
 @media (min-width: 800px) {
-  .game-shell .game-page:has(.invite-screen) { --work: min(820px, var(--available)); }
-  .invite-layout { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 16px; }
+  .game-shell .game-page:has(.invite-screen) { --work: min(640px, var(--available)); }
+  .invite-layout { gap: 16px; }
   .invite-reward, .invite-preview { padding: 20px; }
-  .invite-link { grid-column: 1 / -1; }
+  .invite-preview { min-height: 162px; }
   .game-shell .invite-screen > .bottom-cta {
     position: static; transform: none; flex-direction: row;
     width: auto; margin: 0 16px; padding: 0; background: none;
