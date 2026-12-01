@@ -1,7 +1,7 @@
 import type { WorldDefinition } from '../../api/types'
-import type { EveningCampaign } from './experiment'
+import type { LandingCampaign } from './experiment'
 
-export const eveningCampaigns = {
+export const landingCampaigns = {
   'evening-dinner': {
     playerId: 'isabella', speakerId: 'eduard', cta: 'Ответить за Изабеллу', postLabel: 'Твой пост за Изабеллу',
     title: 'Он попросил реванш. За ужином.',
@@ -39,6 +39,28 @@ export const eveningCampaigns = {
     replyIdea: 'Тогда я остаюсь. Ты ещё в студии?',
     followup: 'Да. Жду у двери.',
   },
+  'hogwarts-five-minutes': {
+    playerId: 'gosha', speakerId: 'georgina', cta: 'Ответить за Гарри', postLabel: 'Твой пост за Гарри',
+    title: 'В темноте было проще',
+    setup: 'Вчера в тёмной башне Гермиона взяла Гарри под руку. Сегодня свет починили, а она снова пишет под его постом.',
+    challenge: 'Ты ещё пойдёшь в башню? Я бы сходила с тобой.',
+    firstPost: 'Гермиона, ты всех в темноте берёшь под руку или только меня? Свет, кстати, уже починили.',
+    firstReaction: 'Только тебя. И свет можешь оставить включённым.',
+    otherReaction: { starId: 'roman', text: 'Свет, кстати, починил я. Спасибо, что заметили.' },
+    replyIdea: 'Тогда встречаемся у лестницы. Я подожду.',
+    followup: 'Иду. Только не убегай вперёд.',
+  },
+  'hogwarts-after-council': {
+    playerId: 'georgina', speakerId: 'gosha', cta: 'Ответить за Гермиону', postLabel: 'Твой пост за Гермиону',
+    title: 'Он оставил тебе свой шарф',
+    setup: 'После совета Гермиона нашла шарф Гарри на своём стуле и выложила фото. Он ответил первым.',
+    challenge: 'Оставь пока у себя. В коридоре опять холодно.',
+    firstPost: 'Ты за ним вернёшься или мне теперь специально приходить в нём на совет?',
+    firstReaction: 'Приходи в нём. И сядь рядом, как вчера.',
+    otherReaction: { starId: 'roman', text: 'Гарри, а второй шарф ты тогда зачем принёс?' },
+    replyIdea: 'Ладно. Займи мне место.',
+    followup: 'Уже занял.',
+  },
 } as const
 
 export const afterHoursCover = {
@@ -53,8 +75,8 @@ export const eveningLera: WorldDefinition['stars'][number] = {
   voice: 'Говорит коротко, с колкостью. Не сводит каждый разговор к Эдуарду.',
 }
 
-export function withEveningCampaign(world: WorldDefinition, campaign: EveningCampaign): WorldDefinition {
-  const story = eveningCampaigns[campaign]
+export function withLandingCampaign(world: WorldDefinition, campaign: LandingCampaign): WorldDefinition {
+  const story = landingCampaigns[campaign]
   return {
     ...world, firstContext: story.setup, firstPrompt: story.replyIdea,
     stars: campaign === 'evening-off-camera' && !world.stars.some(star => star.id === eveningLera.id)

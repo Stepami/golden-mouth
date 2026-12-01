@@ -1,4 +1,4 @@
-import { isStoryLanding, requestedVariant, type EveningCampaign } from './experiment'
+import { isStoryLanding, landingWorldVariant, requestedVariant, type LandingCampaign } from './experiment'
 import { trackLandingAuth } from '../analytics'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Avatar, Button } from '../../ui'
@@ -12,7 +12,7 @@ import { blankWorld } from '../worldDraft'
 import { GuestSessionContext, type GuestPlayer } from './guestSession'
 import { worldArt } from '../worldArt'
 import type { GuestDialogue } from './guestHandoff'
-import { afterHoursCover, eveningCampaigns, eveningLera, withEveningCampaign } from './eveningCampaigns'
+import { afterHoursCover, landingCampaigns, eveningLera, withLandingCampaign } from './landingCampaigns'
 import { eveningGuestStory } from './eveningGuestStory'
 import { hogwartsGuestStory } from './hogwartsGuestStory'
 import './guestOnboarding.css'
@@ -142,7 +142,7 @@ const oldHogwartsDraco: Speaker = {
 }
 
 const startingSubscribers = 120
-const storageKey = (campaign?: EveningCampaign) =>
+const storageKey = (campaign?: LandingCampaign) =>
   campaign ? `reki:guest-demo:v1:${campaign}` : 'reki:guest-demo:v1'
 const screens = {
   '03-5_stage': Home,
@@ -184,7 +184,7 @@ type GuestDraft = {
   eveningPhoto?: boolean
 }
 
-function readGuestDemo(campaign?: EveningCampaign): GuestDraft | undefined {
+function readGuestDemo(campaign?: LandingCampaign): GuestDraft | undefined {
   try {
     const draft = JSON.parse(localStorage.getItem(storageKey(campaign)) ?? 'null')
     if (!draft || !Object.hasOwn(worlds, draft.worldId) || !worlds[draft.worldId].heroes.some(hero => hero.id === draft.hero)) return
@@ -203,11 +203,11 @@ function readGuestDemo(campaign?: EveningCampaign): GuestDraft | undefined {
   } catch { /* The current demo still works in memory. */ }
 }
 
-export function readGuestWorld(campaign?: EveningCampaign): string | undefined {
+export function readGuestWorld(campaign?: LandingCampaign): string | undefined {
   return readGuestDemo(campaign)?.worldId
 }
 
-export function clearGuestDemo(campaign?: EveningCampaign): void {
+export function clearGuestDemo(campaign?: LandingCampaign): void {
   try { localStorage.removeItem(storageKey(campaign)) } catch { /* Storage may be unavailable. */ }
 }
 
@@ -301,11 +301,11 @@ function GuestFinish({ worldId, collected, selected, avatarStyle, onClaim, onCol
 
 export function GuestOnboarding({ worldId, campaign, onSave }: {
   worldId: string
-  campaign?: EveningCampaign
+  campaign?: LandingCampaign
   onSave: (draft: { text: string; reply: string; hero: string; dialogue: GuestDialogue }) => boolean
 }) {
   const base = worlds[worldId]
-  const story = campaign ? eveningCampaigns[campaign] : undefined
+  const story = campaign ? landingCampaigns[campaign] : undefined
   const campaignHero = story && base.heroes.find(candidate => candidate.id === story.playerId)
   const cast = campaignHero ? [campaignHero, ...base.heroes.filter(candidate => candidate.id !== campaignHero.id)] : base.heroes
   const fixture: GuestWorld = story ? {
@@ -315,14 +315,16 @@ export function GuestOnboarding({ worldId, campaign, onSave }: {
     speakers: [{ id: story.speakerId, first: story.firstReaction, second: story.followup }, base.speakers.find(speaker => speaker.id !== story.speakerId)!],
     intro: campaign === 'evening-after-hours'
       ? { goal: 'Понять, чего хочет Изабелла', context: story.setup, firstStep: 'Ответь Изабелле постом от лица Калинина.' }
-      : { goal: 'Узнать, что он имел в виду', context: story.setup, firstStep: 'Ответь Эдуарду постом от лица Изабеллы.' },
+      : landingWorldVariant(campaign) === 'hogwarts'
+        ? { goal: 'Продолжить разговор после совета', context: story.setup, firstStep: 'Ответь на комментарий в своём посте.' }
+        : { goal: 'Узнать, что он имел в виду', context: story.setup, firstStep: 'Ответь Эдуарду постом от лица Изабеллы.' },
     postPrompt: { starId: story.speakerId, text: story.challenge, label: story.postLabel },
     firstPostIdea: story.firstPost, replyIdea: story.replyIdea, otherReaction: story.otherReaction,
   } : base
   const [world] = useState<WorldDefinition>(() => {
     if (templates.some(template => template.id === worldId)) {
       const original = worldDefinitionOf(worldId)
-      const template = campaign ? withEveningCampaign(original, campaign) : original
+      const template = campaign ? withLandingCampaign(original, campaign) : original
       if (fixture.heroes.every(hero => template.stars.some(star => star.id === hero.id))) {
         return { ...template, firstContext: fixture.intro.context, drama: 'mid', difficulty: 'normal', stars: fixture.heroes.map(hero => template.stars.find(star => star.id === hero.id)!) }
       }

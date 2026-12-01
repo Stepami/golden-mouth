@@ -1,10 +1,10 @@
-import type { EveningCampaign } from './experiment'
+import type { LandingCampaign } from './experiment'
 
 export type GuestDialogue = { starId: string; first: string; final?: string; otherReaction?: { starId: string; text: string; response?: string } }
 export type GuestHandoff = {
   id?: string
   worldId: string
-  campaign?: EveningCampaign
+  campaign?: LandingCampaign
   hero?: string
   text: string
   reply: string
