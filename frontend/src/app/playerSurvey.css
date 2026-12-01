@@ -19,4 +19,4 @@
 .player-survey-header h2 { flex: 1; margin: 0; font-size: 18px; }
 .player-survey-close { width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--card2); font-size: 28px; }
 .player-survey-close:focus-visible { outline: 2px solid var(--lilac); outline-offset: -2px; }
-.player-survey iframe { display: block; width: 100%; flex: 1; min-height: 0; border: 0; background: #fff; }
+.player-survey iframe { display: block; width: 100%; flex: 1; min-height: 0; padding: 16px 12px 0; border: 0; background: #fff; }
