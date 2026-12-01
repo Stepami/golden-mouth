@@ -14,27 +14,22 @@ internal static class DependencyInjection
             .AddOptions<LlmOptions>()
             .BindConfiguration(LlmOptions.SectionName)
             .ValidateDataAnnotations()
-            .Validate(
-                options => Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var uri) &&
-                           uri.Scheme is "http" or "https",
-                "Llm:BaseUrl must be an absolute HTTP or HTTPS URI.")
             .ValidateOnStart();
 
         services
             .AddOptions<LlmTurnSettings>()
-            .BindConfiguration(LlmOptions.SectionName)
+            .BindConfiguration(LlmTurnSettings.SectionName)
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
         services
             .AddSingleton<LlmSpendPolicy>()
-            .AddSingleton<OpenAiRoutingChatClient>()
-            .AddChatClient(sp => sp.GetRequiredService<OpenAiRoutingChatClient>())
+            .AddSingleton<RekiChatClientFactory>()
+            .AddChatClient(sp => sp.GetRequiredService<RekiChatClientFactory>().Create())
             .UseLogging()
             .UseOpenTelemetry(
                 sourceName: "Reki.GenAI",
                 configure: telemetry => telemetry.EnableSensitiveData = false)
-            .Use(innerClient => new DeepSeekThinkingChatClient(innerClient))
             .Use(client => new LlmSpendChatClient(client));
         return services;
     }

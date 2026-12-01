@@ -49,9 +49,9 @@ public sealed class ApiFactory : TestWebApplicationFactory<Program>
         builder.UseSetting("Jobs:ExecutionEnabled", "false");
         builder.UseSetting("Mongo:ConnectionString", MongoConnectionString);
         builder.UseSetting("Mongo:DatabaseName", DatabaseName);
-        builder.UseSetting("Llm:BaseUrl", Llm.BaseUrl);
-        builder.UseSetting("Llm:ApiKey", "placeholder");
-        builder.UseSetting("Llm:Model", "gigachat3.5-432b-a28b");
+        builder.UseSetting("Llm:Items:0:BaseUrl", Llm.BaseUrl);
+        builder.UseSetting("Llm:Items:0:ApiKey", "placeholder");
+        builder.UseSetting("Llm:Items:0:Models:0", "gigachat3.5-432b-a28b");
         builder.UseSetting("Llm:Temperature", "0.25");
         builder.UseSetting("Llm:TimeoutSeconds", "1");
         builder.UseSetting("Embedding:BaseUrl", Llm.EmbeddingBaseUrl);
