@@ -10,8 +10,6 @@ using Reki.Api.Requests.Telemetry.AnalyticsBatch;
 using Reki.Api.Requests.Telemetry.ClientLogBatch;
 using Reki.Api.Requests.Worlds;
 using Reki.Application.Player.Responses;
-using Reki.Application.Posts.AI;
-using Reki.Application.Posts.AI.Feed;
 using Reki.Application.Posts.Responses;
 using Reki.Application.Posts.Responses.FeedItem;
 using Reki.Application.Posts.Responses.PostDetail;
@@ -44,10 +42,7 @@ namespace Reki.Api.Serialization;
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(HttpValidationProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
-[JsonSerializable(typeof(StarAgentProfile))]
 [JsonSerializable(typeof(AddressType))]
-[JsonSerializable(typeof(StarFeedHistoryPost[]))]
-[JsonSerializable(typeof(StarFeedSourceContent))]
 [JsonSerializable(typeof(string[]))]
 [JsonSerializable(typeof(string))]
 [JsonSerializable(typeof(Dictionary<string, string>))]

@@ -5,7 +5,6 @@ using Reki.Application.Posts.AI.Comment;
 using Reki.Application.Posts.AI.Feed;
 using Reki.Application.Worlds;
 using Reki.Domain.Posts;
-using Reki.Domain.Worlds;
 using TickerQ.Exceptions;
 using TickerQ.Utilities.Base;
 using TickerQ.Utilities.Interfaces;
@@ -52,9 +51,8 @@ internal sealed class GenerateStarFeedOnCommentPublishedJob(
         var star = world.Stars[(int)((uint)context.Id.GetHashCode() % (uint)world.Stars.Count)];
         var own = await postRepository.GetPostsAsync(worldId, [star.Id.ToAuthorId()], null, 20, null, cancellationToken);
         var recent = await postRepository.GetPostsAsync(worldId, [], null, 10, null, cancellationToken);
-        var profile = new StarAgentProfile(world, star.Id, player.Address);
         var replies = source.Comments.Where(item => !item.Hidden && item.ParentCommentId == comment.Id).TakeLast(8).ToArray();
-        var feed = new StarFeedContext(profile, own.Items, recent.Items, StarFeedEventType.CommentPublished);
+        var feed = new StarFeedContext(world, star, player.Address, own.Items, recent.Items);
         var text = await generator.GenerateContentAsync(
                        new StarFeedCommentContext(feed, source, comment, [.. branch.TakeLast(8)], replies),
                        cancellationToken)

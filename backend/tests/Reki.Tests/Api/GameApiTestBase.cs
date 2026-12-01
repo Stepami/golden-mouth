@@ -31,7 +31,7 @@ public abstract class GameApiTestBase(ApiFactory factory)
     [Before(Test)]
     public void ConfigureChatClient()
     {
-        Factory.Llm.Respond(CreateChatResponse);
+        Factory.Llm.Respond(CreateReplyTextResponse());
     }
 
     [After(Test)]
@@ -40,60 +40,6 @@ public abstract class GameApiTestBase(ApiFactory factory)
 
     [After(Test)]
     public void ResetExternalState() => Factory.Session.ResetExternalState();
-
-    protected static JsonDocument ParsePlayerLayer(ChatMessage layer) =>
-        JsonDocument.Parse(layer.Text[(layer.Text.IndexOf("DATA_JSON:", StringComparison.Ordinal) + "DATA_JSON:".Length)..].Trim());
-
-    protected static ChatResponse CreateChatResponse(IEnumerable<ChatMessage> messages)
-    {
-        var threadReply = messages.Any(message => message.Role == ChatRole.System && message.Text.Contains("Twitter или Threads", StringComparison.Ordinal));
-        if (threadReply)
-        {
-            return CreateReplyTextResponse();
-        }
-
-        var response = CreateCommentResponse(includeUnknownArgument: false);
-        using var profile = ParsePlayerLayer(messages.Single(message =>
-            message.Role == ChatRole.System && message.Text.Contains("DATA_JSON:", StringComparison.Ordinal)));
-        var stars = profile.RootElement.GetProperty("world").GetProperty("stars").EnumerateArray().ToArray();
-        var persona = stars.FirstOrDefault(star => star.GetProperty("id").GetString() == "sonya");
-        if (persona.ValueKind == JsonValueKind.Undefined)
-        {
-            persona = stars[0];
-        }
-
-        var arguments = response.Messages.SelectMany(message => message.Contents)
-            .OfType<FunctionCallContent>().Single().Arguments
-            ?? throw new InvalidOperationException("The test response has no arguments.");
-        arguments["star_id"] = persona.GetProperty("id").GetString();
-
-        return response;
-    }
-
-    protected static ChatResponse CreateCommentResponse(bool includeUnknownArgument)
-    {
-        using var reasons = JsonDocument.Parse(
-            """[{"icon":"🔥","label":"в голосе канала"}]""");
-        var arguments = new Dictionary<string, object?>
-        {
-            ["star_id"] = "sonya",
-            ["text"] = "Есть голос. Продолжай в том же духе.",
-            ["hook"] = "Вернёмся к этой теме через пару постов",
-            ["tone"] = "support",
-            ["brave"] = 0.7,
-            ["humor"] = 0.6,
-            ["topic"] = 0.8,
-            ["why"] = reasons.RootElement.Clone(),
-            ["on_topic"] = true,
-        };
-        if (includeUnknownArgument)
-        {
-            arguments["followers"] = 1_000_000;
-        }
-
-        var call = new FunctionCallContent("test-call", "comment", arguments);
-        return new ChatResponse(new ChatMessage(ChatRole.Assistant, [call]));
-    }
 
     protected static ChatResponse CreateReplyTextResponse(string text = "Спасибо за ответ. Продолжим обсуждение.") =>
         new(new ChatMessage(ChatRole.Assistant, text));

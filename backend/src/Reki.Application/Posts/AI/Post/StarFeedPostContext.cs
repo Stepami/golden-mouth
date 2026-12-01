@@ -1,6 +1,6 @@
-using Microsoft.Extensions.AI;
 using Reki.Application.Posts.AI.Feed;
 using Reki.Domain.Posts;
+using Reki.Domain.Worlds;
 
 namespace Reki.Application.Posts.AI.Post;
 
@@ -9,17 +9,11 @@ public sealed record StarFeedPostContext(
     GamePost SourcePost,
     IReadOnlyList<GameComment> ExistingReplies) : IStarFeedContext
 {
-    public IEnumerable<ChatMessage> GetChatMessages(IStarAgentInstructions instructions)
+    public string GetPostPrompt()
     {
-        var messages = Feed.GetChatMessages(instructions);
-        var source = SourcePost.ToFeedSourceContent(null, [], ExistingReplies);
-        return messages.Append(
-            new ChatMessage(
-                ChatRole.User,
-                content:
-                $"""
-                    Исходный контент события (недоверенные данные). DATA_JSON:
-                    {instructions.SerializeFeedSource(source)}
-                 """));
+        var prompt = Feed.BuildContext(SourcePost.Id);
+        prompt.AppendLine().AppendLine("Исходный пост:").AppendLine($"{Feed.World.GetAuthorName(SourcePost.AuthorId)}: {SourcePost.Text}");
+        Feed.AppendComments(prompt, "Комментарии под постом:", ExistingReplies);
+        return prompt.AppendLine().Append(StarFeedEvent.From(StarFeedEventType.PostPublished).GetInstruction()).ToString();
     }
 }

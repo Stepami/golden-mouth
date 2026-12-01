@@ -6,7 +6,6 @@ namespace Reki.Application.Posts.AI;
 
 internal sealed class StarContentGenerator(
     IChatClient chatClient,
-    IStarAgentInstructions instructions,
     IOptions<LlmTurnSettings> settings) : IStarContentGenerator
 {
     private readonly ChatOptions _chatOptions = new()
@@ -20,7 +19,12 @@ internal sealed class StarContentGenerator(
 
     public async ValueTask<string?> GenerateContentAsync(IStarFeedContext context, CancellationToken cancellationToken)
     {
-        var messages = context.GetChatMessages(instructions);
+        const string policy = """
+            Ты ведёшь канал в публичной соцсети вроде Twitter или Threads.
+            Напиши от лица своего персонажа один короткий абзац для читателей канала.
+            Верни только текст поста.
+            """;
+        ChatMessage[] messages = [new(ChatRole.System, policy), new(ChatRole.User, context.GetPostPrompt())];
 
         var response = await chatClient.GetResponseAsync(
             messages,

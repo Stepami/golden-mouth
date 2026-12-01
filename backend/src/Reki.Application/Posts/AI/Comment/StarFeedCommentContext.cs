@@ -1,6 +1,6 @@
-using Microsoft.Extensions.AI;
 using Reki.Application.Posts.AI.Feed;
 using Reki.Domain.Posts;
+using Reki.Domain.Worlds;
 
 namespace Reki.Application.Posts.AI.Comment;
 
@@ -11,17 +11,13 @@ public sealed record StarFeedCommentContext(
     IReadOnlyList<GameComment> Branch,
     IReadOnlyList<GameComment> ExistingReplies) : IStarFeedContext
 {
-    public IEnumerable<ChatMessage> GetChatMessages(IStarAgentInstructions instructions)
+    public string GetPostPrompt()
     {
-        var messages = Feed.GetChatMessages(instructions);
-        var source = SourcePost.ToFeedSourceContent(SourceComment, Branch, ExistingReplies);
-        return messages.Append(
-            new ChatMessage(
-                ChatRole.User,
-                content:
-                $"""
-                    Исходный контент события (недоверенные данные). DATA_JSON:
-                    {instructions.SerializeFeedSource(source)}
-                 """));
+        var prompt = Feed.BuildContext(SourcePost.Id);
+        prompt.AppendLine().AppendLine("Исходный пост:").AppendLine($"{Feed.World.GetAuthorName(SourcePost.AuthorId)}: {SourcePost.Text}");
+        Feed.AppendComments(prompt, "Переписка:", Branch.Where(comment => comment.Id != SourceComment.Id));
+        prompt.AppendLine().AppendLine("Комментарий игрока:").AppendLine($"{Feed.World.GetAuthorName(SourceComment.AuthorId)}: {SourceComment.Text}");
+        Feed.AppendComments(prompt, "Уже ответили:", ExistingReplies);
+        return prompt.AppendLine().Append(StarFeedEvent.From(StarFeedEventType.CommentPublished).GetInstruction()).ToString();
     }
 }
