@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
+import { api } from '../api/client'
 import { heroHandle } from '../app/handle'
 import { useNav } from '../app/nav'
 import { useStore } from '../app/store'
 import { hasWorldEdits, isOwnWorldSetup, ownWorldRole, setWorldDraft, updateWorldDraft, type WorldDraft } from '../app/worldDraft'
 import type { Address, WorldDefinition, WorldDocument } from '../api/types'
-import { Avatar, BottomCTA, Button, Segmented, TopBar, plural } from '../ui'
+import { Avatar, BottomCTA, Button, Segmented, Sheet, TopBar, plural } from '../ui'
 import { AvatarPersonalization } from '../ui/AvatarPersonalization'
 import { DifficultyPicker, DramaPicker } from './worldQuick'
 import { heroTraits, WorldCardPreview, WorldEditorHelp, type WorldHelpTarget } from './worldEditorHelp'
@@ -60,7 +61,7 @@ function showEditorField(control: HTMLElement) {
 export function WorldAdvanced({ draft, saving, error, uncertain, onSave, onCheck, editRole }: {
   draft: WorldDraft; saving: boolean; error: string; uncertain: boolean; onSave: () => void; onCheck: () => void; editRole?: boolean
 }) {
-  const nav = useNav(); const { player } = useStore(); const d = draft.definition
+  const nav = useNav(); const { player, resetPlayer, refresh } = useStore(); const d = draft.definition
   const custom = isOwnWorldSetup(draft)
   const ownWorld = custom || draft.customEditing
   const role = ownWorld ? ownWorldRole(draft) : d.role
@@ -68,6 +69,10 @@ export function WorldAdvanced({ draft, saving, error, uncertain, onSave, onCheck
   const [invalid, setInvalid] = useState('')
   const [guide, setGuide] = useState<WorldHelpTarget | null>(null)
   const [choosingCharacter, setChoosingCharacter] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+
   const guideButton = useRef<HTMLButtonElement>(null)
   const copyButton = useRef<HTMLButtonElement>(null)
   const focused = useRef<HTMLElement | null>(null)
@@ -166,7 +171,22 @@ export function WorldAdvanced({ draft, saving, error, uncertain, onSave, onCheck
   }
   const editing = !!draft.editingId
   const save = () => missing ? focusMissing(missing) : onSave()
-  return <div className={`screen no-tab advanced-world${editing ? ' world-editing' : ''}`}><TopBar title={editing ? 'Редактировать мир' : 'Настрой свой мир'} onBack={saving ? undefined : nav.back} /><div className="pad">
+  const remove = async () => {
+    if (!draft.editingId || saving || deleting) return
+    setDeleting(true)
+    setDeleteError('')
+    try {
+      await api.deleteWorld(draft.editingId)
+      setWorldDraft(null)
+      nav.reset('01-3_world')
+      resetPlayer()
+      await refresh()
+    } catch {
+      setDeleteError('Не получилось удалить мир. Попробуй ещё раз.')
+      setDeleting(false)
+    }
+  }
+  return <div className={`screen no-tab advanced-world${editing ? ' world-editing' : ''}`}><TopBar title={editing ? 'Редактировать мир' : 'Настрой свой мир'} onBack={saving || deleting ? undefined : nav.back} /><div className="pad">
     {!ownWorld && !editing && <button className="text-link" onClick={quickSettings}>← Быстрые настройки</button>}
     {custom && <div className="world-editor-progress">
       <div role="status">
@@ -267,8 +287,19 @@ export function WorldAdvanced({ draft, saving, error, uncertain, onSave, onCheck
     </>)}
     {error && <p className="down" role="alert">{error}</p>}
     {uncertain && <Button secondary onClick={onCheck}>Проверить список миров</Button>}
-    {!editing && <Button disabled={saving || uncertain} onClick={save}>{saving ? 'Сохраняем…' : custom ? 'Выбрать персонажа' : draft.previewOnly ? 'Посмотреть демо' : 'Начать историю'}</Button>}
-  </div>{editing && <BottomCTA main={saving ? 'Сохраняем…' : 'Сохранить изменения'} disabled={saving || uncertain || !hasWorldEdits(draft)} onMain={save} />}
+    {editing ? <button className="text-link down world-edit-delete" disabled={saving || deleting} onClick={() => {
+      setDeleteError('')
+      setConfirmDelete(true)
+    }}>Удалить мир</button> : <Button disabled={saving || uncertain} onClick={save}>{saving ? 'Сохраняем…' : custom ? 'Выбрать персонажа' : draft.previewOnly ? 'Посмотреть демо' : 'Начать историю'}</Button>}
+  </div>{editing && <BottomCTA main={saving ? 'Сохраняем…' : 'Сохранить изменения'} disabled={saving || deleting || uncertain || !hasWorldEdits(draft)} onMain={save}
+    hint={<p className="small muted">Подписчики и прогресс сохранятся.</p>} />}
+    {confirmDelete && <Sheet onClose={() => { if (!deleting) setConfirmDelete(false) }}>
+      <h2>Удалить мир?</h2>
+      <p style={{ margin: '8px 0 16px' }}>Мир и все его посты будут удалены. Отменить это действие нельзя.</p>
+      {deleteError && <p className="down" role="alert">{deleteError}</p>}
+      <Button disabled={deleting} onClick={remove} style={{ marginBottom: 8, background: 'transparent', border: '2px solid #F06473', color: '#F06473' }}>{deleting ? 'Удаляем…' : 'Удалить мир'}</Button>
+      <Button secondary disabled={deleting} onClick={() => setConfirmDelete(false)}>Отмена</Button>
+    </Sheet>}
     {guide && <WorldEditorHelp target={guide} draft={draft} onClose={closeGuide} />}
     {choosingCharacter && <WorldCharacterPicker currentWorldId={player?.worldInstanceId} onChoose={copyCharacter} onClose={closePicker} />}
   </div>

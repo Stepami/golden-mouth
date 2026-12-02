@@ -155,7 +155,7 @@ function Feed() {
   return (
     <div className="screen post-list-screen feed-screen" ref={gestures.screenRef}>
       <div className="post-list-pull" role="status" aria-hidden={!gestures.distance && !(list.pending === 'first' && list.ready)} style={{ height: list.pending === 'first' && list.ready ? 44 : gestures.distance }}>{list.pending === 'first' ? 'Обновляем…' : gestures.releaseToRefresh ? 'Отпусти, чтобы обновить' : 'Потяни вниз, чтобы обновить'}</div>
-      <TopBar title={`Лента ${w.gen}`} right={<button onClick={() => nav.push('05-11_world_rules')} style={{ background: 'none', border: 'none', color: 'inherit', fontSize: 13 }}>📜 Как устроен мир</button>} />
+      <TopBar title={`Лента ${w.gen}`} right={<button className="header-action" onClick={() => nav.push('05-11_world_rules')}>О мире</button>} />
       <div className="pad">
         <button type="button" className="text-button feed-refresh" disabled={!!list.pending} onClick={() => void refresh()}>Обновить ленту</button>
         {list.items.map((f, i) => f.kind === 'news'
@@ -325,6 +325,7 @@ function Me() {
         <div className="profile-share"><InviteShareButton onClick={() => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }} /></div>
       </div>
       <div className="pad">
+        <div className="profile-world-settings"><Button secondary onClick={() => nav.push('05-13_world_edit')}>Редактировать мир</Button></div>
         <Segmented options={[{ id: 'overview', label: 'Обзор' }, { id: 'marked', label: 'Отмеченные' }]} value={tab} onChange={value => { setTab(value); nav.replace('05-5_collection', { ...nav.params, profileTab: value }) }} />
       </div>
       <div className="pad" style={{ paddingTop: 0 }}>
@@ -345,7 +346,6 @@ function Me() {
           <Button onClick={() => { trackInviteAction('invite_opened'); nav.push('04-3_invite') }}>Пригласить друга</Button>
           <p className="small muted own-unlock-alternative">Или набери 500 подписчиков в одном мире.</p>
         </>}</div>
-        <div className="profile-world-settings"><Button secondary onClick={() => nav.push('05-11_world_rules')}>Настройки мира</Button></div>
         <Card style={{ marginBottom: 10 }}>
           <div className="row" style={{ justifyContent: 'space-between', marginBottom: 8 }}><b>Навыки · из 10</b><button className="text-button small" onClick={() => setSkillHelp(true)}>как поднять ›</button></div>
           {(Object.keys(SKILL_NAMES) as (keyof typeof SKILL_NAMES)[]).map(k => <SkillBar key={k} name={SKILL_NAMES[k]} level={p.skills[k].level} progress={p.skills[k].progress} />)}
