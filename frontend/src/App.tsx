@@ -10,7 +10,7 @@ import { api } from './api/client'
 import { canResumeAuth, clearPendingLogin, hasAccess, hasInitData, hasPendingLogin, loginMiniApp, loginVk, loginWidget, loginYandex, needsRegistration, pendingAuthProvider, startAuth, subscribeAuth, type AuthProvider } from './api/auth'
 import { AuthProviders } from './app/AuthProviders'
 import { WorldUnlockCelebration } from './app/WorldUnlockCelebration'
-import { PlayerSurvey, SurveyPreview, usePlayerSurvey } from './app/PlayerSurvey'
+import { SurveyPreview } from './app/PlayerSurvey'
 import { isSurveyPreview } from './app/survey'
 import { runtimeConfig } from './app/runtimeConfig'
 import { AvatarWorld, AvatarPeople } from './ui/avatar'
@@ -46,10 +46,9 @@ function hasExplicitStart(): boolean {
 function Shell({ signup, onCancelSignup }: { signup: boolean; onCancelSignup?: () => void }) {
   const [stack, setStack] = useState<Entry[]>(() => [startEntry()])
   const top = stack[stack.length - 1]
-  const { player, playerState, setPlayer, unlockCelebration } = useStore()
+  const { player, playerState, setPlayer } = useStore()
   const onboarding = useGameOnboarding()
   const learning = gameOnboardingActive(onboarding)
-  const survey = usePlayerSurvey(playerState === 'ready' ? player?.id : undefined, top, !hasExplicitStart() && !learning && (!onboarding || !!onboarding.completionSeen) && !onboarding?.crystalShopIntroPending && !unlockCelebration)
   const [lockedSection, setLockedSection] = useState(false)
   useEffect(() => setLockedSection(false), [top.id, onboarding?.phase])
   const personalizeAvatar = useAvatarPersonalization(player?.id ?? 'onboarding')
@@ -103,7 +102,7 @@ function Shell({ signup, onCancelSignup }: { signup: boolean; onCancelSignup?: (
     else if (playerState === 'ready' || api.hasPlayer()) setStack([{ id: isNextStoryPreview() && playerState === 'ready' ? '03-5_stage' : '01-3_world', params: {} }])
   }, [explicitStart, playerState, top.id, signupAge, onCancelSignup])
   const back = useCallback(() => nav.back(), [nav])
-  useEffect(() => syncBackButton(survey.open || stack.length > 1 && top.id !== '02-6_thread', survey.open ? survey.close : back), [stack.length, top.id, back, survey.open, survey.close])
+  useEffect(() => syncBackButton(stack.length > 1 && top.id !== '02-6_thread', back), [stack.length, top.id, back])
 
   if (importingGuest) return <GuestImport birthYear={typeof top.params.birthYear === 'number' ? top.params.birthYear : undefined} onDone={finishGuestImport} onExit={exitGuestImport} />
   if (!Screen || playerState === 'loading' || resolvingExistingPlayer) return <div className="app"><div className="screen"><div className="pad" role="status">Загружаем твою игру…</div></div></div>
@@ -123,7 +122,6 @@ function Shell({ signup, onCancelSignup }: { signup: boolean; onCancelSignup?: (
       <AvatarPeople.Provider value={people}><div className={`app game-shell${wideTab !== undefined ? ' game-with-rail' : ''}`}>
         {isGameOnboardingPreview() && <div className="game-onboarding-preview-label">DEV-обучение · действия сохраняются в игре <button onClick={() => restartGameOnboardingPreview(player?.worldInstanceId ?? player?.world)}>Начать просмотр заново</button><button onClick={() => { restartGameOnboardingPreview(); nav.push('01-3_world') }}>С выбора мира</button></div>}
         <div key={top.id} className={top.id === '01-3_world' ? 'game-page game-catalog-page worlds-arrival' : 'game-page'}><Screen /></div><DailyTaskNotice player={player} screen={top.id} /><WorldUnlockCelebration /><GameOnboarding lockedSection={lockedSection} />
-        {survey.open && <PlayerSurvey onClose={survey.close} />}
         {wideTab !== undefined && (
           <nav className={tab === undefined ? 'game-wide-nav' : 'tabbar'} aria-label="Основная навигация">
             <div className="game-brand"><img src="/android-chrome-192x192.png" alt="" />Реки</div>

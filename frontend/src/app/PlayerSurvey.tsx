@@ -1,36 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Sheet } from '../ui'
-import { tap } from './analytics'
-import { showSurveyOnce } from './survey'
 import './playerSurvey.css'
 
-type CloseReason = 'button' | 'backdrop' | 'escape' | 'back'
-
-export function usePlayerSurvey(playerId: string | undefined, screen: { id: string }, active: boolean) {
-  const [opened, setOpened] = useState<{ playerId: string; screen: { id: string } }>()
-  const open = active && !!playerId && opened?.playerId === playerId && opened.screen === screen
-  useEffect(() => {
-    setOpened(current => active && current && current.playerId === playerId && current.screen === screen ? current : undefined)
-    if (!active || !playerId || screen.id !== '03-5_stage') return
-    const show = () => {
-      if (document.querySelector('.sheet-bg, [role="dialog"]') || !showSurveyOnce(playerId)) return
-      setOpened({ playerId, screen })
-      tap('survey_shown', { source: 'app' })
-    }
-    show()
-    const observer = new MutationObserver(show)
-    observer.observe(document.body, { childList: true, subtree: true })
-    return () => observer.disconnect()
-  }, [active, playerId, screen])
-  const close = useCallback((kind: CloseReason = 'back') => {
-    setOpened(undefined)
-    if (opened) tap('survey_closed', { source: 'app', kind })
-  }, [opened])
-  return { open, close }
-}
-
-export function PlayerSurvey({ preview = false, onClose }: { preview?: boolean; onClose: (reason: CloseReason) => void }) {
+function PlayerSurvey({ onClose }: { onClose: () => void }) {
   const dialog = useRef<HTMLDivElement>(null)
   const close = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -42,7 +15,7 @@ export function PlayerSurvey({ preview = false, onClose }: { preview?: boolean; 
     document.body.style.overflow = 'hidden'
     close.current?.focus()
     const keydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose('escape')
+      if (event.key === 'Escape') onClose()
       if (event.key === 'Tab' && event.shiftKey && document.activeElement === close.current) {
         event.preventDefault()
         dialog.current?.querySelector('iframe')?.focus()
@@ -56,13 +29,13 @@ export function PlayerSurvey({ preview = false, onClose }: { preview?: boolean; 
       if (previous?.isConnected) previous.focus()
     }
   }, [onClose])
-  return createPortal(<Sheet onClose={() => onClose('backdrop')}>
+  return createPortal(<Sheet onClose={onClose}>
     <div ref={dialog} className="player-survey" role="dialog" aria-modal="true" aria-labelledby="player-survey-title">
       <header className="player-survey-header">
         <h2 id="player-survey-title">Как тебе «Реки»?</h2>
-        <button ref={close} type="button" className="player-survey-close" aria-label="Закрыть опрос" onClick={() => onClose('button')}>×</button>
+        <button ref={close} type="button" className="player-survey-close" aria-label="Закрыть опрос" onClick={onClose}>×</button>
       </header>
-      <iframe title="Опрос об игре «Реки» — Яндекс Формы" src={`https://forms.yandex.ru/u/6b0e6fda95add5780de9fe9a?iframe=1&survey_source=${preview ? 'preview_app' : 'app'}`} name="ya-form-6b0e6fda95add5780de9fe9a" referrerPolicy="no-referrer" />
+      <iframe title="Опрос об игре «Реки» — Яндекс Формы" src="https://forms.yandex.ru/u/6b0e6fda95add5780de9fe9a?iframe=1&survey_source=preview_app" name="ya-form-6b0e6fda95add5780de9fe9a" referrerPolicy="no-referrer" />
       <span tabIndex={0} onFocus={() => close.current?.focus()} />
     </div>
   </Sheet>, document.body)
@@ -76,6 +49,6 @@ export function SurveyPreview() {
     <h1>Проверка опроса</h1>
     <p>Проверка формы. Игровые данные и отметки показа не меняются.</p>
     {!open && <button className="btn" onClick={() => setOpen(true)}>Открыть опрос</button>}
-    {open && <PlayerSurvey preview onClose={close} />}
+    {open && <PlayerSurvey onClose={close} />}
   </div></div>
 }
